@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>const{W,H}=ART;ART.icon=true;const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}function tp(c,ch,po,x,fy,h,fx){ksp(c,"../toon/"+ch+"_"+po,x,fy-h*.46,h*.75,h,fx)}
+
+/* Ville Néon : pilote ta traînée de lumière, avale les enseignes, évite les murs et ta propre traînée. A = turbo. */
+const GW=30,GH=16,OY=16,CS=6,NC=["#ff2fa0","#2ff0ff","#b6ff2f","#ffb02f"];
+let trail,dir,nd,len,sign,tm,boost,wins;
+function newSign(){let x,y;do{x=Math.random()*GW|0;y=Math.random()*GH|0}while(trail.some(t=>t.x===x&&t.y===y));sign={x,y,c:Math.random()*4|0}}
+function reset(){ART.lives=3;trail=[{x:8,y:8}];dir=1;nd=1;len=6;tm=0;boost=0;newSign();wins=[];for(let i=0;i<40;i++)wins.push([i*5%GW*6,Math.random()*14|0,Math.random()])}
+const DV=[[0,-1],[1,0],[0,1],[-1,0]];
+ART.init({title:"Ville Néon",help:"<b>Croix</b> = tourner. <b>A</b> = turbo un instant.<br>Avale les <b>enseignes</b> (1 point, la traînée s’allonge). Murs et traînée = danger !",
+onStart:reset,onAct(){boost=.6},
+onUpdate(dt){const k=PN.keys;if(ART.edge("up",k.up)&&dir!==2)nd=0;if(ART.edge("right",k.right)&&dir!==3)nd=1;if(ART.edge("down",k.down)&&dir!==0)nd=2;if(ART.edge("left",k.left)&&dir!==1)nd=3;
+ boost-=dt;tm-=dt;const st=Math.max(.07,.15-PN.t/400)*(boost>0?.5:1);if(tm>0)return;tm=st;dir=nd;const h=trail[trail.length-1],nx=h.x+DV[dir][0],ny=h.y+DV[dir][1];
+ if(nx<0||ny<0||nx>=GW||ny>=GH||trail.some(t=>t.x===nx&&t.y===ny)){ART.hurt("Crash !");trail=[{x:15,y:8}];dir=1;nd=1;len=6;newSign();return}
+ trail.push({x:nx,y:ny});if(nx===sign.x&&ny===sign.y){PN.score++;len+=2;newSign()}while(trail.length>len)trail.shift()},
+onDraw(c,dt){const t=PN.t;ART.fillBG(c,W,H,["#1a0a4a","#3a0a6a","#0d0a2a"]);ART.glow(c,90,16,70,"rgba(255,60,170,A)",.35);
+ wins.forEach(([x,h,r],i)=>{ART.rr(c,x,OY-2-h-2,5,h+4,.6,ART.lg(c,0,OY-h,0,OY,["#2a1a6a","#150a3a"]),"#0a0620",.3);if(((i+Math.floor(t*.5*(r+.2)))%3)===0)ART.rr(c,x+1.2,OY-1-h+(i%4)*2,1.2,1.2,.3,"#ffe58f")});
+ ART.rr(c,0,OY,W,GH*CS,0,ART.lg(c,0,OY,0,OY+GH*CS,["#160c3a","#0a0620"]));c.strokeStyle="rgba(120,90,255,.22)";c.lineWidth=.3;for(let x=0;x<=GW;x++){c.beginPath();c.moveTo(x*CS,OY);c.lineTo(x*CS,OY+GH*CS);c.stroke()}for(let y=0;y<=GH;y++){c.beginPath();c.moveTo(0,OY+y*CS);c.lineTo(W,OY+y*CS);c.stroke()}
+ c.strokeStyle="#2fe8ff";c.lineWidth=1;c.shadowColor="#2fe8ff";c.shadowBlur=8;c.strokeRect(.5,OY+.5,W-1,GH*CS-1);c.shadowBlur=0;
+ const f=.6+.4*Math.sin(t*6),sx=sign.x*CS+CS/2,sy=OY+sign.y*CS+CS/2;ART.glow(c,sx,sy,12,"rgba(255,255,255,A)",.35*f);ksp(c,["gem_red","gem_blue","gem_green","gem_yellow"][sign.c],sx,sy,6.4,6.4);
+ c.lineCap="round";c.lineJoin="round";const pts=trail.map(q=>[q.x*CS+CS/2,OY+q.y*CS+CS/2]);
+ if(pts.length>1){[[5,"rgba(255,47,160,.35)"],[3.4,"#ff2fa0"],[2,"#2ff0ff"],[.8,"#fff"]].forEach(([w,col])=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()})}
+ const hd=pts[pts.length-1];ART.glow(c,hd[0],hd[1],10,"rgba(255,255,255,A)",.5);c.save();c.translate(hd[0],hd[1]);c.rotate(dir*Math.PI/2);ksp(c,"../kenney2/car_red_1",0,0,5,9);c.restore()}});</script></body></html>

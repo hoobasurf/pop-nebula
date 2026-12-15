@@ -1,0 +1,18 @@
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#071d35;color:#e8f8ff;font-family:system-ui,-apple-system,sans-serif}body{padding:12px}.game{max-width:760px;margin:auto}.brand{font-size:11px;letter-spacing:3px;color:#e5c46e;font-weight:900}.brand span{color:#74d7ec}header{text-align:center;padding:8px 4px 12px}h1{font-size:clamp(25px,7vw,42px);line-height:1;margin:7px 0;color:#9be9ef;text-shadow:2px 3px #14516d;letter-spacing:1px}header p{margin:5px 0;color:#b9dbe7;font-size:13px}.hud{display:flex;justify-content:space-between;gap:6px;margin:6px 0 10px}.hud div{background:#103754;border:1px solid #32728b;border-radius:10px;padding:8px 10px;font-size:11px;flex:1;text-align:center;color:#b9dce7}.hud b{display:block;color:#ffe08a;font-size:18px}.scene-wrap{position:relative;border:3px solid #d5b45d;border-radius:16px;overflow:hidden;background:#063957;box-shadow:0 6px 0 #031323}canvas{display:block;width:100%;height:auto;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#03182bbd;padding:18px}.overlay.hidden{display:none}.dialog{max-width:330px;background:#0d3450;border:2px solid #e0c06a;border-radius:16px;padding:18px;text-align:center;box-shadow:0 5px 0 #041624}.dialog h2{color:#ffe08a;margin:0 0 8px}.dialog p{font-size:14px;line-height:1.45;color:#d4edf4}.dialog button,.surface{border:2px solid #f1d27a;background:#e6c46c;color:#142d40;border-radius:12px;padding:12px 20px;font-weight:1000;letter-spacing:1px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px}.pad{display:flex;flex-direction:column;align-items:center;gap:4px}.pad div{display:flex;gap:4px}.pad button{width:45px;height:40px;border:1px solid #4b91a9;border-radius:10px;background:#15516d;color:#fff;font-size:18px;touch-action:none}.surface{background:#7bd4d8;border-color:#c3ffff}.controls button:active{transform:scale(.95)}footer{text-align:center;color:#91b9c9;font-size:11px;line-height:1.4;padding:0 8px 12px}@media(min-width:650px){body{padding:22px}.controls{justify-content:center;gap:100px}}
+.console-mode,.console-mode body{height:100%;overflow:hidden;background:#031e3c}
+.console-mode body{padding:0}
+.console-mode .game{max-width:none;margin:0;height:100%;position:relative}
+.console-mode header,.console-mode .controls,.console-mode footer{display:none}
+.console-mode .hud{position:absolute;top:2%;left:2%;right:22%;z-index:2;margin:0;gap:1.2vw;pointer-events:none}
+.console-mode .hud div{padding:.8vw 1.4vw;font-size:2.5vw;border-radius:1.6vw;background:#103754cc;border-width:1px}
+.console-mode .hud b{font-size:3.8vw}
+.console-mode .scene-wrap{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none;background:#031e3c}
+.console-mode canvas{width:100%;height:100%;object-fit:contain}
+.console-mode .overlay{padding:2vw}
+.console-mode .dialog{max-width:88%;padding:3vw;border-width:1px;border-radius:2.5vw;box-shadow:none}
+.console-mode .dialog h2{font-size:4.4vw;margin:0 0 1.4vw}
+.console-mode .dialog p{font-size:3vw;line-height:1.35;margin:0 0 2vw}
+.console-mode .dialog button{padding:1.6vw 5vw;font-size:3.6vw;border-radius:2.4vw}
+@media (orientation:landscape){.console-mode .hud{top:1.5%;left:max(8px,calc(50vw - 78vh + 8px));right:max(8px,calc(50vw - 78vh + 8px));gap:6px;justify-content:flex-start}
+.console-mode .hud div{flex:0 0 auto;padding:3px 10px;font-size:min(2.2vw,3.2vh);border-radius:10px;background:#103754b0;min-width:0;display:flex;gap:6px;align-items:baseline}
+.console-mode .hud b{display:inline;font-size:min(3vw,4.6vh)}}

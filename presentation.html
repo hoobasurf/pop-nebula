@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PoP Nebula — la console de poche à collectionner</title>
+<meta name="description" content="Ouvre des boîtes de cartouches, joue à 20 mini-jeux cartoon, complète ton album, échange et fusionne tes doublons. Gratuit, dans ton navigateur.">
+<meta property="og:title" content="PoP Nebula — la console de poche à collectionner">
+<meta property="og:description" content="20 mini-jeux cartoon, boîtes de cartouches, album, marché entre joueurs. Gratuit, sans rien installer.">
+<meta property="og:image" content="assets/promo/g09-foret.jpg">
+<meta name="theme-color" content="#1b1030">
+<link rel="icon" href="assets/icons/icon-192.png">
+<style>
+:root{--bg:#120a28;--p:#2b1362;--p2:#4b3a8a;--g:#ffd978;--o:#f0b73c;--r:#e8374f;--t:#f4efff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1200px 700px at 80% -10%,#4a2a9a55,transparent),radial-gradient(900px 600px at 0% 30%,#ff5ab01f,transparent),var(--bg);color:var(--t);font-family:"Trebuchet MS",system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 18px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.logo{font-weight:900;font-size:24px;color:var(--g);letter-spacing:.02em}.logo span{color:#c8b8ff;font-size:.62em;margin-left:6px;letter-spacing:.3em}
+.btn{display:inline-block;background:linear-gradient(180deg,#ffe27a,#f0a818);color:#3a2000;font-weight:900;text-decoration:none;padding:14px 26px;border-radius:999px;border:3px solid #7a4a00;box-shadow:0 5px 0 #7a4a00,0 12px 30px #f0a81855;transition:transform .12s,box-shadow .12s;font-size:17px}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 #7a4a00,0 8px 24px #f0a81855}
+.btn.s{background:#2b1362;color:var(--g);border-color:var(--g);box-shadow:none;padding:9px 18px;font-size:14px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center;padding:30px 0 50px}
+.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.03;font-weight:900}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ffe27a,#ff7ac8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:16px 0 24px;font-size:18px;color:#d9cfff;max-width:34ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.tags b{font-size:12px;background:#ffffff14;border:1px solid #ffffff2a;border-radius:999px;padding:5px 11px;color:#ffe9a8}
+.shot{border-radius:22px;border:3px solid var(--g);box-shadow:0 20px 60px #000a,0 0 0 8px #ffd97822;overflow:hidden;transform:rotate(2deg);background:#000}
+.shot img{display:block;width:100%}
+.float{position:relative}
+.float .shot.b{position:absolute;width:58%;right:-4%;bottom:-18%;transform:rotate(-5deg);border-color:#ff7ac8}
+h2{font-size:clamp(26px,4vw,38px);text-align:center;color:var(--g);margin:56px 0 8px}
+.sub{text-align:center;color:#cbbff5;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,#2b1a60,#1d1044);border:2px solid var(--p2);border-radius:18px;overflow:hidden;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-4px) rotate(-.6deg);border-color:var(--g)}
+.card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.card div{padding:10px 14px 14px}.card b{color:var(--g);display:block}.card small{color:#cbbff5}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.f{background:#ffffff0d;border:2px solid #ffffff22;border-radius:18px;padding:18px}
+.f .i{font-size:30px}.f h3{color:var(--g);margin:6px 0 4px;font-size:18px}.f p{color:#d9cfff;font-size:14.5px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.st{position:relative;background:#2b1362;border:2px solid var(--p2);border-radius:18px;padding:34px 16px 16px;text-align:center}
+.st::before{counter-increment:s;content:counter(s);position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:var(--o);color:#3a2000;font-weight:900;display:flex;align-items:center;justify-content:center;border:3px solid #7a4a00}
+.rar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}.rar span{padding:6px 12px;border-radius:999px;font-weight:900;font-size:12px;border:2px solid #0006}
+.stream{background:linear-gradient(135deg,#3a1a7a,#7a2a8a);border:3px solid var(--g);border-radius:26px;padding:30px;text-align:center;margin:56px 0 30px;box-shadow:0 20px 60px #0008}
+.stream h2{margin-top:0}.stream p{max-width:56ch;margin:8px auto 18px;color:#f0e8ff}
+footer{text-align:center;color:#a99bd8;font-size:13px;padding:30px 0 60px}
+footer a{color:var(--g)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:10px}.float{margin-bottom:60px}.hero p{max-width:none}}
+@media(prefers-reduced-motion:no-preference){.shot{animation:fl 6s ease-in-out infinite}.shot.b{animation-delay:-3s}@keyframes fl{50%{transform:rotate(2deg) translateY(-8px)}}.shot.b{animation-name:fl2}@keyframes fl2{50%{transform:rotate(-5deg) translateY(8px)}}}
+</style></head>
+<body>
+<canvas class="stars" id="st"></canvas>
+<div class="wrap">
+<nav><div class="logo">PoP<span>NEBULA</span></div><a class="btn s" href="index.html">Jouer</a></nav>
+
+<section class="hero">
+ <div>
+  <h1>Ta console de poche <em>à collectionner</em></h1>
+  <p>Ouvre des boîtes, trouve des cartouches rares, joue à 20 mini-jeux cartoon et complète ton album. Gratuit, dans ton navigateur.</p>
+  <div class="cta"><a class="btn" href="index.html">▶ JOUER MAINTENANT</a><a class="btn s" href="#jeux">Voir les jeux</a></div>
+  <div class="tags"><b>Gratuit</b><b>Sans installation</b><b>Sur téléphone</b><b>Entre amis</b></div>
+ </div>
+ <div class="float">
+  <div class="shot"><img src="assets/promo/g09-foret.jpg" alt="Forêt des Brumes : un renard dans la forêt la nuit"></div>
+  <div class="shot b"><img src="assets/promo/g07-gemmes.jpg" alt="Cascade de Gemmes"></div>
+ </div>
+</section>
+
+<h2 id="jeux">20 jeux, 20 univers</h2>
+<p class="sub">Chaque cartouche est un jeu différent, dessiné de A à Z.</p>
+<div class="grid">
+ <div class="card"><img loading="lazy" src="assets/promo/g09-foret.jpg" alt=""><div><b>Forêt des Brumes</b><small>Trouve les lucioles, évite les loups</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/g19-verger.jpg" alt=""><div><b>Verger Doré</b><small>Rattrape les fruits dorés</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/g12-neige.jpg" alt=""><div><b>Neige Sauvage</b><small>Dévale la piste en ski</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/g06-orbite.jpg" alt=""><div><b>Orbite</b><small>Saute d'orbite en orbite</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/g07-gemmes.jpg" alt=""><div><b>Cascade de Gemmes</b><small>Aligne, combote, gagne du temps</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/003-corsaires.jpg" alt=""><div><b>Corsaires de Nebula</b><small>Pièces d'or et récifs</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/004-turbo-circuit.jpg" alt=""><div><b>Turbo Circuit</b><small>Dépasse tout le monde</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/006-soucoupes.jpg" alt=""><div><b>Soucoupes en Fuite</b><small>Astéroïdes et cellules</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/g11-citadelle.jpg" alt=""><div><b>Citadelle</b><small>Défends le château</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/g14-manoir.jpg" alt=""><div><b>Manoir Nocturne</b><small>Repousse les fantômes</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/g15-tresor.jpg" alt=""><div><b>Île au Trésor</b><small>Creuse, chaud / froid</small></div></div>
+ <div class="card"><img loading="lazy" src="assets/promo/g17-cieux.jpg" alt=""><div><b>Cieux Mécaniques</b><small>Pilote le dirigeable</small></div></div>
+</div>
+<p class="sub" style="margin-top:14px">…et 8 autres à découvrir : Duel de Titans en ligne, Pyramide Perdue, Océan Mysteria, Ville Néon, Lune Cachée…</p>
+
+<h2>Comment ça marche</h2>
+<p class="sub">Trois minutes pour être accro.</p>
+<div class="steps">
+ <div class="st"><h3 style="color:var(--g)">Ouvre</h3><p>Des boîtes de cartouches, 3 toutes les 20 minutes.</p></div>
+ <div class="st"><h3 style="color:var(--g)">Joue</h3><p>Chaque score te rapporte des PoP's et de la poussière ✦.</p></div>
+ <div class="st"><h3 style="color:var(--g)">Collectionne</h3><p>Complète ton album, des Courantes jusqu'aux cartouches Or et Platine Diamant.</p></div>
+ <div class="st"><h3 style="color:var(--g)">Échange</h3><p>Vends, mets aux enchères ou fusionne 4 doublons en une cartouche supérieure.</p></div>
+</div>
+<div class="rar">
+ <span style="background:#8a93b8">COURANT</span><span style="background:#38d6a8">UNIQUE</span><span style="background:#2a9df0">RARE</span><span style="background:#a45be0">ÉPIQUE</span><span style="background:#ff9a3a">LÉGENDAIRE</span><span style="background:#e8374f">MYTHIQUE</span><span style="background:linear-gradient(90deg,#ffe27a,#f0a818);color:#3a2000">OR</span><span style="background:linear-gradient(90deg,#fff,#bfe8ff);color:#1a3a5a">PLATINE DIAMANT</span>
+</div>
+
+<h2>Tout pour revenir chaque jour</h2>
+<div class="feat" style="margin-top:20px">
+ <div class="f"><div class="i">🎁</div><h3>Bonus & missions</h3><p>Un cadeau par jour, des missions quotidiennes et une roue de la chance.</p></div>
+ <div class="f"><div class="i">🛒</div><h3>Marché entre joueurs</h3><p>Prix fixe ou enchères, échanges de cartouches et d'autocollants.</p></div>
+ <div class="f"><div class="i">🎨</div><h3>Ta console perso</h3><p>Colle des autocollants, change ses couleurs, montre-la en 3D.</p></div>
+ <div class="f"><div class="i">⚔️</div><h3>Duel en ligne</h3><p>Affronte un ami dans Duel de Titans avec un simple code.</p></div>
+ <div class="f"><div class="i">🏆</div><h3>Classements</h3><p>Bats les scores de tes amis et grimpe au tableau.</p></div>
+ <div class="f"><div class="i">🔔</div><h3>Toujours du neuf</h3><p>Nouveaux jeux, cartouches et événements régulièrement.</p></div>
+</div>
+
+<section class="stream">
+ <h2>Tu es streamer ou créateur ?</h2>
+ <p>PoP Nebula a un profil streamer : ta commu voit ta collection, tes autocollants et ton code créateur. On peut aussi créer une cartouche à ton nom.</p>
+ <a class="btn" href="mailto:contact.pop.officiel@gmail.com?subject=Partenariat%20PoP%20Nebula">Nous écrire</a>
+</section>
+
+<div style="text-align:center;margin-bottom:10px"><a class="btn" href="index.html">▶ JOUER GRATUITEMENT</a></div>
+<footer>© PoP Nebula · Tous les jeux et visuels sont dessinés et programmés à la main · <a href="mailto:contact.pop.officiel@gmail.com">contact.pop.officiel@gmail.com</a></footer>
+</div>
+<script>
+(function(){var c=document.getElementById("st"),x=c.getContext("2d"),S=[];function r(){c.width=innerWidth;c.height=innerHeight;S=[];for(var i=0;i<90;i++)S.push([Math.random()*c.width,Math.random()*c.height,Math.random()*1.4+.3,Math.random()*6])}r();addEventListener("resize",r);
+function f(t){x.clearRect(0,0,c.width,c.height);S.forEach(function(s){x.globalAlpha=.3+.6*Math.abs(Math.sin(t/1200+s[3]));x.fillStyle="#fff";x.beginPath();x.arc(s[0],s[1],s[2],0,7);x.fill()});if(!matchMedia("(prefers-reduced-motion:reduce)").matches)requestAnimationFrame(f)}requestAnimationFrame(f)})()
+</script>
+</body></html>

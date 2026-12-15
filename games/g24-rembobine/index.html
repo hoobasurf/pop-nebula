@@ -1,0 +1,67 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body>
+<script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="../common/pn.js"></script><script src="../common/music.js"></script>
+<script>
+"use strict";
+/* REMBOBINE — B rembobine le temps : ta version d'avant devient un fantôme qui rejoue ses gestes. Tiens les plaques avec ton fantôme ! */
+const W=180,H=115,GT=8,ROWS=14,KK="../common/kk/",HH=11,GL="../g23-coop-obby/m/",DT=1/60;
+const THEMES=[
+ {top:"#5a3416",bot:"#d9a45a",fog:"#8a5a2a",hill:["#222","#222","#222"],ground:"#8f8a98",sc:"#ffe2a8",si:1.9,hg:"#7a4a1a"},
+ {top:"#3a1a2a",bot:"#c9703a",fog:"#703a2a",hill:["#222","#222","#222"],ground:"#9a8070",sc:"#ffc890",si:1.9,hg:"#6a3a2a"},
+ {top:"#10182a",bot:"#3a5a7a",fog:"#1a2a44",hill:["#222","#222","#222"],ground:"#7a8aa8",sc:"#c8e0ff",si:1.5,hg:"#2a4a6a"}];
+function mk(){const g=[];for(let r=0;r<ROWS;r++){const a=new Array(22).fill(".");if(r>11)a.fill("#");g.push(a)}return{w:22,g,plates:[],doors:[],gems:[],cps:[],start:1,exit:20,max:1}}
+const ledge=(L,r,a,b)=>{for(let c=a;c<=b;c++)L.g[r][c]="#"};
+const spk=(L,a,b)=>{for(let c=a;c<=b;c++)L.g[11][c]="^"};
+const LEVELS=[];
+(function(){let L=mk();L.plates=[{c:4,y:96,id:0}];L.doors=[{c:11,r0:11,h:7,id:0}];L.max=1;L.theme=0;L.hint="Va sur la plaque, puis appuie sur B : ton fantôme y reste.";LEVELS.push(L);
+ L=mk();ledge(L,9,3,5);L.plates=[{c:4,y:72,id:0}];L.doors=[{c:10,r0:11,h:7,id:0}];spk(L,13,15);L.max=1;L.theme=0;L.hint="Monte sur la plaque, puis B : ton fantôme la tient.";LEVELS.push(L);
+ L=mk();L.plates=[{c:3,y:96,id:0},{c:12,y:96,id:1}];L.doors=[{c:8,r0:11,h:7,id:0},{c:16,r0:11,h:7,id:1}];L.max=2;L.theme=1;L.hint="Deux plaques, deux fantômes !";LEVELS.push(L);
+ L=mk();ledge(L,10,2,4);ledge(L,8,6,8);L.plates=[{c:7,y:64,id:0},{c:17,y:96,id:1}];L.doors=[{c:11,r0:11,h:8,id:0},{c:19,r0:11,h:8,id:1}];spk(L,13,15);L.exit=21;L.max=2;L.theme=2;L.hint="Dernière salle : saute au-dessus des pics !";LEVELS.push(L)})();
+let fx=[],LV=-1,L,gr,p,camX=0,ghosts=[],rec=[],tick=0,acc=0,toast="",toastT=0,shake=0,deadT=0,coy=0,jbuf=0,upPrev=0,gdir=1,flipA=0;
+const plateOn=(q,x,y)=>Math.abs(x-(q.c*GT+4))<5.5&&Math.abs(y-q.y)<2.5;
+function pressed(q){if(!p)return false;if(plateOn(q,p.x,p.y))return true;for(const g of ghosts){const r=g.rec[Math.min(tick,g.rec.length-1)];if(plateOn(q,r[0],r[1]))return true}return false}
+function open(id){for(const q of L.plates)if(q.id===id&&(q.h>0||pressed(q)))return true;return false}
+const solid=(c,r)=>{if(c<0||c>=L.w)return true;if(r<0||r>=ROWS)return false;if(gr[r][c]==="#")return true;for(const d of L.doors)if(d.c===c&&r<=d.r0&&r>d.r0-d.h&&!open(d.id))return true;return false};
+function runReset(){p={x:L.start*GT+4,y:96,vx:0,vy:0,on:true,f:1};rec=[];tick=0;acc=0;coy=0;jbuf=0}
+function loadLevel(n){if(n===0&&LV<0){try{demoSeen=+localStorage.getItem("rb_demo")||0}catch(e){}if(demoSeen<3){demo=1;demoPh=0;demoT=0;try{localStorage.setItem("rb_demo",String(demoSeen+1))}catch(e){}}}LV=n;L=LEVELS[n];gr=L.g.map(r=>r.slice());ghosts=[];runReset();toast=L.hint;toastT=5;if(window.G3&&G3.rebuild)G3.rebuild()}
+function die(){deadT=.5;shake=.3;try{PNM.sfx("hit")}catch(e){}runReset()}
+function rewind(){L.plates.forEach(q=>q.h=0);if(tick<45){toast="Bouge d'abord un peu !";toastT=1.5;return}ghosts.push({rec:rec.slice()});if(ghosts.length>L.max)ghosts.shift();try{PNM.sfx("life")}catch(e){}shake=.15;runReset()}
+let demo=0,demoPh=0,demoT=0,demoSeen=0;const DK={left:0,right:0,up:0,down:0};
+function endDemo(){demo=0;DK.right=0;loadLevel(0);toast="À toi ! Va sur la plaque, puis B.";toastT=4}
+function runDemo(dt){const k=PN.keys;if(k.left||k.right||k.up||k.down){endDemo();return}demoT+=dt;DK.right=0;
+ if(demoPh===0){DK.right=p.x<L.plates[0].c*GT+4-1?1:0;if(!DK.right&&tick>=70){demoPh=1;demoT=0}}
+ else if(demoPh===1){if(demoT>1.6){rewind();demoPh=2;demoT=0}}
+ else if(demoPh===2){if(demoT>.8)DK.right=1;if(p.x>(L.doors[0].c+2)*GT)demoPh=3,demoT=0}
+ else if(demoPh===3){if(demoT>1.4)endDemo()}}
+function step(){const k=demo?DK:PN.keys;L.plates.forEach(q=>{if(pressed(q))q.h=4;else if(q.h>0)q.h-=DT});if(tick>=45&&ghosts.length<L.max&&L.plates.some(q=>plateOn(q,p.x,p.y))){toast="Appuie sur B : ton fantôme restera sur la plaque !";toastT=.4}
+  const tx=(k.right-k.left)*66;if(tx)p.f=tx>0?1:-1;p.vx+=(tx-p.vx)*Math.min(1,DT*14);
+  const hw=2.6;let nx=p.x+p.vx*DT;const top=p.y-HH,bot=p.y-.5;
+  if(p.vx>0){const c=Math.floor((nx+hw)/GT);for(let r=Math.floor(top/GT);r<=Math.floor(bot/GT);r++)if(solid(c,r)){nx=c*GT-hw-.01;p.vx=0;break}}
+  else if(p.vx<0){const c=Math.floor((nx-hw)/GT);for(let r=Math.floor(top/GT);r<=Math.floor(bot/GT);r++)if(solid(c,r)){nx=(c+1)*GT+hw+.01;p.vx=0;break}}
+  p.x=nx;p.vy=Math.min(300,p.vy+560*DT);let ny=p.y+p.vy*DT;p.on=false;
+  const c0=Math.floor((p.x-hw+.2)/GT),c1=Math.floor((p.x+hw-.2)/GT);
+  if(p.vy>=0){const r=Math.floor(ny/GT);if(r>=0&&r<ROWS&&(solid(c0,r)||solid(c1,r))){ny=r*GT;p.vy=0;p.on=true}}
+  else{const r=Math.floor((ny-HH)/GT);if(r>=0&&(solid(c0,r)||solid(c1,r))){ny=(r+1)*GT+HH;p.vy=0}}
+  p.y=ny;if(p.on)coy=.1;else coy-=DT;jbuf-=DT;
+  if(jbuf>0&&coy>0){p.vy=-214;p.on=false;coy=0;jbuf=0;try{PNM.sfx("jump")}catch(e){}}
+  rec.push([p.x,p.y,p.f,p.on?(Math.abs(p.vx)>8?1:0):2]);tick++;
+  const c=Math.floor(p.x/GT),r=Math.floor((p.y-3)/GT);if(r>=0&&r<ROWS&&gr[r][c]==="^"){die();return}
+  if(Math.abs(p.x-(L.exit*GT+4))<7&&p.on){try{PNM.sfx("life")}catch(e){}if(LV<3){PN.score+=3;toast="Salle "+(LV+2)+" !";toastT=2;loadLevel(LV+1)}else{PN.score+=5;PN.over("Bravo, maître du temps !")}return 1}}
+PN.init({title:"Rembobine",help:"<b>◀ ▶</b> marcher · <b>A</b> sauter · <b>B</b> rembobiner<br>Ta version d'avant devient un <b>fantôme</b> qui refait tes gestes.<br>Pose-le sur une plaque : la porte reste ouverte !<br>Atteins le portail violet.",
+ onStart(){PN.noWorldTint=true},onAct(){if(demo){endDemo();return}jbuf=.14},onB(){if(demo){endDemo();return}if(L)rewind()},
+ onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
+  const k=PN.keys;if(k.up&&!upPrev)jbuf=.14;upPrev=k.up;deadT-=dt;if(demo)runDemo(dt);acc+=Math.min(dt,.05);
+  while(acc>=DT){acc-=DT;if(step())break}
+  shake=Math.max(0,shake-dt);toastT-=dt;PN.hud("")},
+ onDraw(c){const E=!(window.G3&&G3.frame&&G3.frame());c.save();
+  if(E){c.fillStyle="#18103a";c.fillRect(0,0,PN.W,PN.H);c.fillStyle="#fff";c.font="800 26px system-ui";c.textAlign="center";c.fillText("Chargement du décor 3D…",PN.W/2,PN.H/2)}
+  c.lineJoin="round";c.textAlign="right";c.font="900 26px 'Trebuchet MS',system-ui";c.lineWidth=7;c.strokeStyle="#2a1a50";c.fillStyle="#fff";
+  c.strokeText("Salle "+(LV+1)+"/4",PN.W-18,40);c.fillText("Salle "+(LV+1)+"/4",PN.W-18,40);
+  if(L){c.textAlign="left";c.font="900 22px system-ui";c.lineWidth=6;const t="👻 "+ghosts.length+"/"+L.max;c.strokeText(t,18,40);c.fillText(t,18,40)}
+  if(demo){const T=["1 · Va sur la plaque","2 · Appuie sur B : tu reviens au départ…","3 · …et ton fantôme garde la plaque. La porte reste ouverte : passe !","3 · …et ton fantôme garde la plaque. La porte reste ouverte : passe !"][demoPh];c.save();c.textAlign="center";c.font="900 21px system-ui";const w=Math.min(PN.W-20,c.measureText(T).width+34);c.fillStyle="rgba(20,10,50,.85)";c.fillRect(PN.W/2-w/2,60,w,40);c.fillStyle="#ffd23f";c.fillText(T,PN.W/2,88);
+ if(demoPh===1){const pu=1+.12*Math.sin(performance.now()/120);c.translate(PN.W/2,190);c.scale(pu,pu);c.beginPath();c.arc(0,0,38,0,6.3);c.fillStyle="#ff7a2f";c.fill();c.lineWidth=5;c.strokeStyle="#fff";c.stroke();c.fillStyle="#fff";c.font="900 44px system-ui";c.fillText("B",0,15)}
+ c.restore();c.font="700 14px system-ui";c.textAlign="center";c.fillStyle="rgba(255,255,255,.7)";c.fillText("Touche un bouton pour passer",PN.W/2,PN.H-14)}
+ if(toastT>0&&toast&&!demo){c.globalAlpha=Math.min(1,toastT*2);c.textAlign="center";c.font="800 19px system-ui";const w=c.measureText(toast).width+30;c.fillStyle="rgba(20,10,50,.78)";c.fillRect(PN.W/2-w/2,PN.H-58,w,34);c.fillStyle="#fff";c.fillText(toast,PN.W/2,PN.H-35);c.globalAlpha=1}
+  c.restore()}});
+</script>
+<script src="g3d.js"></script>
+</body></html>

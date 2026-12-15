@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script src="../common/hero3d.js"></script><script>const{W,H}=ART;ART.icon=true;
+
+/* Île au Trésor : creuse au bon endroit, "chaud / froid" te guide. Le temps file ! */
+const PIR=["..rrrr..",".rrrrrr.","..oooo..",".owsswo.","..ssss..",".bbbbbb.","bbbbbbbb",".b....b.","nn....nn"],CRAB=[".r....r.","r.rrrr.r",".rrkkrr.","rrrrrrrr","r.r..r.r"],CHEST=["nnnnnnnn","nyyyyyyn","nnnnnnnn","nyyssyyn","nnnnnnnn"];
+let p,chest,holes,crabs,tl,cd,shake;
+function newChest(){let x,y;do{x=PN.rand(22,158);y=PN.rand(26,98)}while(Math.hypot(x-p.x,y-p.y)<45);chest={x,y}}
+function reset(){p={x:90,y:60,f:1};holes=[];tl=40;cd=0;shake=0;crabs=[{x:30,y:40,d:1},{x:140,y:80,d:-1}];newChest();ART.msg="Creuse avec A !"}
+const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}
+function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}
+ART.init({title:"Île au Trésor",help:"<b>Croix</b> = bouger. <b>A</b> = creuser.<br>« Brûlant » = tout proche ! Chaque <b>trésor</b> = 1 point et +8 secondes. Les coccinelles te volent du temps.",
+onStart:reset,onAct(){if(cd>0)return;cd=.4;const d=Math.hypot(chest.x-p.x,chest.y-p.y);
+ if(d<11){PN.score++;tl+=8;ART.msg="Trésor trouvé !";holes.push({x:p.x,y:p.y,t:1});newChest()}else{holes.push({x:p.x,y:p.y});ART.msg=d<25?"Brûlant !":d<45?"Chaud":d<75?"Tiède":"Froid…"}},
+onUpdate(dt){const k=PN.keys,dx=k.right-k.left,dy=k.down-k.up,n=Math.hypot(dx,dy)||1;p.x=Math.max(14,Math.min(166,p.x+dx/n*46*dt));p.y=Math.max(20,Math.min(104,p.y+dy/n*46*dt));if(dx)p.f=dx;cd-=dt;shake-=dt;
+ tl-=dt;ART.top=Math.max(0,Math.ceil(tl))+" s";if(tl<=0){PN.over("Temps écoulé !");return}
+ crabs.forEach(c=>{c.x+=c.d*(20+PN.t/4)*dt;if(c.x<16||c.x>164)c.d*=-1;if(shake<=0&&Math.abs(c.x-p.x)<7&&Math.abs(c.y-p.y)<6){tl-=4;shake=1;ART.flash=.25;ART.msg="Aïe ! −4 s"}});
+ if(holes.length>14)holes.shift()},
+onDraw(c,dt){const t=PN.t;c.fillStyle=ART.lg(c,0,0,0,H,["#5fd0f0","#1a80c8"]);c.fillRect(0,0,W,H);
+ for(let i=0;i<22;i++){const x=((i*53+t*8)%(W+20))-10,y=(i*31)%H;c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=.5;c.beginPath();c.moveTo(x-4,y);c.quadraticCurveTo(x-2,y-1.5,x,y);c.quadraticCurveTo(x+2,y+1.5,x+4,y);c.stroke()}
+ ART.ell(c,90,62,86,50,"rgba(255,255,255,.55)");ART.ell(c,90,60,82,47,ART.lg(c,0,12,0,108,["#fff0b8","#f0c870"]),"#c8903a",.7);ART.ell(c,90,58,66,36,"rgba(255,235,170,.7)");
+ ART.srand(5);for(let i=0;i<40;i++)ART.ell(c,22+ART.r()*136,26+ART.r()*70,.6,.4,"rgba(190,130,50,.4)");
+ holes.forEach(h=>{ART.ell(c,h.x,h.y+1,4,1.8,"#a8702a","#6a4010",.4);ART.ell(c,h.x,h.y+.8,3,1.1,"#4a2a0a");if(h.t){ART.at(c,h.x,h.y+2,1,()=>{ART.rr(c,-4,-6,8,6,1,"#8a5a2a","#3a1c08",.5);ART.rr(c,-4,-8.5,8,3,1.4,"#a8702a","#3a1c08",.5);ART.rr(c,-4,-5,8,1,.3,"#ffd24a");ART.rr(c,-1,-5.5,2,2.2,.6,"#ffd24a","#7a5a00",.3)})}});
+ [[24,32],[150,38],[40,98],[146,92]].forEach(([x,y],i)=>{ART.shadow(c,x,y+.5,5,1,.25);ksp(c,"bush",x,y-5,14,14)});
+ crabs.forEach(k=>ART.at(c,k.x,k.y+4,1,()=>{ART.shadow(c,0,.3,4,1,.25);c.save();c.scale(k.d>0?-1:1,1);ksp(c,Math.floor(t*6)%2?"ladybug_walk_a":"ladybug_walk_b",0,-5,12,12);c.restore()}));
+ ART.at(c,p.x,p.y+1,1,()=>{const mv=PN.keys.left||PN.keys.right||PN.keys.up||PN.keys.down;c.save();c.scale(p.f<0?-1:1,1);H3.tp(c,"barbarian",mv?"run0":"idle",0,.4,19,0);c.restore()})}});</script></body></html>

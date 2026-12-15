@@ -1,0 +1,58 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>
+const{W,H}=ART;ART.icon=true;
+/* Nova Héros : platformer — dessins Kenney.nl (CC0) */
+const K="../common/kenney/",T=16;
+const IM={};function L(n){return IM[n]||(IM[n]=Object.assign(new Image(),{src:K+n+".png"}))}
+["character_green_idle","character_green_jump","character_green_walk_a","character_green_walk_b","character_green_hit","slime_normal_walk_a","slime_normal_walk_b","slime_normal_flat","slime_spike_walk_a","slime_spike_walk_b","ladybug_walk_a","ladybug_walk_b","terrain_grass_block_top_left","terrain_grass_block_top","terrain_grass_block_top_right","terrain_grass_block_left","terrain_grass_block_center","terrain_grass_block_right","terrain_grass_horizontal_left","terrain_grass_horizontal_middle","terrain_grass_horizontal_right","coin_gold","gem_blue","heart","bush","sign_right","background_color_hills","background_fade_hills"].forEach(L);
+["idle","run0","run1","run2","jump","fall","hurt"].forEach(n=>L("../toon/maleAdventurer_"+n));for(let i=0;i<8;i++)L("../toon/zombie_walk"+i);L("../toon/zombie_hurt");
+function pic(c,n,x,y,w,h){const m=L(n);if(m.complete&&m.naturalWidth)c.drawImage(m,x,y,w,h)}
+let hero,cam,pcs,ens,coins,items,genX,gy,genN,lastSafe,inv,face=1,ax=0,distN,maxX,skyC=null;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function mkBg(){skyC=document.createElement("canvas");skyC.width=W*ART.S;skyC.height=H*ART.S;const c=skyC.getContext("2d");c.scale(ART.S,ART.S);ART.sky(c,"#5cc4ff","#d6f1ff");ART.glow(c,140,18,36,"rgba(255,245,170,A)",.6)}
+function reset(){ART.lives=3;hero={x:24,y:80,vx:0,vy:0,on:false,coy:0,jb:0};cam=0;pcs=[{x:-32,y:96,sy:97.5,w:208,tiles:13}];ens=[];coins=[];items=[];genX=176;gy=96;genN=0;inv=0;face=1;distN=0;maxX=0;lastSafe={x:24,y:97.5};while(genX<W*2.4)gen()}
+function gen(){genN++;const d=Math.min(1,genN/30);let ny=gy+[-16,0,0,16,16][Math.floor(Math.random()*5)];ny=Math.max(64,Math.min(96,ny));
+ let gap=12+d*8+rnd(0,5);if(ny<gy)gap=Math.min(gap,14);gap=Math.min(gap,23);
+ const gx=genX;genX+=gap;const tiles=Math.max(2,Math.round(rnd(3,6)-d*1.5)),w=tiles*T,x=genX,sy=ny+1.5;pcs.push({x,y:ny,sy,w,tiles});
+ for(let i=0;i<3;i++)coins.push({x:gx+gap*(.2+.3*i),y:Math.min(gy,ny)-14-Math.sin(i*1.57)*9,t:Math.random()*6,v:1});
+ if(Math.random()<.55)for(let i=0;i<Math.min(4,tiles);i++)coins.push({x:x+8+i*10+w*.1,y:sy-9,t:Math.random()*6,v:1});
+ if(tiles>=3&&Math.random()<.5){const py=ny-T*2+1;pcs.push({x:x+T*.5,y:py,sy:py+1.5,w:T*2,tiles:2,fl:1});coins.push({x:x+T*1.5,y:py-5,t:0,v:1});if(Math.random()<.25)coins.push({x:x+T,y:py-5,t:1,v:3,g:1})}
+ if(tiles>=3&&Math.random()<.55)ens.push({x:x+w*.65,y:sy,t:0,x0:x+6,x1:x+w-6,dir:-1,dead:0,k:Math.random()<.5?"slime_normal":"zombie"});
+ if(d>.2&&tiles>=4&&Math.random()<.3+d*.25)ens.push({x:x+w*.3,y:sy,t:1,x0:x+6,x1:x+w-6,dir:1,dead:0,k:"slime_spike"});
+ if(Math.random()<.12&&genN>4)items.push({x:x+w*.5,y:sy-10,t:0,k:"heart"});
+ genX+=w;gy=ny}
+function hurt(msg){if(inv>0)return;ART.hurt(msg);inv=1.4;ART.shake=.25}
+ART.init({title:"Nova Héros",help:"<b>◀ ▶</b> = courir. <b>A</b> ou <b>▲</b> = sauter.<br>Ramasse les <b>pièces</b>, <b>écrase</b> les blobs. Évite les piques et le vide !<br><small>Dessins : Kenney.nl (CC0)</small>",
+onStart(){reset()},onAct(){hero.jb=.14},
+onUpdate(dt){const k=PN.keys;ax=k.right-k.left;if(ax)face=ax;hero.vx=ax*58;if(k.up)hero.jb=Math.max(hero.jb,.05);
+ hero.coy-=dt;hero.jb-=dt;inv-=dt;
+ if(hero.jb>0&&hero.coy>0){hero.vy=-178;hero.coy=0;hero.jb=0;hero.on=false;ART.burst(hero.x-cam,hero.y,"#fff",5,18)}
+ hero.vy=Math.min(260,hero.vy+400*dt);
+ hero.x+=hero.vx*dt;const Lf=()=>hero.x-3.4,Rt=()=>hero.x+3.4;
+ pcs.forEach(p=>{if(p.fl)return;if(Rt()>p.x&&Lf()<p.x+p.w&&hero.y>p.sy+3){hero.x=hero.vx>0?p.x-3.4:p.x+p.w+3.4}});
+ hero.x=Math.max(cam+6,hero.x);
+ const y0=hero.y;hero.y+=hero.vy*dt;hero.on=false;
+ pcs.forEach(p=>{if(Rt()>p.x&&Lf()<p.x+p.w&&hero.vy>=0&&y0<=p.sy+1.5&&hero.y>=p.sy){hero.y=p.sy;hero.vy=0;hero.on=true;if(!p.fl&&p.w>=32&&hero.x>p.x+4&&hero.x<p.x+p.w-4)lastSafe={x:hero.x,y:p.sy}}});
+ if(hero.on)hero.coy=.1;
+ const tg=hero.x-70;if(tg>cam)cam+=(tg-cam)*Math.min(1,dt*7);
+ if(hero.y>H+16){hurt("Tombé dans le vide !");if(PN.running){hero.x=Math.max(cam+14,lastSafe.x);hero.y=lastSafe.y-1;hero.vy=0;inv=1.6}}
+ ens.forEach(e=>{if(e.dead){e.dead-=dt;return}e.x+=e.dir*(e.t?10:16)*dt;if(e.x<e.x0)e.dir=1;if(e.x>e.x1)e.dir=-1;
+  if(Math.abs(hero.x-e.x)<6.4&&hero.y>e.y-9&&hero.y-11<e.y){if(e.t===0&&hero.vy>20&&hero.y<e.y-3){e.dead=.4;hero.vy=-100;PN.score+=2;ART.burst(e.x-cam,e.y-4,"#c9a0ff",10,32);ART.pop(e.x-cam,e.y-12,"+2")}else hurt("Touché !")}});
+ coins=coins.filter(q=>{if(Math.abs(q.x-hero.x)<6&&Math.abs(q.y-(hero.y-6))<9){PN.score+=q.v;ART.burst(q.x-cam,q.y,q.g?"#7ad8ff":"#ffe27a",6,22);if(q.v>1)ART.pop(q.x-cam,q.y-8,"+"+q.v);return false}return q.x>cam-12});
+ items=items.filter(q=>{if(Math.abs(q.x-hero.x)<6&&Math.abs(q.y-(hero.y-6))<9){if(ART.lives<3){ART.lives++;ART.pop(q.x-cam,q.y-8,"+♥","#ff9ab0")}else PN.score+=3;ART.burst(q.x-cam,q.y,"#ff8aa8",8,24);return false}return q.x>cam-12});
+ maxX=Math.max(maxX,hero.x);if(Math.floor(maxX/150)>distN){distN=Math.floor(maxX/150);PN.score+=1;ART.pop(W/2,30,"+1 ▶")}
+ pcs=pcs.filter(p=>p.x+p.w>cam-30);ens=ens.filter(e=>e.x>cam-30&&(!e.dead||e.dead>0));while(genX<cam+W*2.2)gen()},
+onDraw(c,dt){const t=PN.t;if(!skyC)mkBg();c.drawImage(skyC,0,0,W,H);
+ [[22,16,1.1,.1],[88,9,.8,.14],[132,34,.7,.08],[190,22,1,.12]].forEach(o=>{const x=((o[0]-cam*o[3])%(W+50)+W+50)%(W+50)-25;c.save();c.globalAlpha=.85;ART.cloud(c,x,o[1],o[2]);c.restore()});
+ [["background_fade_hills",.12],["background_color_hills",.3]].forEach(([n,f])=>{const s=H/256*1.05,w=256*s,o=-((cam*f)%w);for(let x=o;x<W;x+=w)pic(c,n,x,H-256*s+8,w,256*s)});
+ c.save();c.translate(-Math.round(cam*4)/4,0);
+ pcs.forEach(p=>drawPiece(c,p));
+ coins.forEach(q=>{if(q.x<cam-8||q.x>cam+W+8)return;const sx=Math.abs(Math.cos(t*4+q.t))*.8+.2,s=q.g?9:8;c.save();c.translate(q.x,q.y);c.scale(sx,1);ART.glow(c,0,0,7,q.g?"rgba(120,210,255,A)":"rgba(255,225,90,A)",.35);pic(c,q.g?"gem_blue":"coin_gold",-s/2,-s/2,s,s);c.restore()});
+ items.forEach(q=>{const b=Math.sin(t*4)*1.2;pic(c,"heart",q.x-5,q.y-5+b,10,10)});
+ ens.forEach(e=>{if(e.x<cam-10||e.x>cam+W+10)return;if(e.k==="zombie"){c.save();c.translate(e.x,e.y+1.2);if(e.dir<0)c.scale(-1,1);ART.shadow(c,0,-.3,6,.9,.22);if(e.dead>0)c.scale(1,.4);pic(c,"../toon/zombie_"+(e.dead>0?"hurt":"walk"+(Math.floor(t*7+e.x*.1)%8)),-9,-24.5,18,24);c.restore();return}const a=Math.floor(t*6+e.x*.1)%2?"_a":"_b",n=e.dead>0?"slime_normal_flat":e.k+"_walk"+a.slice(1);const w=e.k==="ladybug"?16:15;c.save();c.translate(e.x,e.y+1.2);if(e.dir>0&&e.k!=="slime_spike")c.scale(-1,1);ART.shadow(c,0,-.3,5.5,.9,.22);pic(c,n,-w/2,-w+.6,w,w);c.restore()});
+ if(!(inv>0&&Math.floor(inv*12)%2)){const h=hero,mv=h.on&&ax,fr=["run0","run1","run2","run1"][Math.floor(h.x*.17)%4],po=!h.on?(h.vy<0?"jump":"fall"):inv>1.1?"hurt":mv?fr:"idle";c.save();c.translate(h.x,h.y+1);if(face<0)c.scale(-1,1);ART.shadow(c,0,-.2,5.5,.9,.28);pic(c,"../toon/maleAdventurer_"+po,-9.75,-24.6,19.5,26);c.restore()}
+ c.restore()}});
+function drawPiece(c,p){if(p.x>cam+W+10||p.x+p.w<cam-10)return;
+ const n=p.tiles;
+ if(p.fl){for(let i=0;i<n;i++)pic(c,"terrain_grass_horizontal_"+(i===0?"left":i===n-1?"right":"middle"),p.x+i*T,p.y,T+.4,T+.4);return}
+ for(let r=0,y=p.y;y<H+T;r++,y+=T)for(let i=0;i<n;i++){const s=i===0?"left":i===n-1?"right":"center";pic(c,r===0?"terrain_grass_block_top"+(i===0?"_left":i===n-1?"_right":""):"terrain_grass_block_"+s,p.x+i*T,y,T+.4,T+.4)}}
+</script></body></html>

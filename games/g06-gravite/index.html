@@ -1,0 +1,62 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body>
+<script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="../common/pn.js"></script><script src="../common/music.js"></script>
+<script>
+"use strict";
+/* GRAVITÉ — un seul bouton : retourne le monde. Marche au sol OU au plafond. */
+const W=180,H=115,GT=8,ROWS=14,KK="../common/kk/",HH=11,GL="../g23-coop-obby/m/";
+const THEMES=[
+ {top:"#05061c",bot:"#1b1650",fog:"#0a0a30",hill:["#222","#222","#222"],ground:"#5fe8ff",sc:"#cfe0ff",si:1.7,hg:"#3a3a80"},
+ {top:"#0c0420",bot:"#3a1060",fog:"#14062e",hill:["#222","#222","#222"],ground:"#ff7ae0",sc:"#ffd0ff",si:1.7,hg:"#503070"},
+ {top:"#02121a",bot:"#0a3a4a",fog:"#041a24",hill:["#222","#222","#222"],ground:"#7affb0",sc:"#d0fff0",si:1.6,hg:"#20605a"}];
+function mk(w){const g=[];for(let r=0;r<ROWS;r++){const a=new Array(w).fill(".");if(r<2||r>11)a.fill("#");g.push(a)}return{w,g,gems:[],cps:[],start:2,exit:w-5}}
+const fp=(L,c,h,w=2)=>{for(let k=0;k<w;k++)for(let i=0;i<h;i++)L.g[11-i][c+k]="#"};
+const cp=(L,c,h,w=2)=>{for(let k=0;k<w;k++)for(let i=0;i<h;i++)L.g[2+i][c+k]="#"};
+const fs=(L,a,b)=>{for(let c=a;c<=b;c++)L.g[11][c]="^"};
+const cs=(L,a,b)=>{for(let c=a;c<=b;c++)L.g[2][c]="V"};
+const pit=(L,a,b)=>{for(let c=a;c<=b;c++){L.g[12][c]=".";L.g[13][c]="."}};
+const gm=(L,a)=>a.forEach(q=>L.gems.push({c:q[0],r:q[1],got:false}));
+const LEVELS=[];
+(function(){let L=mk(92);fp(L,12,7);fs(L,22,28);cs(L,38,44);pit(L,54,59);cp(L,68,7);fs(L,78,82);
+ gm(L,[[8,10],[13,4],[25,3],[41,10],[56,3],[70,10],[80,3],[86,10]]);L.cps=[{c:32},{c:62}];L.theme=0;L.hint="Appuie sur A ou B : le monde se retourne !";LEVELS.push(L);
+ L=mk(112);fp(L,10,7);fs(L,20,24);cs(L,31,35);fs(L,42,46);pit(L,54,60);cp(L,68,7);fp(L,75,7);cs(L,84,88);pit(L,94,100);
+ gm(L,[[6,10],[11,4],[22,3],[33,10],[44,3],[57,3],[70,10],[77,3],[86,10],[97,3],[104,10]]);L.cps=[{c:28},{c:64},{c:90}];L.theme=1;L.hint="Anticipe : la chute prend du temps.";LEVELS.push(L);
+ L=mk(130);fs(L,12,16);fp(L,22,7,1);cs(L,28,31);pit(L,38,43);cp(L,50,7);fs(L,58,61);cs(L,67,70);fs(L,76,79);pit(L,86,92);fp(L,100,7);cp(L,106,7);cs(L,114,117);
+ gm(L,[[8,10],[14,3],[30,10],[40,3],[52,10],[60,3],[69,10],[78,3],[89,3],[102,3],[116,10],[122,10]]);L.cps=[{c:20},{c:46},{c:82},{c:110}];L.theme=2;L.hint="Dernier niveau !";LEVELS.push(L)})();
+let fx=[],LV=-1,L,gr,p,camX=0,cp0,gdir=1,flipA=0,toast="",toastT=0,shake=0,deadT=0,coy=0,downPrev=0;
+const solid=(c,r)=>{if(c<0||c>=L.w)return true;if(r<0||r>=ROWS)return false;return gr[r][c]==="#"};
+function loadLevel(n){LV=n;L=LEVELS[n];gr=L.g.map(r=>r.slice());L.gems.forEach(g=>g.got=false);L.cps.forEach(c=>c.on=false);gdir=1;flipA=0;cp0={x:L.start*GT+4,y:96};
+ p={x:cp0.x,y:96,vx:0,vy:0,on:true,f:1};camX=0;toast=L.hint;toastT=4;if(window.G3&&G3.rebuild)G3.rebuild()}
+function respawn(){p.x=cp0.x;p.y=cp0.y;p.vx=p.vy=0;gdir=1;shake=.3;deadT=.5;try{PNM.sfx("hit")}catch(e){}}
+function flip(){if(deadT>0)return;if(p.on||coy>0){gdir=-gdir;p.on=false;coy=0;p.vy=gdir*20;try{PNM.sfx("jump")}catch(e){}}}
+PN.init({title:"Gravité",help:"Un seul pouvoir : <b>retourner la gravité</b>.<br><b>◀ ▶</b> marcher · <b>A</b> ou <b>B</b> = retourner le monde<br>Marche au sol ou au plafond pour éviter les pièges.<br>Atteins le portail violet !",
+ onStart(){PN.noWorldTint=true},onAct(){flip()},onB(){flip()},
+ onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
+  const k=PN.keys;if((k.up||k.down)&&!downPrev)flip();downPrev=k.up||k.down;
+  deadT-=dt;const tx=(k.right-k.left)*66;if(tx)p.f=tx>0?1:-1;p.vx+=(tx-p.vx)*Math.min(1,dt*14);
+  const hw=2.6;let nx=p.x+p.vx*dt;const top=p.y-HH,bot=p.y-.5;
+  if(p.vx>0){const c=Math.floor((nx+hw)/GT);for(let r=Math.floor(top/GT);r<=Math.floor(bot/GT);r++)if(solid(c,r)){nx=c*GT-hw-.01;p.vx=0;break}}
+  else if(p.vx<0){const c=Math.floor((nx-hw)/GT);for(let r=Math.floor(top/GT);r<=Math.floor(bot/GT);r++)if(solid(c,r)){nx=(c+1)*GT+hw+.01;p.vx=0;break}}
+  p.x=Math.max(hw+1,Math.min(L.w*GT-hw-1,nx));
+  p.vy=Math.max(-300,Math.min(300,p.vy+560*gdir*dt));let ny=p.y+p.vy*dt;p.on=false;
+  const c0=Math.floor((p.x-hw+.2)/GT),c1=Math.floor((p.x+hw-.2)/GT);
+  if(p.vy>0){const r=Math.floor(ny/GT);if(r>=0&&r<ROWS&&(solid(c0,r)||solid(c1,r))){ny=r*GT;p.vy=0;if(gdir>0)p.on=true}}
+  else if(p.vy<0){const r=Math.floor((ny-HH)/GT);if(r>=0&&r<ROWS&&(solid(c0,r)||solid(c1,r))){ny=(r+1)*GT+HH;p.vy=0;if(gdir<0)p.on=true}}
+  p.y=ny;if(p.on)coy=.09;else coy-=dt;
+  if(p.y>ROWS*GT+16||p.y<-8)respawn();
+  {const e0=Math.floor((p.x-hw+.2)/GT),e1=Math.floor((p.x+hw-.2)/GT),er=Math.floor((p.y-HH/2)/GT);if(er>=0&&er<ROWS&&(solid(e0,er)||solid(e1,er))&&deadT<=0)respawn()}
+  {const c=Math.floor(p.x/GT),r=Math.floor((p.y-HH/2)/GT);if(r>=0&&r<ROWS&&(gr[r][c]==="^"||gr[r][c]==="V")&&deadT<=0)respawn()}
+  L.cps.forEach(q=>{if(!q.on&&Math.abs(p.x-(q.c*GT+4))<10){q.on=true;cp0={x:q.c*GT+4,y:p.y};toast="Point de passage !";toastT=1.3}});
+  L.gems.forEach(g=>{if(!g.got&&Math.abs(p.x-(g.c*GT+4))<7&&Math.abs((p.y-HH/2)-(g.r*GT+4))<10){g.got=true;PN.score++;G3.gem(g);try{PNM.sfx("coin")}catch(e){}}});
+  if(Math.abs(p.x-(L.exit*GT+4))<8){try{PNM.sfx("life")}catch(e){}if(LV<2){PN.score+=3;toast="Niveau "+(LV+2)+" !";toastT=2;loadLevel(LV+1)}else{PN.score+=5;PN.over("Bravo, tu maîtrises la gravité !")}return}
+  camX+=(Math.max(0,Math.min(L.w*GT-W,p.x-72))-camX)*Math.min(1,dt*8);
+  shake=Math.max(0,shake-dt);toastT-=dt;flipA+=((gdir<0?Math.PI:0)-flipA)*Math.min(1,dt*14);PN.hud("")},
+ onDraw(c){const E=!(window.G3&&G3.frame&&G3.frame());c.save();
+  if(E){c.fillStyle="#18103a";c.fillRect(0,0,PN.W,PN.H);c.fillStyle="#fff";c.font="800 26px system-ui";c.textAlign="center";c.fillText("Chargement du décor 3D…",PN.W/2,PN.H/2)}
+  c.lineJoin="round";c.textAlign="right";c.font="900 28px 'Trebuchet MS',system-ui";c.lineWidth=7;c.strokeStyle="#2a1a50";c.strokeText("💎 "+PN.score,PN.W-18,44);c.fillStyle="#fff";c.fillText("💎 "+PN.score,PN.W-18,44);
+  c.font="800 15px system-ui";c.lineWidth=4;c.strokeText("Niveau "+(LV+1)+"/3",PN.W-18,68);c.fillText("Niveau "+(LV+1)+"/3",PN.W-18,68);
+  c.textAlign="left";c.font="900 34px system-ui";c.lineWidth=6;const ar=gdir>0?"⬇":"⬆";c.strokeText(ar,22,52);c.fillText(ar,22,52);
+  if(toastT>0&&toast){c.globalAlpha=Math.min(1,toastT*2);c.textAlign="center";c.font="800 19px system-ui";const w=c.measureText(toast).width+30;c.fillStyle="rgba(20,10,50,.78)";c.fillRect(PN.W/2-w/2,PN.H/2-17,w,34);c.fillStyle="#fff";c.fillText(toast,PN.W/2,PN.H/2+6);c.globalAlpha=1}
+  c.restore()}});
+</script>
+<script src="g3d.js"></script>
+</body></html>

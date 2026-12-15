@@ -1,0 +1,1 @@
+function openSalon(){location.href="salon/index.html"}

@@ -1,0 +1,112 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body>
+<script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="../common/pn.js"></script><script src="../common/music.js"></script>
+<script>
+"use strict";
+/* QUATUOR ÉLÉMENTAIRE — 4 héros, 4 couleurs, 4 pouvoirs. Il faut changer de héros pour avancer.
+   Décor et personnages en vraie 3D (modèles KayKit / Kenney, CC0). Logique en coordonnées 180x115. */
+const W=180,H=115,GT=8,ROWS=14,KK="../common/kk/",GL="../g23-coop-obby/m/";
+const T=window.THREE;
+const HEROES=[
+ {id:"feu",name:"FEU",col:"#ff5a3c",ico:"🔥",kn:"female-b",pow:"Brûle les caisses de bois"},
+ {id:"eau",name:"EAU",col:"#3da8ff",ico:"💧",kn:"male-c",pow:"Gèle l’eau en pont de glace"},
+ {id:"nat",name:"NATURE",col:"#5fd35a",ico:"🌿",kn:"soldier",pow:"Fait pousser des lianes"},
+ {id:"fou",name:"FOUDRE",col:"#ffd23a",ico:"⚡",kn:"worker",pow:"Allume les générateurs"}];
+const hs=i=>{const x=Math.sin(i*12.9898+4.1)*43758.5453;return x-Math.floor(x)};
+/* ---------- niveaux ---------- */
+function mk(w){const g=[];for(let r=0;r<ROWS;r++)g.push(new Array(w).fill("."));return {w,g,ob:[],gems:[],start:2,exit:w-4,cps:[]}}
+function ground(L){for(let c=0;c<L.w;c++){L.g[12][c]="#";L.g[13][c]="#"}}
+function pit(L,a,b){for(let c=a;c<=b;c++){L.g[12][c]="I";L.g[13][c]="^"}}
+function wood(L,c,h){for(let i=0;i<h;i++)L.g[11-i][c]="W"}
+function wall(L,a,b,h){for(let c=a;c<=b;c++)for(let i=0;i<h;i++)L.g[11-i][c]="#"}
+function vines(L,seed,steps){L.ob.push({k:"seed",c:seed,r:11,done:false,idx:L.ob.length});steps.forEach(s=>{for(let i=0;i<s[1];i++)L.g[11-i][s[0]]="v"})}
+function gate(L,c,h,gen){for(let i=0;i<h;i++)L.g[11-i][c]="D";L.ob.push({k:"gen",c:gen,r:11,done:false})}
+function gems(L,arr){arr.forEach(a=>L.gems.push({c:a[0],r:a[1],got:false}))}
+const LEVELS=[];
+(function(){
+ let L=mk(72);ground(L);L.start=2;L.exit=68;
+ wood(L,14,5);pit(L,26,31);wall(L,49,51,7);vines(L,45,[[47,3],[48,6]]);gate(L,60,6,56);
+ gems(L,[[8,10],[10,10],[20,9],[22,9],[28,8],[29,7],[30,8],[40,10],[41,10],[54,8],[64,10],[65,10]]);
+ L.theme=0;L.hint="Chaque héros a un pouvoir : touche Y !";LEVELS.push(L);
+ L=mk(84);ground(L);L.start=2;L.exit=80;
+ wood(L,12,6);pit(L,22,29);wall(L,39,42,7);vines(L,35,[[37,3],[38,6]]);L.cps.push({c:34});wood(L,48,6);gate(L,60,6,54);pit(L,64,71);wall(L,74,75,3);
+ for(let c=20;c<=21;c++)L.g[13][c]="^";
+ gems(L,[[6,10],[16,9],[25,8],[26,7],[27,8],[39,4],[46,10],[56,10],[67,8],[68,7],[69,8],[78,10]]);
+ L.theme=1;L.hint="Change de héros avec ▼ ou touche un portrait.";LEVELS.push(L);
+ L=mk(100);ground(L);L.start=2;L.exit=96;
+ pit(L,12,17);wood(L,24,6);wall(L,33,36,7);vines(L,29,[[31,3],[32,6]]);L.cps.push({c:30});gate(L,48,6,44);pit(L,54,63);wood(L,68,6);
+ wall(L,75,78,7);vines(L,72,[[74,3],[75,6]]);L.cps.push({c:70});pit(L,86,92);gate(L,82,6,80);
+ gems(L,[[5,10],[14,8],[15,7],[16,8],[28,10],[33,4],[40,10],[52,10],[58,8],[59,7],[60,8],[66,10],[80,10],[89,8],[90,7]]);
+ L.theme=2;L.hint="Dernier niveau : utilise les quatre pouvoirs !";LEVELS.push(L);
+})();
+const THEMES=[
+ {top:"#4fb8ff",bot:"#e6f6ff",fog:"#cfe8f6",hill:["#9ccbea","#7fc08a","#5aa860"],ground:"#79d44a",sc:"#fff2d2",si:2.1,hg:"#7c6a48"},
+ {top:"#ff7a5a",bot:"#ffe2a6",fog:"#f6b4b0",hill:["#d9789a","#b86a8a","#8a5a7a"],ground:"#cfe050",sc:"#ff9a5c",si:2.0,hg:"#6a3a50"},
+ {top:"#0a0e36",bot:"#4a4aa0",fog:"#2c3278",hill:["#2c3278","#26307a","#1f3a6a"],ground:"#37a87e",sc:"#8fa0ff",si:1.0,hg:"#20204a"}];
+/* ---------- état ---------- */
+let LV=0,L,gr,cur=0,p,camX,cp,gotG=0,toast="",toastT=0,shake=0,fx=[],tilesM,timeL=0,downPrev=0,upPrev=0,jbuf=0,coy=0,deadT=0,msgT=0;
+const solid=(c,r)=>{if(c<0||c>=L.w)return true;if(r<0)return false;if(r>=ROWS)return false;const t=gr[r][c];return t==="#"||t==="W"||t==="D"||t==="u"||t==="i"};
+function loadLevel(n){LV=n;L=LEVELS[n];gr=L.g.map(r=>r.slice());L.ob.forEach(o=>o.done=false);L.gems.forEach(g=>g.got=false);L.cps.forEach(c=>c.on=false);
+ p={x:L.start*GT+4,y:96,vx:0,vy:0,on:true,f:1,t:0};cp={x:p.x,y:96};camX=0;cur=0;fx=[];gotG=0;msgT=4;toast=L.hint;toastT=5;
+ if(window.G3&&G3.rebuild)G3.rebuild()}
+function respawn(){p.x=cp.x;p.y=cp.y;p.vx=p.vy=0;shake=.3;fx.push({k:"puff",x:p.x,y:p.y});deadT=.5}
+function powerTargets(){const hr=HEROES[cur],r={};r.cx=Math.floor(p.x/GT);r.cr=Math.floor((p.y-2)/GT);return r}
+function usePower(){const h=HEROES[cur],pc=Math.floor(p.x/GT);let did=false;
+ if(h.id==="feu"){const dir=p.f>0?1:-1;for(let d=0;d<=3;d++){const c=pc+dir*d;if(c<0||c>=L.w)continue;for(let r=0;r<ROWS;r++)if(gr[r][c]==="W"){gr[r][c]="x";G3.burn(c,r);did=true}}}
+ else if(h.id==="eau"){for(let c=Math.max(0,pc-7);c<=Math.min(L.w-1,pc+7);c++)if(gr[12][c]==="I"){gr[12][c]="i";G3.ice(c,12);did=true}}
+ else if(h.id==="nat"){L.ob.forEach(o=>{if(o.k==="seed"&&!o.done&&Math.abs(o.c-pc)<=3){o.done=true;did=true;G3.grow(o)}})}
+ else if(h.id==="fou"){L.ob.forEach(o=>{if(o.k==="gen"&&!o.done&&Math.abs(o.c-pc)<=3){o.done=true;did=true;G3.zap(o)}})}
+ if(did){try{PNM.sfx("life")}catch(e){}shake=.12}else{toast="Ce pouvoir ne sert à rien ici…";toastT=1.6;try{PNM.sfx("hit")}catch(e){}}
+ fx.push({k:"burst",x:p.x,y:p.y-6,col:h.col,t:0})}
+function sw(i){if(i===cur||i<0||i>3)return;cur=i;fx.push({k:"burst",x:p.x,y:p.y-6,col:HEROES[i].col,t:0});toast=HEROES[i].name+" : "+HEROES[i].pow;toastT=2.2;try{PNM.button()}catch(e){}}
+/* ---------- boucle de jeu ---------- */
+PN.init({map:{A:"A",B:"A",X:"A",Y:"B"},title:"Quatuor Élémentaire",help:"4 héros, 4 couleurs, 4 pouvoirs.<br><b>◀ ▶</b> courir · <b>A</b> ou <b>B</b> sauter · <b>Y</b> pouvoir<br><b>▼</b> (ou touche un portrait) = changer de héros.<br>Brûle, gèle, fais pousser, allume… et atteins le portail !",
+ onStart(){PN.ownMusic=true;PN.noWorldTint=true;if(window.G3&&G3.ready&&G3.ready())loadLevel(0);else{LV=-1}},
+ onAct(){jbuf=.14},onB(){usePower()},
+ onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
+  const k=PN.keys;timeL+=dt;if(k.down&&!downPrev)sw((cur+1)%4);downPrev=k.down;if(k.up&&!upPrev)jbuf=.14;upPrev=k.up;
+  if(deadT>0){deadT-=dt}
+  const tx=(k.right-k.left)*66;if(tx)p.f=tx>0?1:-1;p.vx+=(tx-p.vx)*Math.min(1,dt*14);
+  /* x */
+  let nx=p.x+p.vx*dt;const hw=2.6,top=p.y-10,bot=p.y-.5;
+  if(p.vx>0){const c=Math.floor((nx+hw)/GT);for(let r=Math.floor(top/GT);r<=Math.floor(bot/GT);r++)if(solid(c,r)){nx=c*GT-hw-.01;p.vx=0;break}}
+  else if(p.vx<0){const c=Math.floor((nx-hw)/GT);for(let r=Math.floor(top/GT);r<=Math.floor(bot/GT);r++)if(solid(c,r)){nx=(c+1)*GT+hw+.01;p.vx=0;break}}
+  p.x=Math.max(hw+1,Math.min(L.w*GT-hw-1,nx));
+  /* y */
+  p.vy=Math.min(300,p.vy+560*dt);let ny=p.y+p.vy*dt;p.on=false;
+  if(p.vy>=0){const c0=Math.floor((p.x-hw+.2)/GT),c1=Math.floor((p.x+hw-.2)/GT),r=Math.floor(ny/GT);
+   if(r>=0&&r<ROWS&&(solid(c0,r)||solid(c1,r))&&Math.floor((p.y-.01)/GT)<r+0){ny=r*GT;p.vy=0;p.on=true}
+   else if(r>=0&&r<ROWS&&(solid(c0,r)||solid(c1,r))&&p.y<=r*GT+.01){ny=r*GT;p.vy=0;p.on=true}}
+  else{const c0=Math.floor((p.x-hw+.2)/GT),c1=Math.floor((p.x+hw-.2)/GT),r=Math.floor((ny-10)/GT);if(r>=0&&(solid(c0,r)||solid(c1,r))){ny=(r+1)*GT+10;p.vy=0}}
+  p.y=ny;if(p.on){coy=.1;p.t+=Math.abs(p.vx)*dt}else coy-=dt;jbuf-=dt;
+  if(jbuf>0&&coy>0){p.vy=-214;p.on=false;coy=0;jbuf=0;try{PNM.sfx("jump")}catch(e){}fx.push({k:"puff",x:p.x,y:p.y})}
+  if(p.on&&deadT<=0&&Math.abs(p.vx)<5){const c=Math.floor(p.x/GT);if(solid(c,Math.floor(p.y/GT))&&!solid(c,Math.floor(p.y/GT)-1)){}}
+  if(p.y>ROWS*GT+14)respawn();
+  /* pics */
+  {const c=Math.floor(p.x/GT),r=Math.floor((p.y-3)/GT);if(r>=0&&r<ROWS&&gr[r][c]==="^")respawn()}
+  /* checkpoints */
+  L.cps.forEach(q=>{if(!q.on&&Math.abs(p.x-(q.c*GT+4))<10){q.on=true;cp={x:q.c*GT+4,y:96};toast="Point de passage !";toastT=1.4}});
+  /* gemmes */
+  L.gems.forEach(g=>{if(!g.got&&Math.abs(p.x-(g.c*GT+4))<7&&Math.abs((p.y-5)-(g.r*GT+4))<9){g.got=true;PN.score++;gotG++;G3.gem(g);try{PNM.sfx("coin")}catch(e){}}});
+  /* sortie */
+  if(Math.abs(p.x-(L.exit*GT+4))<8&&p.on){try{PNM.sfx("life")}catch(e){}if(LV<2){PN.score+=3;toast="Niveau "+(LV+2)+" !";toastT=2;loadLevel(LV+1)}else{PN.score+=5;PN.over("Bravo, les 4 héros ont réussi !")}return}
+  camX+=(Math.max(0,Math.min(L.w*GT-W,p.x-72))-camX)*Math.min(1,dt*8);
+  shake=Math.max(0,shake-dt);toastT-=dt;
+  fx.forEach(f=>f.t=(f.t||0)+dt);fx=fx.filter(f=>f.t<.7);
+  PN.hud("")},
+ onDraw(c){const E=!(window.G3&&G3.frame&&G3.frame());c.save();
+  if(E){c.fillStyle="#18103a";c.fillRect(0,0,PN.W,PN.H);c.fillStyle="#fff";c.font="800 26px system-ui";c.textAlign="center";c.fillText("Chargement du décor 3D…",PN.W/2,PN.H/2)}
+  /* HUD : portraits */
+  for(let i=0;i<4;i++){const h=HEROES[i],x=40+i*66,y=44,on=i===cur,r=on?30:22;
+   c.globalAlpha=on?1:.78;c.beginPath();c.arc(x,y,r,0,6.3);c.fillStyle=h.col;c.fill();c.lineWidth=on?6:3;c.strokeStyle="#fff";c.stroke();c.lineWidth=3;c.strokeStyle="rgba(20,10,40,.9)";c.beginPath();c.arc(x,y,r+3,0,6.3);c.stroke();
+   c.font=(on?"28":"20")+"px system-ui";c.textAlign="center";c.textBaseline="middle";c.fillStyle="#fff";c.fillText(h.ico,x,y+1);
+   if(on){c.font="900 15px 'Trebuchet MS',system-ui";c.lineWidth=5;c.strokeStyle="#1a1038";c.strokeText(h.name,x,y+46);c.fillStyle="#fff";c.fillText(h.name,x,y+46)}}
+  c.globalAlpha=1;c.textBaseline="alphabetic";
+  c.font="900 28px 'Trebuchet MS',system-ui";c.textAlign="right";c.lineJoin="round";c.lineWidth=7;c.strokeStyle="#2a1a50";c.strokeText("💎 "+PN.score,PN.W-18,40);c.fillStyle="#fff";c.fillText("💎 "+PN.score,PN.W-18,40);
+  c.font="800 15px system-ui";c.lineWidth=4;c.strokeText("Niveau "+(LV+1)+"/3",PN.W-18,64);c.fillText("Niveau "+(LV+1)+"/3",PN.W-18,64);
+  if(toastT>0&&toast){c.globalAlpha=Math.min(1,toastT*2);c.textAlign="center";c.font="800 19px system-ui";const w=c.measureText(toast).width+30;c.fillStyle="rgba(20,10,50,.78)";c.fillRect(PN.W/2-w/2,PN.H-58,w,34);c.fillStyle="#fff";c.fillText(toast,PN.W/2,PN.H-35);c.globalAlpha=1}
+  c.restore()}});
+/* toucher un portrait = changer de héros */
+setTimeout(()=>{const cv=document.getElementById("cv");if(!cv)return;cv.style.pointerEvents="auto";cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),s=Math.min(r.width/PN.W,r.height/PN.H),ox=(r.width-PN.W*s)/2,oy=(r.height-PN.H*s)/2,x=(e.clientX-r.left-ox)/s,y=(e.clientY-r.top-oy)/s;for(let i=0;i<4;i++){const dx=x-(40+i*66),dy=y-44;if(dx*dx+dy*dy<34*34){sw(i);e.preventDefault();return}}})},300);
+</script>
+<script src="g3d.js"></script>
+</body></html>

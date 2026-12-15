@@ -1,0 +1,25 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script src="../common/hero3d.js"></script><script>const{W,H}=ART;ART.icon=true;const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}function tp(c,ch,po,x,fy,h,fx){ksp(c,"../toon/"+ch+"_"+po,x,fy-h*.46,h*.75,h,fx)}
+
+/* Manoir Nocturne : repousse les fantômes avec ta lanterne. A = éclair de lumière. */
+const GH=["..wwww..",".wwwwww.","wkwwwkww","wwwwwwww","wwwoowww","wwwwwwww","w.ww.ww."],KID=["..nn..",".nnnn.",".owwo.","..ss..",".pppp.","pppppp",".p..p.","nn..nn"];
+let p,gh,fl,cd,tG,inv;
+function reset(){ART.lives=3;p={x:90,y:62,f:1};gh=[];fl=-1;cd=0;tG=1.2;inv=0}
+ART.init({title:"Manoir Nocturne",help:"<b>Croix</b> = bouger. <b>A</b> = éclair de lanterne : les fantômes touchés par la lumière disparaissent (1 point).<br>Ne te laisse pas toucher !",
+onStart:reset,onAct(){if(cd<=0){fl=0;cd=.9}},
+onUpdate(dt){const k=PN.keys,dx=k.right-k.left,dy=k.down-k.up,n=Math.hypot(dx,dy)||1;p.x=Math.max(8,Math.min(172,p.x+dx/n*44*dt));p.y=Math.max(26,Math.min(106,p.y+dy/n*44*dt));if(dx)p.f=dx;cd-=dt;inv-=dt;
+ tG-=dt;if(tG<=0){tG=Math.max(.45,1.6-PN.t/45);const s=Math.random()*4|0;gh.push({x:s===0?-6:s===1?186:PN.rand(10,170),y:s===2?20:s===3?118:PN.rand(30,100),ph:Math.random()*6})}
+ if(fl>=0){fl+=dt*3.2;if(fl>=1)fl=-1}
+ gh.forEach(g=>{const d=Math.hypot(p.x-g.x,p.y-g.y)||1,s=13+Math.min(14,PN.t/8);g.x+=(p.x-g.x)/d*s*dt;g.y+=(p.y-g.y)/d*s*dt+Math.sin(PN.t*3+g.ph)*.15;
+  if(fl>=0&&d<8+fl*30){g.dead=1;PN.score++}else if(inv<=0&&d<6){g.dead=1;ART.hurt("Hanté !");inv=1.3}});gh=gh.filter(g=>!g.dead)},
+onDraw(c,dt){const t=PN.t;
+ c.fillStyle=ART.lg(c,0,22,0,H,["#3a2a58","#241a3c"]);c.fillRect(0,0,W,H);
+ for(let y=22;y<H;y+=9){for(let x=((y-22)/9%2)*10;x<W;x+=20){ART.rr(c,x+.4,y+.4,19.2,8.2,1,((x+y)/10|0)%2?"#34264e":"#2c2044")}}
+ c.fillStyle=ART.lg(c,0,0,0,22,["#4a3a68","#2e2244"]);c.fillRect(0,0,W,22);c.fillStyle="#1b1030";c.fillRect(0,20,W,2);c.fillStyle="#8a6a3a";c.fillRect(0,17,W,3);
+ [[28,5],[84,5],[140,5]].forEach(([x,y],i)=>{ART.rr(c,x-1,y-1,20,14,1.5,"#7a4a1e","#2a1408",.6);ART.rr(c,x+1,y+1,16,10,1,ART.lg(c,0,y,0,y+10,[["#3a6ab0","#1a3a70"],["#8a3a6a","#4a1a3a"],["#3a8a6a","#1a4a3a"]][i]),"#1a0a20",.4);ART.ell(c,x+9,y+5.5,3,3.4,"#e8d4a0","#4a3a1a",.4);ART.ell(c,x+9,y+11,5,2.4,"#e8d4a0")});
+ [[10,42],[168,42],[10,96],[168,96]].forEach(([x,y],i)=>{ART.glow(c,x,y-4,22,"rgba(255,190,70,A)",.22+.05*Math.sin(t*8+i));ART.rr(c,x-1.6,y-1,3.2,6,.8,"#e8d8b0","#4a3a20",.4);ART.poly(c,[[x-1,y-1],[x,y-5-Math.sin(t*10+i)*.6],[x+1,y-1]],"#ffb030","#c05a10",.3)});
+ gh.forEach(g=>{c.globalAlpha=.9;ART.glow(c,g.x,g.y-5,12,"rgba(120,200,255,A)",.35);ART.at(c,g.x,g.y+4+Math.sin(t*4+g.ph)*1.5,1,()=>ksp(c,"../toon/zombie_walk"+(Math.floor(t*6+g.ph*3)%8),0,-9,14,18.7,g.x>p.x));c.globalAlpha=1});
+ ART.glow(c,p.x,p.y-6,26,"rgba(255,225,140,A)",.35);
+ if(fl>=0){ART.glow(c,p.x,p.y-6,10+fl*34,"rgba(255,250,210,A)",(1-fl)*.9);c.strokeStyle="rgba(255,255,255,"+(1-fl)+")";c.lineWidth=.9;c.beginPath();c.arc(p.x,p.y-6,8+fl*30,0,7);c.stroke()}
+ if(!(inv>0&&Math.floor(inv*12)%2)){ART.at(c,p.x,p.y+3,1,()=>{H3.tp(c,"mage",(PN.keys.left||PN.keys.right||PN.keys.up||PN.keys.down)?"run0":"idle",0,.4,19,p.f<0);c.translate(p.f*5,-5);ART.rr(c,-1,-1.5,2,3,.6,"#6a5a3a","#2a1a00",.3);ART.glow(c,0,2.5,5,"rgba(255,220,100,A)",.8);ART.ell(c,0,2.6,1.4,1.7,"#ffe27a","#c08a10",.3)})}
+ for(let i=0;i<3;i++)ART.star(c,8+i*6,H-6,2.4,cd<=0?"#ffd24a":"#5a4a6a","#2a1a50",t)}});
+</script></body></html>

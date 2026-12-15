@@ -1,0 +1,32 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>
+const{W,H}=ART;
+/* Cascade de Gemmes : aligne 3 gemmes ou plus. A = échanger avec la voisine de droite. */
+const C=8,RW=6,CS=13,OX=38,OY=26,COL=["#ff5a72","#4cb8ff","#4ce8b8","#ffd84a","#c47aff"],DK=["#b01830","#1a62b8","#1a9a78","#c8901a","#7a30c0"];
+let g,cx,cy,st,tm,tl,marked,combo;
+const rnd=()=>Math.random()*5|0;
+function find(){const m=new Set();for(let y=0;y<RW;y++)for(let x=0;x<C;x++){const v=g[y][x];if(v<0)continue;if(x<C-2&&g[y][x+1]===v&&g[y][x+2]===v){m.add(y*C+x);m.add(y*C+x+1);m.add(y*C+x+2)}if(y<RW-2&&g[y+1][x]===v&&g[y+2][x]===v){m.add(y*C+x);m.add((y+1)*C+x);m.add((y+2)*C+x)}}return m}
+function sw(x,y,x2,y2){const t=g[y][x];g[y][x]=g[y2][x2];g[y2][x2]=t}
+function hasMove(){for(let y=0;y<RW;y++)for(let x=0;x<C-1;x++){sw(x,y,x+1,y);const ok=find().size>0;sw(x,y,x+1,y);if(ok)return true}return false}
+function fill(){do{g=[];for(let y=0;y<RW;y++){g.push([]);for(let x=0;x<C;x++)g[y].push(rnd())}}while(find().size||!hasMove())}
+function reset(){fill();cx=3;cy=2;st="idle";tm=0;tl=60;marked=null;combo=0}
+function boom(m){m.forEach(i=>ART.burst(OX+(i%C)*CS+CS/2,OY+(i/C|0)*CS+CS/2,COL[g[i/C|0][i%C]],6,30))}
+function act(){if(st!=="idle")return;const x2=cx<C-1?cx+1:cx-1;sw(cx,cy,x2,cy);const m=find();if(m.size){marked=m;st="clear";tm=.22;PN.score++;tl+=2;combo=0;ART.pop(OX+cx*CS+CS,OY+cy*CS,"+1");boom(m)}else sw(cx,cy,x2,cy)}
+const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}
+function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}
+function gemP(c,v,mk){if(mk)ART.glow(c,0,0,10,"rgba(255,255,255,A)",.9);ksp(c,["gem_red","gem_blue","gem_green","gem_yellow","gem_purple"][v],0,-.2,CS*.96,CS*.96)}
+ART.init({title:"Cascade de Gemmes",help:"<b>Croix</b> = déplacer le curseur. <b>A</b> = échanger la gemme avec sa voisine de droite.<br>Aligne 3 gemmes ou plus : 1 point (les cascades comptent) et +2 secondes.",
+onStart:reset,onAct:act,
+onUpdate(dt){const k=PN.keys;if(ART.edge("left",k.left))cx=Math.max(0,cx-1);if(ART.edge("right",k.right))cx=Math.min(C-1,cx+1);if(ART.edge("up",k.up))cy=Math.max(0,cy-1);if(ART.edge("down",k.down))cy=Math.min(RW-1,cy+1);
+ tl-=dt;ART.top=Math.max(0,Math.ceil(tl))+" s";if(tl<=0){PN.over("Temps écoulé !");return}
+ tm-=dt;if(tm>0)return;
+ if(st==="clear"){marked.forEach(i=>g[i/C|0][i%C]=-1);marked=null;st="fall";tm=.09}
+ else if(st==="fall"){for(let x=0;x<C;x++)for(let y=RW-1;y>=0;y--){if(g[y][x]<0){if(y>0){let s=y-1;while(s>=0&&g[s][x]<0)s--;if(s>=0){g[y][x]=g[s][x];g[s][x]=-1}else g[y][x]=rnd()}else g[y][x]=rnd()}}
+  const m=find();if(m.size){marked=m;st="clear";tm=.22;PN.score++;tl+=1;combo++;ART.pop(90,22,"COMBO x"+(combo+1),"#8ff3ff");boom(m)}else{st="idle";if(!hasMove())fill()}tm=Math.max(tm,.09)}},
+onDraw(c,dt){const t=PN.t;c.fillStyle=ART.lg(c,0,0,0,H,["#2a1a6a","#5a2a9a","#8a3aa8"]);c.fillRect(0,0,W,H);
+ ART.glow(c,30,95,50,"rgba(255,120,200,A)",.3);ART.glow(c,160,15,50,"rgba(90,200,255,A)",.3);
+ for(let i=0;i<30;i++){const tw=.5+.5*Math.sin(t*2+i);ART.star(c,(i*47)%W,(i*29)%H,.9+(i%3)*.3,"rgba(255,255,255,"+(.3+.5*tw)+")",null,t)}
+ ART.rr(c,OX-4,OY-4,C*CS+8,RW*CS+8,4,ART.lg(c,0,OY,0,OY+RW*CS,["#7a52d0","#3a2288"]),"#1a0c44",.8);ART.rr(c,OX-1.5,OY-1.5,C*CS+3,RW*CS+3,2.5,"#1c0e48","#0d0624",.4);
+ for(let y=0;y<RW;y++)for(let x=0;x<C;x++)if((x+y)%2==0)ART.rr(c,OX+x*CS,OY+y*CS,CS,CS,1,"rgba(255,255,255,.05)");
+ for(let y=0;y<RW;y++)for(let x=0;x<C;x++){const v=g[y][x];if(v<0)continue;const mk=marked&&marked.has(y*C+x),pu=mk?1+.22*Math.sin(t*40):1;c.save();c.translate(OX+x*CS+CS/2,OY+y*CS+CS/2);c.scale(pu,pu);gemP(c,v,mk);c.restore()}
+ const x2=cx<C-1?cx+1:cx-1,lx=Math.min(cx,x2),pul=.6+.4*Math.sin(t*8);c.lineJoin="round";ART.rr(c,OX+lx*CS-.2,OY+cy*CS-.2,CS*2+.4,CS+.4,2.5,"rgba(255,255,255,.08)","#2a0a50",1.7);ART.rr(c,OX+lx*CS-.2,OY+cy*CS-.2,CS*2+.4,CS+.4,2.5,null,"rgba(255,240,150,"+(.6+.4*pul)+")",.9)}});
+</script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>const{W,H}=ART;ART.icon=true;const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}function tp(c,ch,po,x,fy,h,fx){ksp(c,"../toon/"+ch+"_"+po,x,fy-h*.46,h*.75,h,fx)}
+
+/* Cieux Mécaniques : pilote le dirigeable entre les piliers de laiton */
+const SH=["....oooooooo....","..ooyyyyyyyyoo..",".oyyyrrrrrryyyo.",".oyyyyyyyyyyyyo.","..ooyyyyyyyyoo..","....oooooooo....",".....o.oo.o.....","....onnnnnno....","....onnccnno....",".....oooooo....."];
+let y,vy,ps,inv,nx,gapH;
+function reset(){ART.lives=3;y=55;vy=0;ps=[];inv=0;nx=130;gapH=46}
+function addP(){ps.push({x:nx,gy:PN.rand(30,H-30),done:0});nx+=PN.rand(64,76)}
+ART.init({title:"Cieux Mécaniques",help:"<b>A</b> (ou ▲) = battre des hélices pour monter.<br>Passe entre les <b>piliers de laiton</b> : 1 point chacun.",
+onStart(){reset();while(nx<W+80)addP()},onAct(){vy=-84},
+onUpdate(dt){const k=PN.keys;if(ART.edge("up",k.up))vy=-84;vy=Math.min(110,vy+250*dt);y+=vy*dt;inv-=dt;const sp=44+Math.min(36,PN.t*.7);gapH=Math.max(36,46-PN.t/14);
+ ps.forEach(q=>{q.x-=sp*dt});nx-=sp*dt;while(nx<W+80)addP();ps=ps.filter(q=>q.x>-20);
+ ps.forEach(q=>{if(!q.done&&q.x+7<40){q.done=1;PN.score++}if(inv<=0&&q.x-7<48&&q.x+7>32&&(y<q.gy-gapH/2+2||y+9>q.gy+gapH/2-2)){ART.hurt("Dirigeable abîmé !");inv=1.3;vy=-40}});
+ if(inv<=0&&(y<0||y>H-8)){ART.hurt("Dirigeable abîmé !");inv=1.3;y=55;vy=0}},
+onDraw(c,dt){const t=PN.t;ART.sky(c,"#4aa8ee","#d6f1ff");const o=(t*8)%180;ksp(c,"background_clouds",90-o,57,180,114);ksp(c,"background_clouds",270-o,57,180,114);
+ ps.forEach(q=>{const tp0=q.gy-gapH/2,u=q.gy+gapH/2,x=q.x;
+  for(let yy=tp0-12;yy>-14;yy-=12)ksp(c,"block_empty",x,yy+6,12,12);for(let yy=u;yy<H+12;yy+=12)ksp(c,"block_empty",x,yy+6,12,12);
+  ksp(c,"block_exclamation",x,tp0-6,13,13);ksp(c,"block_exclamation",x,u+6,13,13)});
+ if(!(inv>0&&Math.floor(inv*12)%2)){ART.at(c,40,y+4,1,()=>{c.rotate(vy*.002);const a=t*40;ART.shadow(c,0,18,6,1,0);
+  tp(c,"robot",vy<0?"jump":"fall",0,9,20,0);
+  c.strokeStyle="#555";c.lineWidth=.6;c.beginPath();c.moveTo(0,-7);c.lineTo(0,-5);c.stroke();ART.ell(c,0,-7.5,8*Math.abs(Math.cos(a)),1,"#e8374f","#601020",.3)})}}});
+</script></body></html>

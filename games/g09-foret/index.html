@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>
+/* Forêt des Brumes : trouve les lucioles dans le brouillard, évite les loups — version cartoon vectoriel */
+const{W,H,S}=ART;ART.icon=true;
+let p,wolves,seeds,trees,inv,dash,cd,tW,moving=0,dustT=0;
+const ground=ART.grassTile({a:"#7ad86e",b:"#3c9654",seed:21});
+const fog=document.createElement("canvas");fog.width=W*S;fog.height=H*S;const fc=fog.getContext("2d");
+function free(x,y,m){return trees.every(t=>Math.hypot(t.x-x,t.y-y)>t.r+m)}
+function reset(){ART.lives=3;trees=[];for(let i=0;i<11;i++){let x,y,n=0;do{x=PN.rand(14,166);y=PN.rand(24,104);n++}while(n<30&&(Math.hypot(x-90,y-60)<22||trees.some(t=>Math.hypot(t.x-x,t.y-y)<22)));trees.push({x,y,r:5,v:i%2})}
+ p={x:90,y:60,f:1};wolves=[];seeds=[];inv=0;dash=0;cd=0;tW=3;wolves.push({x:20,y:20,d:0});for(let i=0;i<3;i++)newSeed()}
+function newSeed(){let x,y,n=0;do{x=PN.rand(12,168);y=PN.rand(18,104);n++}while(n<40&&(!free(x,y,6)||Math.hypot(x-p.x,y-p.y)<40));seeds.push({x,y})}
+ART.init({title:"Forêt des Brumes",help:"Le brouillard cache tout. <b>Croix</b> = bouger, <b>A</b> = foncer.<br>Trouve les <b>lucioles</b> (1 point). Les yeux rouges, ce sont les loups !",
+onStart:reset,onAct(){if(cd<=0){dash=.16;cd=1.2}},
+onUpdate(dt){const k=PN.keys,dx=k.right-k.left,dy=k.down-k.up;const sp=(dash>0?120:42);const n=Math.hypot(dx,dy)||1;moving=dx||dy;
+ let nx=p.x+dx/n*sp*dt,ny=p.y+dy/n*sp*dt;nx=Math.max(6,Math.min(174,nx));ny=Math.max(14,Math.min(110,ny));if(free(nx,p.y,3))p.x=nx;if(free(p.x,ny,3))p.y=ny;if(dx)p.f=dx;
+ if(dash>0){dustT-=dt;if(dustT<=0){ART.puff(p.x-p.f*3,p.y);dustT=.03}}
+ dash-=dt;cd-=dt;inv-=dt;tW-=dt;if(tW<=0&&wolves.length<4){tW=14;wolves.push({x:Math.random()<.5?6:174,y:PN.rand(15,100),d:0})}
+ wolves.forEach(w=>{const d=Math.hypot(p.x-w.x,p.y-w.y),s=(d<70?24:10)+PN.t/12;w.chase=d<70;if(d<70){w.x+=(p.x-w.x)/d*s*dt;w.y+=(p.y-w.y)/d*s*dt}else{w.d+=dt;w.x+=Math.cos(w.d)*s*dt;w.y+=Math.sin(w.d*1.3)*s*dt}
+  w.x=Math.max(4,Math.min(176,w.x));w.y=Math.max(12,Math.min(110,w.y));if(inv<=0&&d<6){ART.hurt("Dévoré par la brume !");inv=1.5;ART.burst(p.x,p.y-4,"#ff5a6e",10,34);w.x+=(w.x-p.x)*6;w.y+=(w.y-p.y)*6}});
+ seeds=seeds.filter(s=>{if(Math.hypot(s.x-p.x,s.y-p.y)<7){PN.score++;ART.burst(s.x,s.y,"#fff3a0",14,36);ART.pop(s.x,s.y-6,"+1");newSeed();return false}return true})},
+onDraw(c,dt){const t=PN.t;c.drawImage(ground,0,0,W,H);
+ const all=[...trees.map(o=>({y:o.y,t:o})),{y:p.y,p:1},...wolves.map(w=>({y:w.y,w}))].sort((a,b)=>a.y-b.y);
+ all.forEach(o=>{if(o.t)ART.tree(c,o.t.x,o.t.y+2,o.t.r,t,o.t.v);
+  else if(o.p){if(!(inv>0&&Math.floor(inv*12)%2))ART.fox(c,p.x,p.y+2,p.f,t,moving,dash>0,inv>1.2)}
+  else if(o.w)ART.wolf(c,o.w.x,o.w.y+2,o.w.x>p.x?-1:1,t,o.w.chase)});
+ /* brouillard doux autour d'un halo de lumière */
+ fc.globalCompositeOperation="source-over";fc.clearRect(0,0,W*S,H*S);fc.fillStyle="rgba(12,22,52,.93)";fc.fillRect(0,0,W*S,H*S);
+ fc.globalCompositeOperation="destination-out";const px=p.x*S,py=(p.y-3)*S,g=fc.createRadialGradient(px,py,20,px,py,150);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(.55,"rgba(0,0,0,.85)");g.addColorStop(1,"rgba(0,0,0,0)");fc.fillStyle=g;fc.beginPath();fc.arc(px,py,150,0,7);fc.fill();
+ fc.globalCompositeOperation="source-over";c.drawImage(fog,0,0,W,H);
+ /* lucioles lumineuses (visibles dans la brume) */
+ seeds.forEach(s=>{const bob=Math.sin(t*3+s.x)*1.2,tw=.6+.4*Math.sin(t*6+s.y);ART.glow(c,s.x,s.y+bob,11,"rgba(255,240,140,A)",.55*tw);ART.ell(c,s.x,s.y+bob,1.7,1.7,"#fff7b8","#e8b030",.4);
+  ART.ell(c,s.x-1.7,s.y+bob-.8,1.5,.9,"rgba(255,255,255,.8)",null,0,-.6);ART.ell(c,s.x+1.7,s.y+bob-.8,1.5,.9,"rgba(255,255,255,.8)",null,0,.6)});
+ wolves.forEach(w=>{if(Math.hypot(w.x-p.x,w.y-p.y)>=34){ART.glow(c,w.x-1.2,w.y-4,3,"rgba(255,60,60,A)",.9);ART.glow(c,w.x+1.8,w.y-4,3,"rgba(255,60,60,A)",.9)}})}});
+</script></body></html>

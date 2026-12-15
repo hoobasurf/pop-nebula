@@ -1,0 +1,26 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>
+const K="../common/kenney2/",IM={};function LI(n){return IM[n]||(IM[n]=Object.assign(new Image(),{src:K+n+".png"}))}
+function pic(c,n,x,y,w,h,rot,fx){const m=LI(n);if(!(m.complete&&m.naturalWidth))return;c.save();c.translate(x,y);if(rot)c.rotate(rot);if(fx)c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}
+/* Turbo Circuit : dépasse les voitures sans te faire toucher */
+let car,others,lives,tS,speed,turbo,cool,inv,roadY;const L=PN.legend?1.3:1;const RX=140,RW=440;
+function reset(){car={x:360,y:370};others=[];lives=3;tS=0;speed=240;turbo=0;cool=0;inv=0;roadY=0}
+PN.init({title:"Turbo Circuit",help:"Gauche / droite = tourner.<br>Dépasse les voitures : <b>1 point</b> par voiture.<br><b>A</b> = turbo.",
+onStart:reset,onAct(){if(cool<=0){turbo=.8;cool=3}},
+onUpdate(dt){const k=PN.keys;car.x=Math.max(RX+22,Math.min(RX+RW-22,car.x+(k.right-k.left)*(300+(turbo>0?60:0))*dt));
+ const sp=(speed+(turbo>0?160:0))*L;roadY=(roadY+sp*dt)%80;speed=Math.min(380,speed+4*dt);turbo-=dt;cool-=dt;inv-=dt;
+ tS-=dt;if(tS<=0){tS=Math.max(.55,1.1-PN.t/90)/L;others.push({x:RX+30+Math.floor(PN.rand(0,4))*((RW-60)/3),y:-60,v:PN.rand(90,170),c:["#d93a3a","#2f8fd8","#4caf50","#e6b422"][Math.floor(PN.rand(0,4))],p:false})}
+ others.forEach(o=>o.y+=(sp-o.v)*dt);
+ others=others.filter(o=>{if(!o.p&&o.y>car.y+30){o.p=true;PN.score++}if(inv<=0&&Math.abs(o.x-car.x)<34&&Math.abs(o.y-car.y)<58){lives--;inv=1.3;o.y=900;if(lives<=0)PN.over("Accident !")}return o.y<520});
+ PN.hud(`<span>DÉPASSÉES ${PN.score}</span><span style="margin-left:auto">${"♥".repeat(Math.max(0,lives))}</span>`)},
+onDraw(c){const t=PN.t,H=PN.H,W=PN.W;
+ c.fillStyle=ART.lg(c,0,0,0,H,["#8fe07a","#4fb35a"]);c.fillRect(0,0,W,H);
+ const sc=[[50,0],[95,1],[RX+RW+55,0],[RX+RW+105,1]];
+ for(let i=0;i<5;i++){const yy=((i*118+roadY*1.0)%(H+160))-80;sc.forEach(([x,v],k)=>{const y2=((yy+k*53)%(H+160))-80;pic(c,v?"tree_small":"tree_large",x+(k%2)*8,y2,v?58:86,v?58:86)})}
+ c.fillStyle="#3a3648";c.fillRect(RX-8,0,RW+16,H);c.fillStyle=ART.lg(c,RX,0,RX+RW,0,["#5a5668","#6a6680","#5a5668"]);c.fillRect(RX,0,RW,H);
+ for(let y=-80+roadY;y<H;y+=40){c.fillStyle=Math.floor((y-roadY)/40)%2?"#ff5a3a":"#fff";c.fillRect(RX-10,y,10,40);c.fillRect(RX+RW,y,10,40)}
+ c.fillStyle="rgba(255,255,255,.9)";for(let l=1;l<4;l++)for(let y=-80+roadY;y<H;y+=80){c.beginPath();c.roundRect(RX+l*RW/4-3,y,6,40,3);c.fill()}
+ const CS=["car_red_1","car_green_2","car_yellow_3","car_black_1","car_green_3","car_red_2"];
+ others.forEach(o=>{o.s=o.s||CS[Math.floor(Math.random()*CS.length)];c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.ellipse(o.x+4,o.y+8,28,50,0,0,7);c.fill();pic(c,o.s,o.x,o.y,60,111)});
+ if(turbo>0){c.strokeStyle="rgba(255,255,255,.5)";c.lineWidth=3;for(let i=0;i<8;i++){const x=RX+20+((i*97+t*600)%(RW-40)),y=(i*61+t*900)%H;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+40);c.stroke()}}
+ if(!(inv>0&&Math.floor(inv*10)%2)){c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.ellipse(car.x+4,car.y+8,28,50,0,0,7);c.fill();c.save();if(turbo>0){c.shadowColor="rgba(255,190,60,.95)";c.shadowBlur=24}pic(c,"car_blue_1",car.x,car.y,60,111,(PN.keys.right-PN.keys.left)*.1);c.restore()}}});
+</script></body></html>

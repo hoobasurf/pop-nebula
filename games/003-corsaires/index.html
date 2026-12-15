@@ -1,0 +1,27 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>
+const K="../common/kenney2/",IM={};function LI(n){return IM[n]||(IM[n]=Object.assign(new Image(),{src:K+n+".png"}))}
+function pic(c,n,x,y,w,h,rot,fx){const m=LI(n);if(!(m.complete&&m.naturalWidth))return;c.save();c.translate(x,y);if(rot)c.rotate(rot);if(fx)c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}
+/* Corsaires de Nebula : récupère les pièces d'or, évite les rochers */
+let ship,coins,rocks,lives,tC,tR,boost,cool,inv;const L=PN.legend?1.35:1;
+function reset(){ship={x:360,y:340,vx:0,vy:0,a:0};coins=[];rocks=[];lives=3;tC=0;tR=0;boost=0;cool=0;inv=0}
+PN.init({title:"Corsaires de Nebula",help:"Croix = diriger le bateau.<br>Ramasse les <b>pièces d’or</b>, évite les rochers.<br><b>A</b> = coup de voile (turbo).",
+onStart:reset,onAct(){if(cool<=0){boost=.45;cool=2}},
+onUpdate(dt){const k=PN.keys,sp=(boost>0?330:190);let ax=(k.right-k.left),ay=(k.down-k.up);
+ ship.vx+=(ax*sp-ship.vx)*Math.min(1,dt*6);ship.vy+=(ay*sp-ship.vy)*Math.min(1,dt*6);ship.x=Math.max(30,Math.min(690,ship.x+ship.vx*dt));ship.y=Math.max(40,Math.min(430,ship.y+ship.vy*dt));
+ if(ax||ay)ship.a=Math.atan2(ship.vx,-ship.vy)*0+ship.vx*.0016;boost-=dt;cool-=dt;inv-=dt;
+ tC-=dt;if(tC<=0){tC=.85/L;coins.push({x:PN.rand(40,680),y:-20,v:PN.rand(40,70),p:PN.rand(0,6)})}
+ tR-=dt;if(tR<=0){tR=1.05/L;rocks.push({x:PN.rand(30,690),y:-30,v:PN.rand(95,140)*L,r:PN.rand(16,26),s:PN.rand(0,6)})}
+ coins.forEach(c=>c.y+=c.v*dt);rocks.forEach(r=>r.y+=r.v*dt);
+ coins=coins.filter(c=>{if(PN.hit(c,ship,30)){PN.score++;return false}return c.y<500});
+ rocks=rocks.filter(r=>{if(inv<=0&&PN.hit(r,ship,r.r+16)){lives--;inv=1.4;if(lives<=0)PN.over("Le navire coule !")}return r.y<500});
+ PN.hud(`<span>PIÈCES ${PN.score}</span><span style="margin-left:auto">${"♥".repeat(Math.max(0,lives))}</span>`)},
+onDraw(c){const t=PN.t,W=PN.W,H=PN.H;
+ c.fillStyle=ART.lg(c,0,0,0,H,["#5fd0ff","#2aa0e8"]);c.fillRect(0,0,W,H);
+ for(let i=0;i<26;i++){const x=(i*73+t*12)%800-40,y=(i*97+t*38)%(H+60)-30,a=.25+.15*Math.sin(t*2+i);c.strokeStyle="rgba(255,255,255,"+a+")";c.lineWidth=4;c.lineCap="round";c.beginPath();c.moveTo(x-22,y);c.quadraticCurveTo(x-11,y-9,x,y);c.quadraticCurveTo(x+11,y+9,x+22,y);c.stroke()}
+ coins.forEach(o=>{const sx=Math.abs(Math.cos(t*4+o.p))*.8+.2;c.save();c.translate(o.x,o.y+Math.sin(t*3+o.p)*3);c.scale(sx,1);c.shadowColor="rgba(255,220,80,.8)";c.shadowBlur=14;const m=LI("../kenney/coin_gold");if(m.complete&&m.naturalWidth)c.drawImage(m,-19,-19,38,38);c.restore()});
+ rocks.forEach(r=>{const w=r.r*2.3,h=w/.584;c.fillStyle="rgba(255,255,255,.28)";c.beginPath();c.ellipse(r.x,r.y-h*.45,w*.5,h*.09,0,0,7);c.fill();pic(c,"ship2",r.x,r.y,w,h,Math.sin(t*2+r.s)*.05)});
+ if(inv>0&&Math.floor(inv*10)%2)return;
+ for(let i=0;i<4;i++){c.fillStyle="rgba(255,255,255,"+(.45-i*.1)+")";c.beginPath();c.ellipse(ship.x-ship.vx*.03*i,ship.y+46+i*20,15+i*4,7,0,0,7);c.fill()}
+ if(boost>0){c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=3;for(let i=0;i<6;i++){const x=ship.x-34+i*14,y=ship.y+30+((t*500+i*80)%110);c.beginPath();c.moveTo(x,y);c.lineTo(x,y+26);c.stroke()}}
+ pic(c,"ship3",ship.x,ship.y,54,92,Math.PI+ship.vx*.0009)}});
+</script></body></html>

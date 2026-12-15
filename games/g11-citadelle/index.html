@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script src="../common/hero3d.js"></script><script>const{W,H}=ART;ART.icon=true;const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}function tp(c,ch,po,x,fy,h,fx){ksp(c,"../toon/"+ch+"_"+po,x,fy-h*.46,h*.75,h,fx)}
+
+/* Citadelle : défends le château. ▲▼ = changer de couloir, A = tirer une flèche. */
+const GOB=["..gg..","gggggg","gkggkg","gggggg",".rrrr.","rrrrrr",".r..r.","gg..gg"],OGR=["..LLLL..",".LLLLLL.","LLkLLkLL","LLLLLLLL","nnnnnnnn","nnnnnnnn","nn.nn.nn","LL....LL"],ARC=["..yy..",".yyyy.","owwwwo",".oggo.","bbbbbb","b.bb.b",".b..b.","nn..nn"];
+const LY=[34,58,82];let lane,foes,arrows,cd,tF,inv;
+function reset(){ART.lives=3;lane=1;foes=[];arrows=[];cd=0;tF=1;inv=0}
+ART.init({title:"Citadelle",help:"<b>▲ ▼</b> = changer de couloir. <b>A</b> = tirer.<br>Arrête les gobelins (1 point) et les ogres, plus costauds (2 points), avant qu’ils touchent le mur !",
+onStart:reset,onAct(){if(cd<=0){arrows.push({x:30,l:lane});cd=.32}},
+onUpdate(dt){const k=PN.keys;if(ART.edge("up",k.up))lane=Math.max(0,lane-1);if(ART.edge("down",k.down))lane=Math.min(2,lane+1);cd-=dt;
+ tF-=dt;if(tF<=0){tF=Math.max(.55,1.5-PN.t/50);const og=Math.random()<.2+Math.min(.2,PN.t/200);foes.push({x:186,l:Math.random()*3|0,hp:og?3:1,og,v:(og?9:16)+Math.min(14,PN.t/8)+Math.random()*6})}
+ arrows.forEach(a=>a.x+=170*dt);
+ foes.forEach(f=>{f.x-=f.v*dt;arrows.forEach(a=>{if(!a.d&&a.l===f.l&&Math.abs(a.x-f.x)<6){a.d=1;f.hp--;f.hit=.12;if(f.hp<=0){f.dead=1;PN.score+=f.og?2:1}}});if(f.x<20&&!f.dead){f.dead=1;ART.hurt("Le château est tombé !")}});
+ foes=foes.filter(f=>!f.dead);arrows=arrows.filter(a=>!a.d&&a.x<190)},
+onDraw(c,dt){const t=PN.t;ART.sky(c,"#7cc4f4","#e4f6ff");ksp(c,"background_color_trees",90,57,180,114);c.fillStyle=ART.lg(c,0,44,0,H,["#7ad86e","#3c9654"]);c.fillRect(0,50,W,H);
+ LY.forEach(y=>{ART.rr(c,18,y+8,W,16,2,ART.lg(c,0,y+8,0,y+24,["#e0c288","#b08a50"]),"#6a4a20",.5);for(let x=24;x<W;x+=14)ART.ell(c,x,y+16,3,1,"rgba(120,80,30,.25)")});
+ ART.rr(c,0,22,18,93,1,ART.lg(c,0,0,18,0,["#aab3d0","#7a85ab"]),"#2a3258",.7);for(let y=28;y<115;y+=9){c.strokeStyle="rgba(40,50,90,.4)";c.lineWidth=.4;c.beginPath();c.moveTo(0,y);c.lineTo(18,y);c.stroke();for(let x=(y/9%2)?4:10;x<18;x+=10){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+9);c.stroke()}}
+ for(let x=0;x<18;x+=6)ART.rr(c,x,16,4.5,7,.8,"#aab3d0","#2a3258",.5);ART.rr(c,2,30,6,10,3,"#1b1030","#c4872a",.6);
+ ART.poly(c,[[3,15],[3,5],[11,9],[3,10]],"#e03a4a","#601020",.5);c.strokeStyle="#5a3a1a";c.lineWidth=.7;c.beginPath();c.moveTo(3,16);c.lineTo(3,4);c.stroke();
+ foes.forEach(f=>{const y=LY[f.l]+21;ART.at(c,f.x,y,1,()=>{ART.shadow(c,0,.3,5,1,.25);if(f.og)tp(c,"robot",f.hit>0?"hurt":"run"+(Math.floor(t*5)%3),0,0,26,1);else tp(c,"zombie",f.hit>0?"hurt":"walk"+(Math.floor(t*6+f.x)%8),0,0,19,1)})});
+ arrows.forEach(a=>{const y=LY[a.l]+13;c.strokeStyle="#7a4a1a";c.lineWidth=.9;c.lineCap="round";c.beginPath();c.moveTo(a.x-6,y);c.lineTo(a.x+4,y);c.stroke();ART.poly(c,[[a.x+3,y-1.5],[a.x+7,y],[a.x+3,y+1.5]],"#dfe6f8","#4a5a7a",.3);ART.poly(c,[[a.x-7,y],[a.x-4.5,y-1.7],[a.x-4.5,y+1.7]],"#e8374f")});
+ ART.at(c,26,LY[lane]+21,1,()=>{H3.tp(c,"ranger",cd>.15?"attack0":"idle",0,0,22,0);c.strokeStyle="#7a4a1a";c.lineWidth=.8;c.beginPath();c.arc(4,-7,4,-1.2,1.2);c.stroke();c.strokeStyle="#fff";c.lineWidth=.3;c.beginPath();c.moveTo(4+Math.cos(-1.2)*4,-7+Math.sin(-1.2)*4);c.lineTo(4+Math.cos(1.2)*4,-7+Math.sin(1.2)*4);c.stroke()})}});
+</script></body></html>

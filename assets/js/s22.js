@@ -1,0 +1,1 @@
+(function(){function r(){requestAnimationFrame(function(){document.documentElement.classList.add("nb-r")})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",r);else r()})()

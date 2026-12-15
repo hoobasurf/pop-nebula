@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PoP Admin"><meta name="theme-color" content="#0a0420"><title>Admin PoP Nebula</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% 0,#2b1362,#0a0420 70%);color:#e9e2ff;font:16px/1.4 system-ui,-apple-system,sans-serif;min-height:100vh;padding:calc(env(safe-area-inset-top) + 16px) 14px 60px}
+.w{max-width:560px;margin:0 auto}h1{margin:0 0 4px;color:#ffd978;font-size:24px}h2{margin:0 0 8px;color:#ffd978;font-size:18px}small,.s{color:#b9a9e8;font-size:13px}
+.p{background:#1a0d3d;border:2px solid #4b3a8a;border-radius:18px;padding:14px;margin:14px 0}
+input,textarea,select{width:100%;background:#0d0626;border:2px solid #4b3a8a;border-radius:12px;color:#fff;padding:12px;font-size:16px;margin:6px 0}
+button{border:2px solid #4b3a8a;background:#241650;color:#e9e2ff;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:800}button.g{background:linear-gradient(180deg,#ffe9a0,#e6b550);border-color:#ffd978;color:#2b1362}button.r{border-color:#e8374f;color:#ff9aa8}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}.it{border-top:1px solid #4b3a8a;padding:10px 0}.it:first-child{border-top:0}
+#m{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b1362;border:2px solid #ffd978;border-radius:14px;padding:10px 16px;display:none;z-index:9}
+a{color:#ffd978}
+</style></head><body><div class="w">
+<h1>🛡️ Admin PoP Nebula</h1><small>Page réservée au créateur. <a href="index.html">← Retour au jeu</a></small>
+<div id="app"><div class="p">Chargement…</div></div></div><div id="m"></div>
+<script>
+const SB_URL="https://xhlbeaqntiejtvecmpxc.supabase.co",SB_KEY="sb_publishable_a25dHJnDL1KMOSbGMkUGwg_Av3WijQ3";
+const $=i=>document.getElementById(i),E=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sb;const toast=t=>{const m=$("m");m.textContent=t;m.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display="none",2600)};
+const rpc=async(f,a)=>{const r=await sb.rpc(f,a||{});if(r.error)throw new Error(r.error.message);return r.data};
+const em=p=>{p=String(p).trim();if(p.indexOf("@")>0)return p;const k=p.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");return(k||"x")+"@pop-nebula.app"};
+async function boot(){
+ try{await new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}catch(e){$("app").innerHTML='<div class="p">Impossible de joindre le serveur. Vérifie ta connexion.</div>';return}
+ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ const{data}=await sb.auth.getSession();if(!data.session)return login();
+ let adm=false;try{adm=!!await rpc("nebula_is_admin")}catch(e){}
+ adm?panel():claim()}
+function login(){$("app").innerHTML=`<div class="p"><h2>Connexion</h2><input id="lp" placeholder="Pseudo (ou e-mail)" autocapitalize="none"><input id="lw" type="password" placeholder="Mot de passe"><button class="g" id="lb">Se connecter</button></div>`;
+ $("lb").onclick=async()=>{const r=await sb.auth.signInWithPassword({email:em($("lp").value),password:$("lw").value});if(r.error)return toast("Connexion refusée.");boot()}}
+function claim(){$("app").innerHTML=`<div class="p"><h2>Accès refusé</h2><p class="s">Ce compte n’est pas administrateur. Si tu as le code admin, saisis-le :</p><input id="cc" placeholder="Code admin"><button class="g" id="cb">Activer</button> <button id="co">Changer de compte</button></div>`;
+ $("cb").onclick=async()=>{try{await rpc("nebula_admin_claim",{code:$("cc").value.trim().toUpperCase()});toast("Admin activé.");boot()}catch(e){toast(e.message)}};
+ $("co").onclick=async()=>{await sb.auth.signOut();boot()}}
+async function panel(){
+ $("app").innerHTML=`<div class="p"><h2>🌟 Candidatures Ambassadeurs</h2><div id="ap">…</div></div>
+ <div class="p"><h2>🏆 Classement parrainage</h2><div id="rb">…</div></div>
+ <div class="p"><h2>📣 Publier une notification (cloche)</h2><input id="nt" maxlength="80" placeholder="Titre"><textarea id="nb" rows="4" maxlength="600" placeholder="Texte"></textarea><select id="nk"><option value="news">NEWS</option><option value="tuto">TUTO</option></select><button class="g" id="np">Publier</button></div>
+ <div class="p"><h2>🌀 Vortex (cartouche Or / Diamant)</h2><div id="vxl">…</div><hr style="border-color:#4b3a8a"><input id="vg" type="number" min="1" max="100" placeholder="N° du jeu (1 à 100)"><select id="vt"><option value="gold">Cartouche OR</option><option value="plat">Cartouche DIAMANT</option></select><select id="vm"><option value="3" selected>Dure 3 minutes (compte à rebours)</option><option value="5">Dure 5 minutes</option><option value="10">Dure 10 minutes</option><option value="30">Dure 30 minutes</option></select><label class="s">Début (laisse vide = tout de suite)</label><input id="vs" type="datetime-local"><button id="vc">🌀 Lancer le Vortex</button></div>
+ <div class="p"><h2>🖥️ Serveurs</h2><div id="sv">…</div><hr style="border-color:#4b3a8a"><h2>＋ Créer un serveur</h2><input id="sn" maxlength="32" placeholder="Nom"><input id="se" maxlength="4" placeholder="Emoji" value="🎥"><input id="sd" maxlength="120" placeholder="Description"><select id="sk"><option value="official">Officiel</option><option value="streamer">Ambassadeur (Lives + Événements)</option><option value="community">Communauté</option></select><input id="so" placeholder="Pseudo du propriétaire (facultatif)"><button class="g" id="sc">Créer</button></div>
+ <div class="p"><button id="out" class="r">Se déconnecter</button></div>`;
+ $("out").onclick=async()=>{await sb.auth.signOut();boot()};
+ $("np").onclick=async()=>{try{await rpc("nebula_news_post",{p_title:$("nt").value,p_body:$("nb").value,p_kind:$("nk").value});toast("Publié.");$("nt").value=$("nb").value=""}catch(e){toast(e.message)}};
+ $("sc").onclick=async()=>{try{await rpc("nebula_admin_server_save",{sid:null,p_name:$("sn").value,p_emoji:$("se").value,p_color:"#9b6bff",p_descr:$("sd").value,p_kind:$("sk").value,p_owner:$("so").value});toast("Serveur créé.");$("sn").value="";loadSv()}catch(e){toast(e.message)}};
+ $("vc").onclick=async()=>{try{await rpc("nebula_admin_vortex_create",{p_game:+$("vg").value,p_tier:$("vt").value,p_minutes:+$("vm").value,p_start:$("vs").value?new Date($("vs").value).toISOString():null});toast("Vortex lancé !");loadVx()}catch(e){toast(e.message)}};
+ loadVx();loadApps();loadBoard();loadSv()}
+async function loadVx(){let d=[];try{d=await rpc("nebula_admin_vortex_list")}catch(e){$("vxl").textContent=e.message;return}
+ $("vxl").innerHTML=d.length?d.map(v=>`<div class="it"><b>#${v.id} · jeu ${v.game_id} · ${v.tier==="plat"?"DIAMANT":"OR"}</b> <small>${v.status==="active"?(new Date(v.starts_at)>new Date()?"PROGRAMMÉ le "+new Date(v.starts_at).toLocaleString("fr-FR"):"EN COURS jusqu’à "+new Date(v.ends_at).toLocaleString("fr-FR")):"terminé"} · ${v.players} joueur(s)${v.winner?" · gagnant : "+E(v.winner)+" ("+v.score+")":""}</small>${v.status==="active"?`<div class="row"><button data-e="${v.id}">Terminer / annuler</button></div>`:""}</div>`).join(""):"Aucun Vortex pour l’instant.";
+ $("vxl").querySelectorAll("[data-e]").forEach(b=>b.onclick=async()=>{try{await rpc("nebula_admin_vortex_end",{p_id:+b.dataset.e});toast("Terminé, cartouche remise.");loadVx()}catch(e){toast(e.message)}})}
+async function loadApps(){let d=[];try{d=await rpc("nebula_admin_streamer_apps")}catch(e){$("ap").textContent=e.message;return}
+ $("ap").innerHTML=d.length?d.map(a=>`<div class="it" data-a="${a.id}"><b>${E(a.name)}</b> <small>@${E(a.pseudo)} · twitch.tv/${E(a.twitch)}</small><p class="s">${E(a.bio||"—")}</p><div class="row"><span>${Object.entries(a.links||{}).map(([k,v])=>`<a href="${E(v)}" target="_blank" rel="noopener noreferrer">${E(k)}</a>`).join(" · ")}</span><span><button class="g" data-ok>Accepter</button> <button class="r" data-no>Refuser</button></span></div></div>`).join(""):'<p class="s">Aucune candidature en attente.</p>';
+ $("ap").querySelectorAll(".it").forEach(r=>{const id=+r.dataset.a;
+  r.querySelector("[data-ok]").onclick=async()=>{try{await rpc("nebula_admin_streamer_review",{aid:id,approve:true});toast("Ambassadeur accepté, serveur créé.");loadApps();loadBoard();loadSv()}catch(e){toast(e.message)}};
+  r.querySelector("[data-no]").onclick=async()=>{const w=prompt("Motif du refus (facultatif)");if(w===null)return;try{await rpc("nebula_admin_streamer_review",{aid:id,approve:false,why:w});loadApps()}catch(e){toast(e.message)}}})}
+async function loadBoard(){let b=[];try{b=await rpc("nebula_admin_ref_board")}catch(e){$("rb").textContent=e.message;return}
+ $("rb").innerHTML=b.length?b.map((x,i)=>`<div class="row it"><span>${i+1}. <b>${E(x.name)}</b> <small>${E(x.code)}</small></span><span>${x.actifs} actifs / ${x.total}</span></div>`).join(""):'<p class="s">Aucun Ambassadeur pour l’instant.</p>'}
+async function loadSv(){let d=[];try{d=await rpc("nebula_server_list")}catch(e){$("sv").textContent=e.message;return}
+ d=Array.isArray(d)?d:[];$("sv").innerHTML=d.length?d.map(x=>`<div class="row it"><span>${E(x.emoji||"")} <b>${E(x.name)}</b> <small>${E(x.kind||"")} · 👥 ${E(x.members==null?"":x.members)}</small></span><button class="r" data-d="${x.id}">Supprimer</button></div>`).join(""):'<p class="s">Aucun serveur.</p>';
+ $("sv").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{if(!confirm("Supprimer ce serveur et tous ses messages ?"))return;try{await rpc("nebula_admin_server_delete",{sid:+b.dataset.d});toast("Supprimé.");loadSv()}catch(e){toast(e.message)}})}
+boot();
+</script></body></html>

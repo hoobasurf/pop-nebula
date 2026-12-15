@@ -1,0 +1,21 @@
+
+(function(){
+var last="";
+function pad(n){return ("00"+n).slice(-3)}
+function render(){
+ var A=document.getElementById("album");if(!A||!A.classList.contains("active")||document.body.classList.contains("nb-det"))return;
+ var S=window.NB&&NB.S,carts=(S&&S.carts)||[],N=window.NB_GAMES?Object.keys(window.NB_GAMES).length:23,names=window.NEB20||[];
+ var own={};carts.forEach(function(c){own[c.game_id]=own[c.game_id]&&own[c.game_id].gold?own[c.game_id]:c});
+ var key=JSON.stringify(Object.keys(own).map(function(k){return k+(own[k].gold?"g":"")}))+N;
+ if(key===last)return;last=key;
+ var g=document.getElementById("cpGrid"),h="";
+ for(var i=1;i<=N;i++){var c=own[i];h+='<button type="button" class="cp-t'+(c?"":" off")+'" data-id="'+i+'" aria-label="'+((names[i-1]&&names[i-1][0])||("Cartouche "+i))+'"><img src="assets/carts/cart-'+pad(i)+(c&&c.gold?"-or":"")+'.svg" alt=""><b>'+i+'</b></button>'}
+ h+='<button type="button" class="cp-t cp-more" id="cpMore">DÉTAILS<br>& FORGE</button>';
+ g.innerHTML=h;
+ document.getElementById("cpCount").textContent=Object.keys(own).length+"/"+N;
+ g.querySelectorAll("[data-id]").forEach(function(b){b.onclick=function(){var id=+b.dataset.id;if(window.nbOpenItem)nbOpenItem("cart",id,own[id]?{view:1}:undefined)}});
+ document.getElementById("cpMore").onclick=function(){document.body.classList.add("nb-det");window.scrollTo(0,0)};
+}
+setInterval(render,400);
+document.getElementById("nbDetBack").onclick=function(){document.body.classList.remove("nb-det");last=""};
+})();

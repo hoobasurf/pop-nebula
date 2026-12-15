@@ -1,0 +1,1 @@
+(function(){var a=document.getElementById("hrAm2");if(a)a.onclick=function(){window.go&&go("profile");setTimeout(function(){var r=[].slice.call(document.querySelectorAll(".hub .tile,.hub button,.hub [data-t]")).find(function(e){return e.textContent.toUpperCase().indexOf("AMBASSADEUR")>=0});if(r)r.click()},350)}})();

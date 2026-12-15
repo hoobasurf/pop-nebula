@@ -1,0 +1,25 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>
+const K="../common/kenney2/",IM={};function LI(n){return IM[n]||(IM[n]=Object.assign(new Image(),{src:K+n+".png"}))}
+function pic(c,n,x,y,w,h,rot,fx){const m=LI(n);if(!(m.complete&&m.naturalWidth))return;c.save();c.translate(x,y);if(rot)c.rotate(rot);if(fx)c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}
+/* Soucoupes en Fuite : tire sur les astéroïdes, récupère les cellules d'énergie */
+let u,rocks,cells,shots,lives,tR,tC,cool,inv;const L=PN.legend?1.35:1;
+function reset(){u={x:120,y:230,vx:0,vy:0};rocks=[];cells=[];shots=[];lives=3;tR=0;tC=2;cool=0;inv=0}
+PN.init({title:"Soucoupes en Fuite",help:"Croix = piloter la soucoupe.<br><b>A</b> = tirer. Détruis les astéroïdes et prends les <b>cellules</b> : 1 point chacun.",
+onStart:reset,onAct(){if(cool<=0){shots.push({x:u.x+30,y:u.y});cool=.18}},
+onUpdate(dt){const k=PN.keys;u.vx+=((k.right-k.left)*230-u.vx)*Math.min(1,dt*7);u.vy+=((k.down-k.up)*230-u.vy)*Math.min(1,dt*7);u.x=Math.max(40,Math.min(680,u.x+u.vx*dt));u.y=Math.max(30,Math.min(430,u.y+u.vy*dt));cool-=dt;inv-=dt;
+ tR-=dt;if(tR<=0){tR=Math.max(.45,.95-PN.t/100)/L;rocks.push({x:760,y:PN.rand(30,430),v:PN.rand(120,200)*L,r:PN.rand(16,30),a:0,w:PN.rand(-2,2)})}
+ tC-=dt;if(tC<=0){tC=2.2;cells.push({x:760,y:PN.rand(40,420),v:110})}
+ shots.forEach(s=>s.x+=520*dt);rocks.forEach(r=>{r.x-=r.v*dt;r.a+=r.w*dt});cells.forEach(c=>c.x-=c.v*dt);
+ rocks=rocks.filter(r=>{for(const s of shots){if(!s.d&&PN.hit(s,r,r.r+6)){s.d=1;PN.score++;return false}}if(inv<=0&&PN.hit(r,u,r.r+20)){lives--;inv=1.4;if(lives<=0)PN.over("Soucoupe détruite !");return false}return r.x>-60});
+ shots=shots.filter(s=>!s.d&&s.x<780);cells=cells.filter(c=>{if(PN.hit(c,u,32)){PN.score++;return false}return c.x>-40});
+ PN.hud(`<span>POINTS ${PN.score}</span><span style="margin-left:auto">${"♥".repeat(Math.max(0,lives))}</span>`)},
+onDraw(c){const t=PN.t,W=PN.W,H=PN.H;ART.fillBG(c,W,H,["#120a34","#3a1a78","#5a2a8a"]);
+ ART.glow(c,160,110,200,"rgba(255,110,200,A)",.25);ART.glow(c,600,380,220,"rgba(80,170,255,A)",.25);
+ for(let i=0;i<60;i++){const x=((i*131-t*(20+i%4*25))%760+760)%760,y=(i*79)%460,r=1+i%3;c.fillStyle=i%5?"rgba(255,255,255,.7)":"#ffd978";c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+ shots.forEach(s=>{c.save();c.shadowColor="#7cffb0";c.shadowBlur=16;pic(c,"laserGreen",s.x,s.y,12,34,Math.PI/2);c.restore()});
+ cells.forEach(o=>{const m=LI("../kenney/star");c.save();c.translate(o.x,o.y);c.rotate(Math.sin(t*3+o.y)*.25);c.shadowColor="rgba(255,225,90,.9)";c.shadowBlur=16;if(m.complete&&m.naturalWidth)c.drawImage(m,-19,-19,38,38);c.restore()});
+ rocks.forEach(r=>{r.k=r.k||(Math.random()*4|0);const n=["ufoPink","ufoBlue","ufoYellow","ufoBeige"][r.k],w=r.r*3.4;pic(c,n,r.x,r.y+Math.sin(t*4+r.a)*3,w,w*(n==="ufoPink"?.58:.72),Math.sin(t*3+r.y)*.12,1)});
+ if(inv>0&&Math.floor(inv*10)%2)return;
+ c.save();c.shadowColor="rgba(255,170,60,.9)";c.shadowBlur=18;c.fillStyle="rgba(255,170,60,.55)";c.beginPath();c.ellipse(u.x-44,u.y+10,12+4*Math.sin(t*30),5,0,0,7);c.fill();c.restore();
+ pic(c,"ufoGreenManned",u.x,u.y+Math.sin(t*5)*3,88,87,Math.sin(t*3)*.05)}});
+</script></body></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script src="../common/hero3d.js"></script><script>const{W,H}=ART;ART.icon=true;
+
+/* Désert Express : cours sur le toit du train. A / ▲ = sauter, ▼ = se baisser. */
+const RUN=["..rr...",".rrrr..",".owwo..","..ss...",".bbbb..","bbbbbb.",".b..b..",".b..b..","nn..nn."],RUN2=["..rr...",".rrrr..",".owwo..","..ss...",".bbbb..","bbbbbb.","..bb...",".b..b..","nn..nn."],DUCK=["..rr...",".owwo..","bbbbbb.",".b..b..","nn..nn."],BIRD=["a.....a",".aa.aa.","..aaa..","...e..."],FLOW=["..i..",".iyi.","..i.."],GY=90;
+let y,vy,items,tI,inv,dist;
+function reset(){ART.lives=3;y=GY;vy=0;items=[];tI=.8;inv=0;dist=0}
+const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}
+function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}
+ART.init({title:"Désert Express",help:"<b>A</b> ou <b>▲</b> = sauter par-dessus les caisses. <b>▼</b> = se baisser sous les vautours.<br>Ramasse les <b>gemmes rouges du désert</b> (1 point).",
+onStart:reset,onAct(){if(y>=GY)vy=-150},
+onUpdate(dt){const k=PN.keys,sp=62+Math.min(55,PN.t*.9);dist+=sp*dt;if(ART.edge("up",k.up)&&y>=GY)vy=-150;vy+=480*dt;y=Math.min(GY,y+vy*dt);if(y>=GY)vy=0;inv-=dt;
+ const duck=k.down&&y>=GY,h=duck?7:12;
+ tI-=dt;if(tI<=0){tI=PN.rand(.7,1.3)*(70/sp);const r=Math.random();if(r<.4)items.push({t:0,x:190,w:PN.rand(9,13),h:PN.rand(9,13)});else if(r<.6)items.push({t:1,x:190,w:8,h:5,fy:GY-12});else items.push({t:2,x:190,fy:Math.random()<.5?GY-3:GY-26})}
+ items.forEach(o=>{o.x-=sp*dt*(o.t===1?1.25:1);if(Math.abs(o.x-42)<(o.t===0?o.w/2+3:6)){if(o.t===2){const fy=o.fy;if(Math.abs((y-6)-fy)<10){o.x=-99;PN.score++}}else if(inv<=0){const top=o.t===0?GY-o.h:o.fy-5,bot=o.t===0?GY:o.fy;if(y>top+2&&y-h<bot){ART.hurt("Éjecté du train !");inv=1.3;o.x=-99}}}});items=items.filter(o=>o.x>-20)},
+onDraw(c,dt){const k=PN.keys,t=PN.t;ART.sky(c,"#ff9a5a","#ffe4a8");ART.glow(c,140,40,40,"rgba(255,240,170,A)",.6);ART.ell(c,140,38,12,12,ART.rg(c,140,38,0,12,["#fffbe0","#ffd25a"]));
+ [["background_fade_desert",.08],["background_color_desert",.2]].forEach(([n,f])=>{const o=-((dist*f)%115);for(let x=o;x<W;x+=115)ksp(c,n,x+57.5,50,115,115)})
+ c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=3){const wx=x+dist*.35;c.lineTo(x,84-(6+3*Math.sin(wx/18)+2*Math.sin(wx/7)))}c.lineTo(W,H);c.fillStyle=ART.lg(c,0,70,0,92,["#f0c070","#d8a050"]);c.fill();
+ for(let x=-(dist*.7%50);x<W;x+=50){c.fillStyle="#3a9a4a";c.strokeStyle="#1a5a2a";c.lineWidth=.45;c.beginPath();c.roundRect(x+10,72,3,12,1.5);c.fill();c.stroke();c.beginPath();c.roundRect(x+7,75,3,5,1.5);c.fill();c.stroke()}
+ ART.rr(c,0,92,W,23,0,ART.lg(c,0,92,0,115,["#c8603a","#8a3a24"]));const off=Math.floor(dist)%40;for(let x=-off;x<W;x+=40){ART.rr(c,x+1,95,37,13,1.5,ART.lg(c,0,95,0,108,["#e08a52","#b0603a"]),"#5a2a14",.45);for(let r=5;r<37;r+=9)ART.ell(c,x+r,101,.8,.8,"#6a3418")}
+ ART.rr(c,0,92,W,3,0,"#f0a068");c.fillStyle="#2a1f1a";c.fillRect(0,108,W,7);for(let x=-(Math.floor(dist*1.5)%12);x<W;x+=12)ART.ell(c,x,111,2,1,"#6a5a50");
+ items.forEach(o=>{ART.at(c,o.x,0,1,()=>{if(o.t===0)ART.at(c,0,GY,1,()=>ksp(c,"block_empty",0,-o.h/2,o.w+2,o.h));else if(o.t===1)ART.at(c,0,o.fy-2,1,()=>ksp(c,Math.floor(t*8)%2?"bee_a":"bee_b",0,0,12,12));else{const yy=o.fy-6+Math.sin(t*4+o.x);ART.glow(c,0,yy,7,"rgba(255,150,220,A)",.5);ksp(c,"gem_red",0,yy,8,8)}})});
+ if(!(inv>0&&Math.floor(inv*12)%2)){const duck=k.down&&y>=GY;ART.at(c,42,y,1,()=>{if(duck)c.scale(1,.62);H3.tp(c,"knight",y<GY?"jump":"run0",0,-.5,21,0)})}}});
+const TAU6=Math.PI/3;
+</script></body></html>

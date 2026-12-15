@@ -1,0 +1,2 @@
+
+window.nbAsk=function(msg){return new Promise(function(res){var o=document.createElement("div");o.id="nbAsk";o.innerHTML='<div class="bx"><p></p><div class="rw"><button type="button" class="no">Annuler</button><button type="button" class="ok">OK</button></div></div>';o.querySelector("p").textContent=msg;document.body.appendChild(o);var d=function(v){o.remove();res(v)};o.querySelector(".no").onclick=function(){d(false)};o.querySelector(".ok").onclick=function(){d(true)};o.addEventListener("click",function(e){if(e.target===o)d(false)})})};

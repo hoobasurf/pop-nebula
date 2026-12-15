@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Quête d'Aube — PoP Nebula</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#9ad8ff;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 0;display:flex;gap:8px;align-items:center;pointer-events:none}
+.top>*{pointer-events:auto}
+.pill{background:rgba(20,10,40,.78);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:6px 10px;font:800 14px system-ui;white-space:nowrap}
+#bk{width:40px;height:34px;border-radius:12px;background:rgba(20,10,40,.85);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:18px;padding:0}
+#q{position:fixed;left:10px;right:10px;top:calc(52px + env(safe-area-inset-top));background:rgba(20,10,40,.72);border-radius:10px;padding:6px 10px;font:700 13px system-ui;pointer-events:none}
+#sh{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;border:3px solid #fff;background:#e8503a;font-size:34px;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);max-width:86vw;text-align:center;background:rgba(20,10,40,.88);border:2px solid #e8c46a;border-radius:14px;padding:10px 16px;font:800 16px system-ui;opacity:0;transition:opacity .3s;pointer-events:none}
+#dlg{display:none;position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));background:#2a1a48;border:2px solid #e8c46a;border-radius:18px;padding:14px 16px;z-index:5}
+#dn{font:800 15px system-ui;color:#e8c46a;margin-bottom:6px}#dt{font:600 17px/1.35 system-ui}#dlg small{display:block;text-align:right;opacity:.6;margin-top:6px}
+#load,#fade{position:fixed;inset:0;background:#1a1030;display:flex;align-items:center;justify-content:center;font:800 18px system-ui;z-index:9}
+#fade{opacity:0;pointer-events:none;transition:opacity .35s;z-index:8}
+#win{display:none;position:fixed;inset:0;background:rgba(15,8,35,.82);align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:7;text-align:center;padding:20px}
+#win h1{margin:0;color:#e8c46a;font-size:34px}#win button{background:#e8c46a;color:#2a1a40;border:0;border-radius:14px;padding:13px 22px;font:800 16px system-ui}
+#pot{display:none;position:fixed;left:16px;bottom:calc(30px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:3px solid #fff;background:#7a3ad0;font:800 17px system-ui;color:#fff;padding:0}
+#menu,#shop{display:none;position:fixed;inset:0;z-index:10;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:20px;background:linear-gradient(#1a1030,#2a1a48)}
+#menu h1{margin:0;color:#e8c46a;font-size:34px;text-align:center}#menu button,#shop .bt{width:min(320px,100%);background:#e8c46a;color:#2a1a40;border:0;border-radius:14px;padding:14px;font:800 17px system-ui}
+#menu #mnew,#menu #msv{background:#52378a;color:#fff}#mi{font:600 14px system-ui;opacity:.85;text-align:center;max-width:320px}
+#mcode{display:none;width:min(320px,100%);height:90px;font-size:12px;border-radius:10px;padding:8px;user-select:text;-webkit-user-select:text;color:#222}
+#shop h2{margin:0;color:#e8c46a}#sl{display:flex;flex-direction:column;gap:7px;width:min(360px,100%);max-height:62vh;overflow:auto}
+.si{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;background:#3b2763;color:#fff;border:2px solid #e8c46a;border-radius:12px;padding:9px 12px}.si:disabled{opacity:.45;border-color:#6a5a8a}.si b{font:800 15px system-ui}.si small{grid-column:1;opacity:.8;font:600 12px system-ui}.si span{grid-row:1/3;grid-column:2;align-self:center;font:800 15px system-ui;color:#e8c46a}
+@media (max-height:400px){#menu,#shop{gap:5px;padding:8px;justify-content:flex-start;overflow-y:auto}#menu h1{font-size:20px}#menu button,#shop .bt{padding:7px;font-size:14px;border-radius:10px}#mi{font-size:12px}#menu p,#shop p{font-size:12px;margin:2px 0}}
+body.con #sh{display:none!important}body.con .top{padding:4px 6px 0;gap:4px}body.con .pill{font-size:10px;padding:2px 6px;border-radius:8px;opacity:.8}body.con .top button{transform:scale(.7);transform-origin:left center;opacity:.75}body.con #q{top:calc(26px + env(safe-area-inset-top));font-size:10px;padding:3px 7px;left:6px;right:6px;background:rgba(20,10,40,.5)}body.con #pot{width:36px;height:36px;font-size:12px;left:8px;bottom:8px;opacity:.7}body.con #dlg{padding:8px 10px}body.con #dt{font-size:13px}body.con #dn{font-size:12px}
+#coop{display:none;position:fixed;inset:0;z-index:12;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;background:linear-gradient(#1a1030,#2a1a48);overflow-y:auto}#coop h2{margin:0;color:#e8c46a;font-size:22px}#coop input{width:min(300px,100%);padding:10px;border-radius:12px;border:0;font:700 16px system-ui;text-align:center}#coop button{width:min(300px,100%);background:#52378a;color:#fff;border:0;border-radius:12px;padding:11px;font:800 15px system-ui}#coop #cnew,#coop #cjoin{background:#e8c46a;color:#2a1a40}#cmy{font:900 34px system-ui;letter-spacing:.3em;color:#e8c46a;min-height:38px}#cst{font:700 13px system-ui;opacity:.85;min-height:16px;text-align:center}#coop small{opacity:.7;text-align:center}#cb{display:none;position:fixed;right:10px;top:calc(52px + env(safe-area-inset-top));z-index:4;background:rgba(20,10,40,.78);border:1px solid #e8c46a;border-radius:10px;padding:3px 9px;font:800 12px system-ui}body.con #cb{top:calc(26px + env(safe-area-inset-top));font-size:10px;padding:1px 6px}@media (max-height:400px){#coop{justify-content:flex-start;gap:5px;padding:8px}#coop h2{font-size:16px}#coop input,#coop button{padding:6px;font-size:13px}#cmy{font-size:22px;min-height:26px}}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div class="top"><button id="bk" type="button" aria-label="Retour">←</button><span class="pill" id="hp"></span><span class="pill" id="gm"></span><span style="flex:1"></span><button id="mn" type="button" aria-label="Menu" style="width:40px;height:34px;border-radius:12px;background:rgba(20,10,40,.85);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:17px;padding:0">☰</button><button id="mu" type="button" aria-label="Son" style="width:40px;height:34px;border-radius:12px;background:rgba(20,10,40,.85);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:17px;padding:0">🔊</button></div>
+<div id="q"></div><div id="toast"></div>
+<button id="sh" type="button" aria-label="Tirer">🏹</button>
+<div id="dlg"><div id="dn"></div><div id="dt"></div><small>Touche pour continuer ▶</small></div>
+<div id="win"><h1 id="wt">🏆 Victoire !</h1><div id="ws" style="font:800 20px system-ui"></div><div id="wd"></div><button id="cont" type="button">Continuer l’aventure</button><button id="again" type="button">Rejouer</button><button id="quit" type="button">Retour à la console</button></div>
+<button id="pot" type="button" aria-label="Potion">🧪</button>
+<div id="shop"><h2>🛒 Mira la marchande</h2><div id="sg" style="font:800 18px system-ui"></div><div id="sl"></div><button class="bt" id="sx" type="button">Fermer</button></div>
+<div id="menu"><h1>⚔️ Quête d’Aube</h1><div id="mi"></div><button id="mcont" type="button">▶ Continuer</button><button id="msv" type="button">💾 Code de sauvegarde</button><textarea id="mcode" spellcheck="false"></textarea><button id="mld" type="button" style="display:none">📥 Charger ce code</button><button id="mco" type="button">👥 Jouer avec des amis</button><button id="mnew" type="button">🗑️ Nouvelle partie</button></div>
+<div id="coop"><h2>👥 Jouer avec des amis</h2><input id="cn" maxlength="14" placeholder="Ton pseudo" autocomplete="off"><button id="cnew" type="button">➕ Créer un groupe</button><div id="cmy"></div><small>Donne ce code à tes amis (ils doivent avoir la cartouche).</small><input id="cc" maxlength="4" placeholder="Code à 4 lettres" autocomplete="off" style="text-transform:uppercase"><button id="cjoin" type="button">🔗 Rejoindre</button><button id="cleave" type="button">🚪 Quitter le groupe</button><div id="cst"></div><button id="cx" type="button">Fermer</button></div>
+<div id="cb"></div>
+<div id="fade"></div><div id="load">Chargement de la quête…</div>
+<script src="aventure.js"></script>
+</body></html>

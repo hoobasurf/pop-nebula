@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ocean Mysteria — PoP Nebula</title><link rel="stylesheet" href="game.css"></head>
+<body><main class="game">
+<header><div class="brand">PoP NEBULA <span>ARCADE</span></div><h1>OCEAN MYSTERIA</h1><p>Les profondeurs gardent leurs secrets…</p></header>
+<section class="hud"><div>PERLES <b id="score">0</b></div><div>OXYGÈNE <b id="oxygen">100%</b></div><div>NIVEAU <b id="level">1</b></div></section>
+<div class="scene-wrap"><canvas id="scene" width="720" height="460" aria-label="Jeu sous-marin Ocean Mysteria"></canvas>
+<div class="overlay" id="overlay"><div class="dialog"><h2 id="messageTitle">Plonge dans le mystère</h2><p id="message"><b>But :</b> ramasse 8 perles jaunes.<br><b>Bouge</b> le plongeur avec les flèches ▲ ◀ ▼ ▶.<br><b>Évite</b> les méduses violettes (elles te font perdre de l'oxygène).<br>Les bulles bleues redonnent de l'oxygène. Si l'oxygène tombe à 0%, c'est perdu.</p><button id="start">PLONGER</button></div></div></div>
+<div class="controls"><div class="pad"><button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><button class="surface" id="surface">REMONTER</button></div>
+<footer>Astuce : les bulles bleues restaurent un peu d'oxygène. Trouve 8 perles pour passer au niveau suivant.</footer></main>
+<script src="../common/art.js"></script><script src="game.js"></script></body></html>
