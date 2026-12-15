@@ -346,7 +346,8 @@ function pcIdleTap(){toast(pcInserted?"Touche « Lancer la partie » sur l’éc
 
 /* --- dock + glisser-déposer (souris et tactile) --- */
 function renderDock(){
- const owned=games.filter(g=>qty(g.id)>0);
+ const _mx=window.NB_GAMES?Math.max(...Object.keys(window.NB_GAMES).map(Number)):23;
+ const owned=games.filter(g=>qty(g.id)>0&&g.id<=_mx);
  $("dockCount").textContent=owned.length+" CARTOUCHE"+(owned.length>1?"S":"");
  $("dockList").innerHTML=owned.length?owned.map(g=>{const n=String(g.id).padStart(3,"0");return `<div class="pc-cart${g.id===pcInserted?" inserted":""}" data-id="${g.id}" role="button" tabindex="0" aria-label="Insérer ${g.name}"><b class="pc-qty">×${qty(g.id)}</b><img src="${cartUrl(g.id,isGold(g.id))}" alt="" draggable="false"><span>${g.name}</span></div>`}).join(""):`<div class="pc-empty">Aucune cartouche pour le moment. Ouvre une boîte ou récupère des jeux dans le shop.</div>`;
  $("tradeOffer").innerHTML=owned.map(g=>`<option value="${g.id}">${g.name} (×${qty(g.id)})</option>`).join("");
