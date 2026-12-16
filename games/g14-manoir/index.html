@@ -2,74 +2,138 @@
 <script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="../common/pn.js"></script><script src="../common/music.js"></script>
 <script>
 "use strict";
-/* MANOIR — vue 3/4 façon Zelda : explore les pièces, fouille les meubles (A ou B), trouve clés et outils pour ouvrir les portes jusqu'au coffre. */
-const CW=64,CD=48,IW=60,ID=44;
-const NAMES=["Le Hall","Les Salons","Les Combles"];
-const IT={cle:{n:"Clé",e:"🗝️"},manivelle:{n:"Manivelle",e:"⚙️"},hache:{n:"Hache",e:"🪓"}};
-const DOORTXT={cle:"La porte est verrouillée… il faut une clé.",manivelle:"La grille est coincée… il faut une manivelle.",hache:"Des planches bloquent le passage… il faut une hache."};
-const LAY=[
- {rooms:[[0,0],[1,0],[2,0]],locks:["cle",null]},
- {rooms:[[0,0],[1,0],[1,1],[0,1]],locks:["cle","manivelle","hache"]},
- {rooms:[[0,0],[1,0],[2,0],[2,1],[1,1]],locks:["hache","cle","manivelle","cle"]}];
-const FUR=[["cabinet_medium",7,9],["shelf_A_big",11,9],["table_medium",4.5,10],["armchair",5,7],["couch",5,11],["bed_single_A",4,12],["cabinet_small",5,7],["cabinet_medium_decorated",7,9],["cabinet_medium",7,9],["armchair",5,7]];
-const SLOTS=[[14,6,0],[30,6,0],[46,6,0],[5,16,1],[5,30,1],[55,16,-1],[55,30,-1]];
+/* VILLAGE DE BRUMEVENT — vue de dessus : promène-toi, entre dans les maisons, parle aux habitants, suis les indices et trouve les objets cachés jusqu'au trésor de la tour. */
+const WW=200,WD=150,IW=60,ID=44;
+const IT={lunettes:{n:"Lunettes",e:"👓"},clejardin:{n:"Clé du jardin",e:"🗝️"},seau:{n:"Seau",e:"🪣"},cletour:{n:"Clé de la tour",e:"🔑"}};
 const hs=(i,n)=>{const x=Math.sin(i*12.9898+n*7.7)*43758.5453;return x-Math.floor(x)};
-function gen(n){
- const A=LAY[n],L={theme:n,rooms:[],doors:[],fur:[],walls:[],hint:["Fouille les meubles (A) pour trouver une clé !","Chaque porte demande un objet différent. Cherche bien !","Dernier étage : un coffre t'attend…"][n]};
- let fid=0;
- A.rooms.forEach((rc,i)=>{const ox=rc[0]*CW,oz=rc[1]*CD;L.rooms.push({i,ox,oz,c:rc});
-  const slots=SLOTS.map((s,j)=>j).sort((a,b)=>hs(a+i*7,n)-hs(b+i*7,n)).slice(0,6);const itemJ=Math.floor(hs(i+30,n)*6);
-  slots.forEach((sj,j)=>{const s=SLOTS[sj],f=FUR[Math.floor(hs(j+i*11,n+2)*FUR.length)];
-   const lock=A.locks[i];L.fur.push({id:fid++,room:i,m:f[0],h:f[1],wmax:f[2],x:ox+s[0],z:oz+s[1],rot:s[2],item:(j===itemJ&&lock)?lock:null,coin:(j===(itemJ+2)%6||j===(itemJ+4)%6),done:false,w:8,d:6})})});
- A.rooms.slice(0,-1).forEach((rc,i)=>{const nx=A.rooms[i+1],dx=nx[0]-rc[0],dz=nx[1]-rc[1];let x,z,ax;
-  if(dx){x=(dx>0?rc[0]+1:rc[0])*CW;z=rc[1]*CD+CD/2;ax="x"}else{x=rc[0]*CW+CW/2;z=(dz>0?rc[1]+1:rc[1])*CD;ax="z"}
-  L.doors.push({i,x,z,ax,lock:A.locks[i],open:A.locks[i]?0:1,done:!A.locks[i]})});
- const lr=L.rooms[L.rooms.length-1];L.goal={x:lr.ox+IW/2+2,z:lr.oz+ID/2};return L}
-const LEVELS=[0,1,2].map(gen);
-let LV=-1,L,p,toast="",toastT=0,tm=0,inv=[],searchT=0,pend=null,fx=0,fz=1,cur=0;
+const HOUSES={h1:{x:38,z:46,w:28,d:18,roof:"#c8402c",name:"Maison de Mamie"},h2:{x:96,z:40,w:30,d:18,roof:"#3a78c8",name:"Boulangerie"},h3:{x:156,z:46,w:28,d:18,roof:"#3a9a58",name:"Bibliothèque"},tower:{x:176,z:112,w:22,d:20,roof:"#7a5a9a",name:"La vieille tour",lock:"cletour"}};
+const FUR=[["cabinet_medium",7,9],["shelf_A_big",11,9],["table_medium",4.5,10],["armchair",5,7],["couch",5,11],["bed_single_A",4,12],["cabinet_small",5,7],["cabinet_medium_decorated",7,9]];
+const SLOTS=[[14,6,0],[30,6,0],[46,6,0],[5,16,1],[5,30,1],[55,16,-1],[55,30,-1]];
+const ROOMFUR={h1:["#a47a54","#9a7aaa"],h2:["#a47a54","#c89a5a"],h3:["#7a5a3a","#7a8aaa"]};
+const NPCS={
+ lea:{name:"Léa",m:"male-g",sc:"w",x:90,z:124},
+ mamie:{name:"Mamie",m:"female-e",sc:"h1",x:30,z:18},
+ boul:{name:"Le boulanger",m:"male-c",sc:"h2",x:30,z:16},
+ peche:{name:"Le pêcheur",m:"worker",sc:"w",x:48,z:100}};
+const SPOTS_W=[{id:"puits",x:100,z:92,label:"le puits",item:"seau",req:"peche1",no:"Tu entends un petit écho… mais tu ne vois rien d'utile pour l'instant."},
+ {id:"b1",x:20,z:70,label:"un buisson",coin:1},{id:"b2",x:150,z:86,label:"un buisson",coin:1},{id:"b3",x:128,z:128,label:"un buisson",coin:1},{id:"b4",x:60,z:78,label:"un buisson"}];
+let F={},inv=[],found={},sc="w",S=null,p={x:100,z:132,vx:0,vz:0},dlg=null,toast="",toastT=0,tm=0,fade=0,fadeTo=null,fx=0,fz=1,searchT=0,pend=null,won=false;
 const R=1.7;
-function loadLevel(n){LV=n;L=LEVELS[n];L.fur.forEach(f=>f.done=false);L.doors.forEach(d=>{d.done=!d.lock;d.open=d.lock?0:1});
- p={x:14,z:26,vx:0,vz:0};inv=[];toast=L.hint;toastT=5;searchT=0;pend=null;cur=0;if(window.G3&&G3.rebuild)G3.rebuild()}
-function colliders(){const r=[];L.walls.forEach(w=>r.push(w));L.fur.forEach(f=>{const hw=(f.rot?f.d:f.w)/2,hd=(f.rot?f.w:f.d)/2;r.push({x0:f.x-hw,x1:f.x+hw,z0:f.z-hd,z1:f.z+hd})});
- L.doors.forEach(d=>{if(d.open<1){if(d.ax==="x")r.push({x0:d.x-2,x1:d.x+2,z0:d.z-6,z1:d.z+6});else r.push({x0:d.x-6,x1:d.x+6,z0:d.z-2,z1:d.z+2})}});return r}
-function nearFur(){let b=null,bd=9;L.fur.forEach(f=>{if(f.done)return;const hw=(f.rot?f.d:f.w)/2+2,hd=(f.rot?f.w:f.d)/2+2,dx=Math.max(0,Math.abs(p.x-f.x)-hw),dz=Math.max(0,Math.abs(p.z-f.z)-hd),d=Math.hypot(dx,dz);if(d<3&&d<bd){bd=d;b=f}});return b}
-function nearDoor(){let b=null,bd=11;L.doors.forEach(d=>{if(d.done)return;const dd=Math.hypot(d.x-p.x,d.z-p.z);if(dd<bd){bd=dd;b=d}});return b}
-function interact(){if(searchT>0)return;
- const d=nearDoor();
- if(d){if(inv.includes(d.lock)){inv.splice(inv.indexOf(d.lock),1);d.done=true;toast=d.lock==="cle"?"Clic ! La porte s'ouvre !":d.lock==="manivelle"?"La grille se lève !":"Les planches volent en éclats !";toastT=1.8;try{PNM.sfx("life")}catch(e){}if(window.G3)G3.pick(d.x,2,"#ffd84a");PN.score+=2}else{toast=DOORTXT[d.lock];toastT=2}return}
- const f=nearFur();if(f){searchT=.6;pend=f;if(window.G3)G3.searchAnim(f);return}
- toast="Rien à fouiller ici.";toastT=1}
-function finishSearch(){const f=pend;pend=null;if(!f)return;f.done=true;
- if(f.item){inv.push(f.item);toast="Tu trouves : "+IT[f.item].e+" "+IT[f.item].n+" !";toastT=2.4;try{PNM.sfx("life")}catch(e){}if(window.G3)G3.pick(f.x,6,"#9dffb4")}
- else if(f.coin){PN.score+=1;toast="Une pièce !";toastT=1.2;try{PNM.sfx("coin")}catch(e){}if(window.G3)G3.pick(f.x,6,"#ffe45a")}
- else{toast="Rien ici…";toastT=1;if(window.G3)G3.pick(f.x,6,"#cccccc")}}
-PN.init({title:"Manoir",help:"Explore le manoir en vue de dessus.<br><b>Croix</b> : se déplacer · <b>A</b> ou <b>B</b> : fouiller un meuble / ouvrir une porte avec l'objet trouvé.<br>Un <b>?</b> = meuble pas encore fouillé. Trouve <b>clés</b>, <b>manivelle</b> et <b>hache</b> pour atteindre le coffre !",
- onStart(){PN.noWorldTint=true;PN.score=0;LV=-1},onAct(){interact()},onB(){interact()},
- onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
-  tm+=dt;const k=PN.keys;
+/* ---------- construction de la scène ---------- */
+function scene(id){
+ const s={id,cols:[],fur:[],spots:[],npcs:[],doors:[],trees:[],decor:[]};
+ if(id==="w"){
+  const wall=(x0,x1,z0,z1,k)=>s.cols.push({x0,x1,z0,z1,k});
+  /* bords */
+  wall(-6,0,0,WD,"edge");wall(WW,WW+6,0,WD,"edge");wall(0,WW,-6,0,"edge");wall(0,WW,WD,WD+6,"edge");
+  for(let x=4;x<WW;x+=9){s.trees.push({x:x+hs(x,1)*3,z:6+hs(x,2)*4,m:["tree_pineTallA","tree_default","tree_fat"][x%3]});s.trees.push({x:x+hs(x,3)*3,z:WD-6-hs(x,4)*4,m:["tree_default","tree_pineTallA","tree_fat"][x%3]})}
+  for(let z=14;z<WD-8;z+=9){s.trees.push({x:5+hs(z,5)*3,z:z,m:"tree_default"});s.trees.push({x:WW-5-hs(z,6)*3,z:z,m:"tree_pineTallA"})}
+  for(const k in HOUSES){const h=HOUSES[k];wall(h.x-h.w/2,h.x+h.w/2,h.z-h.d,h.z,"house");s.doors.push({id:k,x:h.x,z:h.z+3,lock:h.lock||null,done:!h.lock})}
+  /* jardin clôturé + étang + portail */
+  wall(8,66,83,84.4,"fence");wall(8,66,139,140.4,"fence");wall(65,66.4,84,107,"fence");wall(65,66.4,117,139,"fence");
+  wall(20,44,110,126,"water");wall(97,103,89,95,"well");
+  s.gate={x:65.7,z:112,done:false,x0:65,x1:67,z0:107,z1:117};
+  for(let i=0;i<14;i++){const x=12+hs(i,7)*180,z=70+hs(i,8)*60;if(Math.hypot(x-100,z-100)<14||(x>8&&x<68&&z>82)||(x>160&&z>90&&z<130))continue;s.trees.push({x,z,m:["tree_oak","tree_default","tree_fat"][i%3],small:1})}
+  s.trees.forEach(t=>{if(!t.small||true)wall(t.x-1.4,t.x+1.4,t.z-1.2,t.z+1.2,"tree")});
+  for(let i=0;i<46;i++){const x=10+hs(i,9)*180,z=12+hs(i,10)*126;let bad=false;for(const k in HOUSES){const h=HOUSES[k];if(x>h.x-h.w/2-3&&x<h.x+h.w/2+3&&z>h.z-h.d-3&&z<h.z+6)bad=true}if(x>86&&x<114&&z>56)bad=true;if(z>54&&z<66)bad=true;if(x>20&&x<44&&z>110&&z<126)bad=true;if(bad)continue;s.decor.push({x,z,m:["flower_redA","flower_yellowA","flower_purpleA","plant_bush","mushroom_redGroup","stone_largeA"][i%6]})}
+  SPOTS_W.forEach(sp=>s.spots.push(Object.assign({},sp)));
+  ["lea","peche"].forEach(k=>s.npcs.push(Object.assign({k},NPCS[k])));
+ }else if(id==="tower"){
+  const wl=(x0,x1,z0,z1,k)=>s.cols.push({x0,x1,z0,z1,k});
+  wl(0,IW,0,2,"wallN");wl(0,2,0,ID,"wallW");wl(IW-2,IW,0,ID,"wallE");wl(0,24,ID-2,ID,"wallS");wl(36,IW,ID-2,ID,"wallS");
+  s.chest={x:30,z:14}
+ }else{
+  const wl=(x0,x1,z0,z1,k)=>s.cols.push({x0,x1,z0,z1,k});
+  wl(0,IW,0,2,"wallN");wl(0,2,0,ID,"wallW");wl(IW-2,IW,0,ID,"wallE");wl(0,24,ID-2,ID,"wallS");wl(36,IW,ID-2,ID,"wallS");
+  const n=id==="h1"?1:id==="h2"?2:3;
+  SLOTS.map((v,j)=>j).sort((a,b)=>hs(a+n*5,n)-hs(b+n*5,n)).slice(0,id==="h3"?6:4).forEach((sj,j)=>{const q=SLOTS[sj],f=FUR[Math.floor(hs(j+n*11,n+2)*FUR.length)];
+   const fu={id:id+j,m:f[0],h:f[1],wmax:f[2],x:q[0],z:q[1],rot:q[2],w:8,d:6};s.fur.push(fu);s.spots.push({id:fu.id,x:fu.x,z:fu.z,fur:fu,label:"le meuble",item:(id==="h3"&&j===2)?"lunettes":null,req:"mamie1",no:"Rien d'intéressant… pour l'instant.",coin:(id!=="h3"&&j===1)?1:0})});
+  const nk=Object.keys(NPCS).find(k=>NPCS[k].sc===id);if(nk)s.npcs.push(Object.assign({k:nk},NPCS[nk],{x:30,z:20}));
+  s.ret=id;
+ }
+ s.npcs.forEach(q=>s.cols.push({x0:q.x-1.6,x1:q.x+1.6,z0:q.z-1.6,z1:q.z+1.6,k:"npc",npc:q}));
+ return s}
+function goto_(id,px,pz){fadeTo={id,px,pz};fade=0}
+function enter(id,px,pz){sc=id;S=scene(id);p.x=px;p.z=pz;p.vx=p.vz=0;if(window.G3&&G3.rebuild)G3.rebuild()}
+function cols(){const r=[];S.cols.forEach(c=>r.push(c));S.fur.forEach(f=>{const hw=(f.rot?f.d:f.w)/2,hd=(f.rot?f.w:f.d)/2;r.push({x0:f.x-hw,x1:f.x+hw,z0:f.z-hd,z1:f.z+hd})});if(S.gate&&!S.gate.done)r.push(S.gate);return r}
+/* ---------- quêtes et dialogues ---------- */
+function say(name,lines,end){dlg={name,lines,i:0,end:end||null}}
+function giveItem(k){if(!inv.includes(k))inv.push(k)}
+function takeItem(k){const i=inv.indexOf(k);if(i>=0)inv.splice(i,1)}
+function talk(k){const n=NPCS[k].name;
+ if(k==="lea"){if(!F.lea){say(n,["Bienvenue à Brumevent ! Il paraît qu'un trésor dort dans la vieille tour, tout à droite du village.","Mais sa porte est fermée à clé… Va voir Mamie, elle sait toujours tout !"],()=>{F.lea=1});}
+  else say(n,["Mamie habite la maison rouge, en haut à gauche. Bonne chance !"])}
+ else if(k==="mamie"){
+  if(inv.includes("lunettes")){say(n,["Mes lunettes ! Oh merci, tu es un amour !","Tiens, voici la clé du jardin. Le pêcheur y a sûrement besoin d'aide."],()=>{takeItem("lunettes");giveItem("clejardin");F.mamie2=1;PN.score+=3;try{PNM.sfx("life")}catch(e){}})}
+  else if(!F.mamie1)say(n,["Oh, un visiteur ! Je ne retrouve plus mes lunettes…","Je les ai sûrement oubliées à la bibliothèque, hier. Tu veux bien aller voir ?"],()=>{F.mamie1=1});
+  else if(F.mamie2)say(n,["Le jardin est derrière la grille, à gauche du village."]);
+  else say(n,["La bibliothèque est la maison verte, en haut à droite. Fouille bien les meubles !"])}
+ else if(k==="boul"){
+  if(!F.boul)say(n,["Bonjour ! Mon pain est le meilleur du village, tu sais.","Hier soir, j'ai entendu un gros « plouf » du côté du puits, au centre du village…"],()=>{F.boul=1});
+  else say(n,["Va jeter un œil au puits : il y a peut-être quelque chose au fond."])}
+ else if(k==="peche"){
+  if(inv.includes("seau")){say(n,["Mon seau ! Tu l'as retrouvé ! Merci mille fois !","Dans mon filet, j'ai repêché une vieille clé. Je crois qu'elle ouvre la tour. Elle est à toi !"],()=>{takeItem("seau");giveItem("cletour");F.peche2=1;PN.score+=3;try{PNM.sfx("life")}catch(e){}})}
+  else if(!F.peche1)say(n,["Ah, bonjour ! Mon seau est tombé quelque part… et je ne sais plus où.","Le boulanger a peut-être entendu quelque chose ?"],()=>{F.peche1=1});
+  else if(F.peche2)say(n,["La tour est tout à droite du village. Bon courage !"]);
+  else say(n,["Retrouve mon seau ! Demande autour du puits…"])}}
+function objective(){if(!F.lea)return "Parle à Léa, près de l'entrée.";if(!F.mamie1)return "Va voir Mamie (maison rouge).";if(!inv.includes("lunettes")&&!F.mamie2)return "Cherche les lunettes à la bibliothèque (maison verte).";if(inv.includes("lunettes"))return "Rapporte les lunettes à Mamie.";if(!F.peche1)return "Entre dans le jardin et parle au pêcheur.";if(!F.peche2&&!inv.includes("seau"))return F.boul?"Fouille le puits, au centre du village.":"Demande au boulanger s'il a vu quelque chose.";if(inv.includes("seau"))return "Rapporte le seau au pêcheur.";return "Ouvre la tour, à droite du village !"}
+/* ---------- interactions ---------- */
+function near(list,r,fn){let b=null,bd=r;list.forEach(o=>{const d=fn(o);if(d<bd){bd=d;b=o}});return b}
+function interact(){if(dlg||fadeTo||searchT>0||won)return;
+ const nd=near(S.doors,11,d=>Math.hypot(d.x-p.x,d.z-p.z));
+ const np=near(S.npcs,8,q=>Math.hypot(q.x-p.x,q.z-p.z));
+ const sp=near(S.spots.filter(s=>!found[s.id]),8,s=>{if(s.fur){const hw=(s.fur.rot?s.fur.d:s.fur.w)/2+2,hd=(s.fur.rot?s.fur.w:s.fur.d)/2+2;const dx=Math.max(0,Math.abs(p.x-s.x)-hw),dz=Math.max(0,Math.abs(p.z-s.z)-hd);return dx<3&&dz<3?Math.hypot(dx,dz):99}return Math.hypot(s.x-p.x,s.z-p.z)});
+ const g=S.gate&&!S.gate.done&&Math.hypot(S.gate.x-p.x,S.gate.z-p.z)<10?S.gate:null;
+ if(np){const q=np;const k=q.k;hero_face(q);talk(k);return}
+ if(g){if(inv.includes("clejardin")){takeItem("clejardin");S.gate.done=true;toast="Le portail s'ouvre !";toastT=1.8;try{PNM.sfx("life")}catch(e){}if(window.G3)G3.gateOpen()}else{toast="Le portail est fermé à clé.";toastT=2}return}
+ if(nd&&nd.lock&&!nd.done){if(inv.includes(nd.lock)){takeItem(nd.lock);nd.done=true;toast="Clic ! La porte de la tour s'ouvre !";toastT=2;try{PNM.sfx("life")}catch(e){}}else{toast="La porte de la tour est verrouillée…";toastT=2}return}
+ if(sp){hero_face(sp);if(sp.req&&!F[sp.req]&&sp.item){toast=sp.no;toastT=2;return}searchT=.6;pend=sp;if(window.G3)G3.searchAnim(sp);return}
+ toast="Rien à faire ici.";toastT=1}
+function hero_face(o){if(window.G3&&G3.face)G3.face(o.x,o.z)}
+function finishSearch(){const s=pend;pend=null;if(!s)return;found[s.id]=1;
+ if(s.item){giveItem(s.item);toast="Tu trouves : "+IT[s.item].e+" "+IT[s.item].n+" !";toastT=2.4;try{PNM.sfx("life")}catch(e){}if(window.G3)G3.pick(s.x,6,"#9dffb4")}
+ else if(s.coin){PN.score+=1;toast="Une pièce !";toastT=1.2;try{PNM.sfx("coin")}catch(e){}if(window.G3)G3.pick(s.x,6,"#ffe45a")}
+ else{toast="Rien ici…";toastT=1.2}}
+PN.init({title:"Village",help:"Promène-toi dans le village.<br><b>Croix</b> : se déplacer · <b>A</b> ou <b>B</b> : parler, fouiller, ouvrir.<br>Entre dans les <b>maisons</b> par leur porte, parle aux habitants et suis leurs <b>indices</b> pour trouver les objets… jusqu'au trésor de la tour !",
+ onStart(){PN.noWorldTint=true;PN.score=0;S=null;F={};inv=[];found={};won=false;dlg=null},
+ onAct(){if(dlg){advance();return}interact()},onB(){if(dlg){advance();return}interact()},
+ onUpdate(dt){PN.t=0;if(!S){if(window.G3&&G3.ready&&G3.ready()){enter("w",100,132);toast="Va parler à Léa !";toastT=4}return}
+  tm+=dt;toastT-=dt;const k=PN.keys;
+  if(fadeTo){fade+=dt*4;if(fade>=1&&fadeTo.id){const f=fadeTo;fadeTo=null;enter(f.id,f.px,f.pz);fade=1;fadeTo={back:1}}if(fadeTo&&fadeTo.back){fade-=dt*4*2;if(fade<=0){fade=0;fadeTo=null}}return}
   if(searchT>0){searchT-=dt;if(searchT<=0)finishSearch()}
-  let dx=(k.right?1:0)-(k.left?1:0),dz=(k.down?1:0)-(k.up?1:0);if(searchT>0)dx=dz=0;const m=Math.hypot(dx,dz)||1;
-  p.vx+=(dx/m*30-p.vx)*Math.min(1,dt*14);p.vz+=(dz/m*30-p.vz)*Math.min(1,dt*14);if(dx||dz){fx=dx/m;fz=dz/m}
-  const C=colliders();
-  const mv=(ax)=>{if(ax==="x")p.x+=p.vx*dt;else p.z+=p.vz*dt;C.forEach(c=>{if(p.x+R>c.x0&&p.x-R<c.x1&&p.z+R>c.z0&&p.z-R<c.z1){if(ax==="x"){p.x=p.vx>0?c.x0-R:p.vx<0?c.x1+R:p.x;p.vx=0}else{p.z=p.vz>0?c.z0-R:p.vz<0?c.z1+R:p.z;p.vz=0}}})};
+  let dx=(k.right?1:0)-(k.left?1:0),dz=(k.down?1:0)-(k.up?1:0);if(searchT>0||dlg||won)dx=dz=0;const m=Math.hypot(dx,dz)||1;
+  p.vx+=(dx/m*32-p.vx)*Math.min(1,dt*14);p.vz+=(dz/m*32-p.vz)*Math.min(1,dt*14);
+  const C=cols();
+  const mv=ax=>{if(ax==="x")p.x+=p.vx*dt;else p.z+=p.vz*dt;C.forEach(c=>{if(p.x+R>c.x0&&p.x-R<c.x1&&p.z+R>c.z0&&p.z-R<c.z1){if(ax==="x"){p.x=p.vx>0?c.x0-R:p.vx<0?c.x1+R:p.x;p.vx=0}else{p.z=p.vz>0?c.z0-R:p.vz<0?c.z1+R:p.z;p.vz=0}}})};
   mv("x");mv("z");
-  L.doors.forEach(d=>{if(d.done)d.open=Math.min(1,d.open+dt*1.6)});
-  const g=L.goal;if(Math.hypot(p.x-g.x,p.z-g.z)<6){try{PNM.sfx("life")}catch(e){}if(LV<2){PN.score+=3;toast=NAMES[LV+1]+" !";toastT=2.2;loadLevel(LV+1)}else{PN.score+=6;PN.over("Bravo, le manoir n'a plus de secret !")}return}
-  toastT-=dt;PN.hud("")},
+  /* portes de maison */
+  if(sc==="w"){S.doors.forEach(d=>{const h=HOUSES[d.id];if(d.done&&Math.abs(p.x-d.x)<4&&p.z<h.z+R+.9&&p.z>h.z){goto_(d.id,IW/2,ID-6);}})}
+  else if(p.z>ID-2.6&&p.x>24&&p.x<36){const h=HOUSES[sc];goto_("w",h.x,h.z+R+3.5)}
+  if(sc==="tower"&&S.chest&&Math.hypot(p.x-S.chest.x,p.z-S.chest.z)<5&&!won){won=true;try{PNM.sfx("life")}catch(e){}PN.score+=10;say("",["Tu ouvres le coffre… Il est rempli de pièces d'or et de pierres brillantes !","Bravo, le trésor de Brumevent est à toi !"],()=>{PN.over("Bravo, tu as trouvé le trésor !")})}
+  PN.hud("")},
  onDraw(c){const E=!(window.G3&&window.G3.frame&&G3.frame());c.save();
-  if(E){c.fillStyle="#2a2040";c.fillRect(0,0,PN.W,PN.H);c.fillStyle="#fff";c.font="800 26px system-ui";c.textAlign="center";c.fillText("Chargement du manoir…",PN.W/2,PN.H/2);c.restore();return}
-  c.lineJoin="round";c.lineCap="round";c.textAlign="center";c.lineWidth=5;c.strokeStyle="#2a1030";
-  const nf=nearFur(),nd=nearDoor();
-  L.fur.forEach(f=>{if(f.done)return;const q=G3.proj(f.x,f.h+3,f.z);if(!q||q[0]<10||q[0]>PN.W-10||Math.hypot(f.x-p.x,f.z-p.z)>26)return;const near=f===nf&&!nd;c.font="900 "+(near?30:22)+"px system-ui";c.fillStyle=near?"#ffe45a":"rgba(255,255,255,.8)";const yy=q[1]+Math.sin(tm*4+f.id)*3,t=near?"A":"?";c.strokeText(t,q[0],yy);c.fillText(t,q[0],yy)});
-  L.doors.forEach(d=>{if(d.done)return;const q=G3.proj(d.x,12,d.z);if(!q||q[0]<10||q[0]>PN.W-10||Math.hypot(d.x-p.x,d.z-p.z)>30)return;c.font="900 30px system-ui";c.fillStyle="#fff";const t=(d===nd?"A ":"")+IT[d.lock].e;c.strokeText(t,q[0],q[1]);c.fillText(t,q[0],q[1])});
+  if(E||!S){c.fillStyle="#1f3a2a";c.fillRect(0,0,PN.W,PN.H);c.fillStyle="#fff";c.font="800 26px system-ui";c.textAlign="center";c.fillText("Chargement du village…",PN.W/2,PN.H/2);c.restore();return}
+  c.lineJoin="round";c.lineCap="round";c.textAlign="center";c.lineWidth=5;c.strokeStyle="#1a1030";
+  if(!dlg&&!fadeTo){
+   const np=near(S.npcs,12,q=>Math.hypot(q.x-p.x,q.z-p.z));
+   S.npcs.forEach(q=>{const a=G3.proj(q.x,10,q.z);if(!a||Math.hypot(q.x-p.x,q.z-p.z)>34)return;c.font="800 15px system-ui";c.fillStyle="#fff";c.strokeText(q.name,a[0],a[1]);c.fillText(q.name,a[0],a[1]);if(q===np){c.font="900 26px system-ui";c.fillStyle="#ffe45a";c.strokeText("A 💬",a[0],a[1]-22);c.fillText("A 💬",a[0],a[1]-22)}});
+   S.spots.forEach(s=>{if(found[s.id])return;const a=G3.proj(s.x,(s.fur?s.fur.h:4)+3,s.z);if(!a||Math.hypot(s.x-p.x,s.z-p.z)>20)return;c.font="900 22px system-ui";c.fillStyle="rgba(255,255,255,.85)";const yy=a[1]+Math.sin(tm*4+s.x)*3;c.strokeText("?",a[0],yy);c.fillText("?",a[0],yy)});
+   S.doors.forEach(d=>{const h=HOUSES[d.id];const a=G3.proj(d.x,16,h.z);if(!a||Math.hypot(d.x-p.x,h.z-p.z)>26)return;c.font="800 14px system-ui";c.fillStyle="#fff";c.strokeText(h.name,a[0],a[1]);c.fillText(h.name,a[0],a[1]);if(d.lock&&!d.done){c.font="26px system-ui";c.strokeText("🔒",a[0],a[1]+26);c.fillText("🔒",a[0],a[1]+26)}});
+   if(S.gate&&!S.gate.done){const a=G3.proj(S.gate.x,10,S.gate.z);if(a&&Math.hypot(S.gate.x-p.x,S.gate.z-p.z)<30){c.font="26px system-ui";c.fillStyle="#fff";c.strokeText("🔒",a[0],a[1]);c.fillText("🔒",a[0],a[1])}}}
+  /* interface */
   c.textAlign="left";c.font="900 15px system-ui";c.lineWidth=5;c.fillStyle="#fff";c.strokeText("OBJETS",18,34);c.fillText("OBJETS",18,34);
   for(let i=0;i<4;i++){c.fillStyle="rgba(30,15,40,.65)";c.fillRect(18+i*44,42,38,38);c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=2;c.strokeRect(18+i*44,42,38,38);if(inv[i]){c.font="26px system-ui";c.textAlign="center";c.fillStyle="#fff";c.fillText(IT[inv[i]].e,37+i*44,70);c.textAlign="left"}}
-  c.strokeStyle="#2a1030";c.textAlign="right";c.font="900 28px 'Trebuchet MS',system-ui";c.lineWidth=7;c.fillStyle="#fff";c.strokeText("★ "+PN.score,PN.W-18,44);c.fillText("★ "+PN.score,PN.W-18,44);
-  c.font="800 15px system-ui";c.lineWidth=4;c.strokeText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);c.fillText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);
-  /* mini-plan */
-  {const mx=PN.W-18,my=84,s=12;L.rooms.forEach((r,i)=>{const x=mx-(3-r.c[0])*s-s+4,y=my+r.c[1]*s*.8;c.fillStyle=Math.floor((p.x)/CW)===r.c[0]&&Math.floor(p.z/CD)===r.c[1]?"#ffd84a":"rgba(255,255,255,.35)";c.fillRect(x-s+2,y,s-3,s*.8-2)})}
-  if(toastT>0&&toast){c.globalAlpha=Math.min(1,toastT*2);c.textAlign="center";c.font="800 18px system-ui";const w=c.measureText(toast).width+30;c.fillStyle="rgba(30,15,40,.85)";c.fillRect(PN.W/2-w/2,PN.H-96,w,34);c.fillStyle="#fff";c.fillText(toast,PN.W/2,PN.H-73);c.globalAlpha=1}
+  c.strokeStyle="#1a1030";c.textAlign="right";c.font="900 28px 'Trebuchet MS',system-ui";c.lineWidth=7;c.fillStyle="#fff";c.strokeText("★ "+PN.score,PN.W-18,44);c.fillText("★ "+PN.score,PN.W-18,44);
+  c.font="800 15px system-ui";c.lineWidth=4;c.textAlign="center";const ob="🎯 "+objective(),ow=c.measureText(ob).width+24;c.fillStyle="rgba(30,15,40,.75)";c.fillRect(PN.W/2-ow/2,10,ow,28);c.fillStyle="#ffe9a0";c.fillText(ob,PN.W/2,30);
+  if(toastT>0&&toast&&!dlg){c.globalAlpha=Math.min(1,toastT*2);c.font="800 18px system-ui";const w=c.measureText(toast).width+30;c.fillStyle="rgba(30,15,40,.85)";c.fillRect(PN.W/2-w/2,PN.H-96,w,34);c.fillStyle="#fff";c.fillText(toast,PN.W/2,PN.H-73);c.globalAlpha=1}
+  /* dialogue */
+  if(dlg){const bx=40,bw=PN.W-80,by=PN.H-150,bh=122;c.fillStyle="rgba(250,244,228,.96)";c.strokeStyle="#5a3a24";c.lineWidth=5;c.beginPath();c.rect(bx,by,bw,bh);c.fill();c.stroke();
+   c.textAlign="left";if(dlg.name){c.font="900 18px system-ui";c.fillStyle="#b8441c";c.fillText(dlg.name,bx+16,by+26)}
+   c.font="600 18px system-ui";c.fillStyle="#2a1a10";const words=dlg.lines[dlg.i].split(" ");let ln="",y=by+54;words.forEach(w=>{const t=ln?ln+" "+w:w;if(c.measureText(t).width>bw-34){c.fillText(ln,bx+16,y);y+=24;ln=w}else ln=t});c.fillText(ln,bx+16,y);
+   c.textAlign="right";c.font="900 16px system-ui";c.fillStyle="#b8441c";c.fillText("A ▶",bx+bw-14,by+bh-12)}
+  if(fade>0){c.globalAlpha=Math.min(1,fade);c.fillStyle="#000";c.fillRect(0,0,PN.W,PN.H);c.globalAlpha=1}
   c.restore()}});
+function advance(){if(!dlg)return;dlg.i++;if(dlg.i>=dlg.lines.length){const e=dlg.end;dlg=null;if(e)e()}}
 </script>
 <script src="v3d.js"></script>
 </body></html>
