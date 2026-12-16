@@ -162,5 +162,5 @@ N.frame=function(){
     
     decor&&(decor.position.x=0,decor.children.forEach(c=>{if(c.userData.sp)c.rotation.z+=c.userData.sp*dt}));hillMeshes.forEach(m=>{const P=m.userData.P;m.position.x=Math.round(cx/P)*P;m.position.y=wy(m.userData.yy,m.userData.z)});ter.position.x=cx;sunBall.position.set(cx+55,wy(26,-420),-420);
     window.__pf(ren,scene,cam3);return true
-  }catch(e){console.error("G3",e);return false}};
+  }catch(e){console.error("G3",e);N.err=String(e&&e.message||e).slice(0,120);return false}};
 })();

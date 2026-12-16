@@ -157,5 +157,5 @@ N.frame=function(){
     cells(cx);
     hillMeshes.forEach(m=>{const P=m.userData.P;m.position.x=Math.round(cx/P)*P;m.position.y=wy(m.userData.yy,m.userData.z)});clouds.forEach(g=>{const u=g.userData;let x=u.x0+tnow*u.sp;x+=u.S*Math.round((cx-x)/u.S);g.position.set(x,wy(u.y,u.z),u.z)});ter.position.x=cx;sunBall.position.set(cx+55,wy(26,-420),-420);
     window.__pf(ren,scene,cam3);return true
-  }catch(e){console.error("G3",e);return false}};
+  }catch(e){console.error("G3",e);N.err=String(e&&e.message||e).slice(0,120);return false}};
 })();

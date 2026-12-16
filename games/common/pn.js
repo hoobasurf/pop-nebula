@@ -72,4 +72,8 @@ function loop(t){if(!PN.running)return;const dt=Math.min(.05,(t-last)/1000||.016
 function draw(dt){ctx.clearRect(0,0,PN.W,PN.H);cfg.onDraw(ctx,dt)}
 PN.ctx=()=>ctx;
 {const _ov=PN.over;PN.over=function(m){const was=PN.running;_ov(m);if(!was)return;try{const k="pnBest:"+(cfg&&cfg.title),b=+(localStorage.getItem(k)||0);let t;if(PN.score>b&&PN.score>0){localStorage.setItem(k,PN.score);t=b>0?"<br>🏆 Nouveau record !":"<br>🏆 Premier record !"}else t="<br>🏆 Record : "+b;$("ovP").innerHTML+=t}catch(e){}}}
+
+/* démarrage direct dans la console (plus besoin d'appuyer sur A) + erreurs visibles */
+window.addEventListener("error",e=>{PN.err=(e&&e.message)||"erreur"});window.addEventListener("unhandledrejection",e=>{PN.err=String(e&&e.reason&&e.reason.message||e.reason||"erreur").slice(0,100)});
+(function(){const _i=PN.init;PN.init=function(c){_i.apply(this,arguments);if(PN.consoleMode&&!PN.noAuto){setTimeout(function(){if(!PN.running)try{PN.start()}catch(e){PN.err=String(e.message||e)}},250)}}})();
 })();
