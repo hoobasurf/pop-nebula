@@ -1,27 +1,85 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>
-const K="../common/kenney2/",IM={};function LI(n){return IM[n]||(IM[n]=Object.assign(new Image(),{src:K+n+".png"}))}
-function pic(c,n,x,y,w,h,rot,fx){const m=LI(n);if(!(m.complete&&m.naturalWidth))return;c.save();c.translate(x,y);if(rot)c.rotate(rot);if(fx)c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}
-/* Corsaires de Nebula : récupère les pièces d'or, évite les rochers */
-let ship,coins,rocks,lives,tC,tR,boost,cool,inv;const L=PN.legend?1.35:1;
-function reset(){ship={x:360,y:340,vx:0,vy:0,a:0};coins=[];rocks=[];lives=3;tC=0;tR=0;boost=0;cool=0;inv=0}
-PN.init({title:"Corsaires de Nebula",help:"Croix = diriger le bateau.<br>Ramasse les <b>pièces d’or</b>, évite les rochers.<br><b>A</b> = coup de voile (turbo).",
-onStart:reset,onAct(){if(cool<=0){boost=.45;cool=2}},
-onUpdate(dt){const k=PN.keys,sp=(boost>0?330:190);let ax=(k.right-k.left),ay=(k.down-k.up);
- ship.vx+=(ax*sp-ship.vx)*Math.min(1,dt*6);ship.vy+=(ay*sp-ship.vy)*Math.min(1,dt*6);ship.x=Math.max(30,Math.min(690,ship.x+ship.vx*dt));ship.y=Math.max(40,Math.min(430,ship.y+ship.vy*dt));
- if(ax||ay)ship.a=Math.atan2(ship.vx,-ship.vy)*0+ship.vx*.0016;boost-=dt;cool-=dt;inv-=dt;
- tC-=dt;if(tC<=0){tC=.85/L;coins.push({x:PN.rand(40,680),y:-20,v:PN.rand(40,70),p:PN.rand(0,6)})}
- tR-=dt;if(tR<=0){tR=1.05/L;rocks.push({x:PN.rand(30,690),y:-30,v:PN.rand(95,140)*L,r:PN.rand(16,26),s:PN.rand(0,6)})}
- coins.forEach(c=>c.y+=c.v*dt);rocks.forEach(r=>r.y+=r.v*dt);
- coins=coins.filter(c=>{if(PN.hit(c,ship,30)){PN.score++;return false}return c.y<500});
- rocks=rocks.filter(r=>{if(inv<=0&&PN.hit(r,ship,r.r+16)){lives--;inv=1.4;if(lives<=0)PN.over("Le navire coule !")}return r.y<500});
- PN.hud(`<span>PIÈCES ${PN.score}</span><span style="margin-left:auto">${"♥".repeat(Math.max(0,lives))}</span>`)},
-onDraw(c){const t=PN.t,W=PN.W,H=PN.H;
- c.fillStyle=ART.lg(c,0,0,0,H,["#5fd0ff","#2aa0e8"]);c.fillRect(0,0,W,H);
- for(let i=0;i<26;i++){const x=(i*73+t*12)%800-40,y=(i*97+t*38)%(H+60)-30,a=.25+.15*Math.sin(t*2+i);c.strokeStyle="rgba(255,255,255,"+a+")";c.lineWidth=4;c.lineCap="round";c.beginPath();c.moveTo(x-22,y);c.quadraticCurveTo(x-11,y-9,x,y);c.quadraticCurveTo(x+11,y+9,x+22,y);c.stroke()}
- coins.forEach(o=>{const sx=Math.abs(Math.cos(t*4+o.p))*.8+.2;c.save();c.translate(o.x,o.y+Math.sin(t*3+o.p)*3);c.scale(sx,1);c.shadowColor="rgba(255,220,80,.8)";c.shadowBlur=14;const m=LI("../kenney/coin_gold");if(m.complete&&m.naturalWidth)c.drawImage(m,-19,-19,38,38);c.restore()});
- rocks.forEach(r=>{const w=r.r*2.3,h=w/.584;c.fillStyle="rgba(255,255,255,.28)";c.beginPath();c.ellipse(r.x,r.y-h*.45,w*.5,h*.09,0,0,7);c.fill();pic(c,"ship2",r.x,r.y,w,h,Math.sin(t*2+r.s)*.05)});
- if(inv>0&&Math.floor(inv*10)%2)return;
- for(let i=0;i<4;i++){c.fillStyle="rgba(255,255,255,"+(.45-i*.1)+")";c.beginPath();c.ellipse(ship.x-ship.vx*.03*i,ship.y+46+i*20,15+i*4,7,0,0,7);c.fill()}
- if(boost>0){c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=3;for(let i=0;i<6;i++){const x=ship.x-34+i*14,y=ship.y+30+((t*500+i*80)%110);c.beginPath();c.moveTo(x,y);c.lineTo(x,y+26);c.stroke()}}
- pic(c,"ship3",ship.x,ship.y,54,92,Math.PI+ship.vx*.0009)}});
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body>
+<script src="../common/three-min.js"></script><script src="../common/pn.js"></script><script src="../common/music.js"></script>
+<script>
+"use strict";
+/* CORSAIRES — bataille navale : ◀▶ tourne · ▲▼ vitesse · B = bordée (canons des 2 côtés) · A = canon avant. Coule les vagues de navires, ramasse les coffres. */
+const T=THREE,MOB=/iPhone|iPad|Android/i.test(navigator.userAgent);
+const hs=(i,n)=>{const x=Math.sin(i*12.9898+n*7.7)*43758.5453;return x-Math.floor(x)};
+const AR=150;/* demi-taille de l'arène */
+const WAVES=[[["s",3]],[["s",3],["m",1]],[["s",2],["m",2]],[["m",3],["l",1]],[["g",1],["s",2]]];
+const KIND={s:{m:"ship-small",len:9,hp:1,sp:15,turn:1.5,cd:4,pts:1,r:3.4},m:{m:"ship-medium",len:11,hp:2,sp:13,turn:1.2,cd:3.2,pts:2,r:4},l:{m:"ship-large",len:14,hp:4,sp:10,turn:.9,cd:2.6,pts:4,r:5.2},g:{m:"ship-ghost",len:16,hp:9,sp:12,turn:1.0,cd:1.5,pts:10,r:6}};
+let ship,en,balls,loot,rocks,parts,wave,spawnT,hp,fireC,fireA,tm,toast,toastT,inv,waveClear,shake,ready=false;
+let ren,scene,cam,cvs,wrapEl,cv2,cache={},mainG,wake=[],lastT=0,shipObj=null,waterM;
+const BOW=Math.PI/2;
+function load(n){return new Promise(r=>{try{new T.GLTFLoader().load("m/"+n+".glb",g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh){m.frustumCulled=false;const mt=m.material;m.material=new T.MeshLambertMaterial({color:mt.color,map:mt.map||null,vertexColors:!!mt.vertexColors})}});cache[n]=o;r()},undefined,()=>r())}catch(e){r()}})}
+function bbox(o){o.updateMatrixWorld(true);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];o.traverse(m=>{if(!m.isMesh)return;const gg=m.geometry;if(!gg.boundingBox)gg.computeBoundingBox();const bb=gg.boundingBox,e=m.matrixWorld.elements;for(let q=0;q<8;q++){const x=q&1?bb.max.x:bb.min.x,y=q&2?bb.max.y:bb.min.y,z=q&4?bb.max.z:bb.min.z;const v=[e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]];for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],v[k]);mx[k]=Math.max(mx[k],v[k])}}});return{mn,mx}}
+/* modèle normalisé : centré en xz, base y=0, longueur max = len ; la proue = +x après rotation BOW */
+function model(n,len,ry){const c=cache[n];if(!c)return new T.Group();const o=c.clone(true),b=bbox(o),L=Math.max(b.mx[0]-b.mn[0],b.mx[2]-b.mn[2]),s=len/L,g=new T.Group();o.position.set(-(b.mn[0]+b.mx[0])/2,-b.mn[1],-(b.mn[2]+b.mx[2])/2);const w=new T.Group();w.add(o);w.rotation.y=ry||0;g.add(w);g.scale.setScalar(s);return g}
+const NAMES=["ship-pirate-medium","ship-small","ship-medium","ship-large","ship-ghost","rocks-a","rocks-b","rocks-c","palm-bend","chest","barrel","patch-sand"];
+function init3(){cv2=document.getElementById("cv");wrapEl=cv2.parentNode;cvs=document.createElement("canvas");cvs.width=720;cvs.height=460;cvs.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:block;z-index:0";wrapEl.insertBefore(cvs,cv2);cv2.style.position="relative";cv2.style.zIndex="1";
+ ren=new T.WebGLRenderer({canvas:cvs,antialias:!MOB,alpha:false});ren.setPixelRatio(1);ren.setSize(MOB?576:720,MOB?368:460,false);if(T.SRGBColorSpace)ren.outputColorSpace=T.SRGBColorSpace;
+ scene=new T.Scene();scene.background=new T.Color("#2f8fd0");cam=new T.PerspectiveCamera(40,720/460,2,700);
+ scene.add(new T.HemisphereLight("#ffffff","#5a8ab0",1.25));const sun=new T.DirectionalLight("#fff4d8",1.1);sun.position.set(-40,90,30);scene.add(sun);
+ const wa=new T.Mesh(new T.PlaneGeometry(1200,1200),new T.MeshLambertMaterial({color:"#2f98dc"}));wa.rotation.x=-Math.PI/2;wa.position.y=-.2;scene.add(wa);waterM=wa;
+  mainG=new T.Group();scene.add(mainG);
+ const q=NAMES.slice();let k=0;const pump=()=>{if(!q.length)return;const n=q.shift();load(n).then(()=>{k++;if(k===NAMES.length)ready=true;else pump()})};pump();pump();pump()}
+function clearG(){while(mainG.children.length)mainG.remove(mainG.children[0])}
+function spawnWave(){const W=WAVES[wave];en=en||[];let i=0;W.forEach(([k,n])=>{for(let j=0;j<n;j++){const a=hs(wave*10+i,1)*6.28,d=70+hs(i,wave)*30;const K=KIND[k];const o={k,K,x:ship.x+Math.cos(a)*d,z:ship.z+Math.sin(a)*d,h:Math.random()*6.28,hp:K.hp,cd:1.5+Math.random()*2,fl:0,sink:0,g:null};o.x=Math.max(-AR+8,Math.min(AR-8,o.x));o.z=Math.max(-AR+8,Math.min(AR-8,o.z));o.g=model("ship-"+({s:"small",m:"medium",l:"large",g:"ghost"})[k],K.len,BOW);mainG.add(o.g);en.push(o);i++}});toast="Vague "+(wave+1)+" / "+WAVES.length+(wave===4?" — le Vaisseau Fantôme !":"");toastT=2.4}
+function reset(){hp=5;wave=0;tm=0;toast="";toastT=0;inv=0;shake=0;fireC=0;fireA=0;waveClear=0;PN.score=0;balls=[];loot=[];parts=[];en=[];
+ if(!ren)return;clearG();ship={x:0,z:0,h:-Math.PI/2,v:16,tilt:0};rocks=[];wake=[];
+ for(let i=0;i<16;i++){const x=(hs(i,1)-.5)*2*(AR-14),z=(hs(i,2)-.5)*2*(AR-14);if(Math.hypot(x,z)<30)continue;rocks.push({x,z,r:4.6+hs(i,3)*2});const g=model(["rocks-a","rocks-b","rocks-c"][i%3],rocks[rocks.length-1].r*2.4,hs(i,4)*6);g.position.set(x,-.3,z);mainG.add(g)}
+ for(let i=0;i<4;i++){const x=(hs(i,11)-.5)*2*(AR-20),z=(hs(i,12)-.5)*2*(AR-20);if(Math.hypot(x,z)<40||rocks.some(r=>Math.hypot(r.x-x,r.z-z)<10))continue;const g=model("palm-bend",9,hs(i,5)*6);g.position.set(x+7,0,z+7);mainG.add(g);rocks.push({x:x+7,z:z+7,r:3})}
+ for(let i=0;i<60;i++){const side=i%4,t=((i/4|0)/14-.5)*2*(AR+10),g=model("rocks-"+"abc"[i%3],13,i);g.position.set(side===0?t:side===1?t:side===2?-(AR+9):(AR+9),-.3,side===0?-(AR+9):side===1?(AR+9):t);mainG.add(g)}
+ shipObj=model("ship-pirate-medium",11,BOW);mainG.add(shipObj);spawnWave()}
+function fire(x,z,a,sp,own,dmg){balls.push({x,z,vx:Math.cos(a)*sp,vz:Math.sin(a)*sp,own,l:1.1,dmg:dmg||1,g:null});const m=new T.Mesh(new T.SphereGeometry(.8,8,6),new T.MeshBasicMaterial({color:own?"#222":"#7a2a2a"}));m.position.set(x,2.2,z);mainG.add(m);balls[balls.length-1].g=m;try{PNM.sfx("hit")}catch(e){}}
+function puff(x,z,col,n,sp,y){for(let i=0;i<n;i++){const m=new T.Mesh(new T.SphereGeometry(1,6,5),new T.MeshBasicMaterial({color:col,transparent:true}));m.scale.setScalar(.5+Math.random());m.position.set(x,y||1,z);mainG.add(m);const a=Math.random()*6.28,s=Math.random()*sp;parts.push({m,vx:Math.cos(a)*s,vz:Math.sin(a)*s,vy:Math.random()*sp*.6,l:.6+Math.random()*.4,l0:1})}}
+function hurt(){if(inv>0)return;hp--;inv=1.2;shake=.3;puff(ship.x,ship.z,"#ffb04a",8,14,2);try{PNM.sfx("hit")}catch(e){}if(hp<=0)PN.over("Ton navire a coulé… Score : "+PN.score)}
+function broad(){if(fireC>0)return;fireC=.9;for(const s of[-1,1])for(let i=-1;i<=1;i++)fire(ship.x+Math.cos(ship.h+s*1.57)*2+Math.cos(ship.h)*i*2.5,ship.z+Math.sin(ship.h+s*1.57)*2+Math.sin(ship.h)*i*2.5,ship.h+s*1.57+i*.05,62,1);puff(ship.x,ship.z,"#eee",6,8,2.4)}
+function front(){if(fireA>0)return;fireA=.45;fire(ship.x+Math.cos(ship.h)*6,ship.z+Math.sin(ship.h)*6,ship.h,70,1);puff(ship.x+Math.cos(ship.h)*6,ship.z+Math.sin(ship.h)*6,"#eee",3,6,2.4)}
+function angd(a,b){let d=a-b;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d}
+PN.init({title:"Corsaires",help:"Coule tous les navires ennemis !<br><b>◀ ▶</b> tourner · <b>▲ ▼</b> vitesse<br><b>B</b> = bordée (canons des 2 côtés) · <b>A</b> = canon avant<br>Ramasse les <b>coffres</b> 🪙 et les <b>tonneaux</b> 🛢️ (réparent).",
+ onStart(){PN.noWorldTint=true;reset()},onAct(){front()},onB(){broad()},
+ onUpdate(dt){PN.t=0;if(!ready||!ship)return;tm+=dt;fireC-=dt;fireA-=dt;inv-=dt;shake=Math.max(0,shake-dt);toastT-=dt;const k=PN.keys;
+  ship.h+=((k.right?1:0)-(k.left?1:0))*1.9*dt;const tv=k.up?30:k.down?9:18;ship.v+=(tv-ship.v)*Math.min(1,dt*2);
+  ship.tilt+=(((k.right?1:0)-(k.left?1:0))*.25-ship.tilt)*Math.min(1,dt*5);
+  ship.x+=Math.cos(ship.h)*ship.v*dt;ship.z+=Math.sin(ship.h)*ship.v*dt;
+  ship.x=Math.max(-AR,Math.min(AR,ship.x));ship.z=Math.max(-AR,Math.min(AR,ship.z));
+  rocks.forEach(r=>{const d=Math.hypot(ship.x-r.x,ship.z-r.z),m=r.r+3;if(d<m){ship.x=r.x+(ship.x-r.x)/d*m;ship.z=r.z+(ship.z-r.z)/d*m;ship.v*=.6;if(ship.v>14)hurt()}});
+  if(tm%.1<dt){const m=new T.Mesh(new T.PlaneGeometry(3,3),new T.MeshBasicMaterial({color:"#fff",transparent:true,opacity:.6}));m.rotation.x=-Math.PI/2;m.position.set(ship.x-Math.cos(ship.h)*5,.05,ship.z-Math.sin(ship.h)*5);mainG.add(m);wake.push({m,l:1})}
+  en.forEach(e=>{if(e.sink>0){e.sink+=dt;return}
+   const dx=ship.x-e.x,dz=ship.z-e.z,d=Math.hypot(dx,dz),ta=Math.atan2(dz,dx);let want=d>34?ta:ta+(angd(e.h,ta)>0?1:-1)*1.45;const df=angd(want,e.h);e.h+=Math.max(-1,Math.min(1,df*2))*e.K.turn*dt;
+   e.x+=Math.cos(e.h)*e.K.sp*dt;e.z+=Math.sin(e.h)*e.K.sp*dt;e.x=Math.max(-AR,Math.min(AR,e.x));e.z=Math.max(-AR,Math.min(AR,e.z));
+   rocks.forEach(r=>{const dd=Math.hypot(e.x-r.x,e.z-r.z),m=r.r+e.K.r;if(dd<m){e.x=r.x+(e.x-r.x)/dd*m;e.z=r.z+(e.z-r.z)/dd*m;e.h+=.6*dt}});
+   e.cd-=dt;e.fl=Math.max(0,e.fl-dt);
+   if(e.cd<=0&&d<46){const s=Math.sin(angd(ta,e.h))>0?1:-1,side=Math.abs(Math.abs(angd(ta,e.h))-1.57);if(side<.5){e.cd=e.K.cd;fire(e.x,e.z,ta,36,0,1);if(e.k==="g"||e.k==="l")fire(e.x,e.z,ta+.18,36,0,1);if(e.k==="g")fire(e.x,e.z,ta-.18,36,0,1)}else if(d<22){e.cd=.4}}
+   const dd2=Math.hypot(ship.x-e.x,ship.z-e.z);if(dd2<e.K.r+3){const a=Math.atan2(ship.z-e.z,ship.x-e.x);ship.x+=Math.cos(a)*14*dt;ship.z+=Math.sin(a)*14*dt}});
+  balls.forEach(b=>{b.l-=dt;b.x+=b.vx*dt;b.z+=b.vz*dt;if(b.g)b.g.position.set(b.x,2.2,b.z);
+   if(b.own){en.forEach(e=>{if(e.sink>0||b.l<=0)return;if(Math.hypot(b.x-e.x,b.z-e.z)<e.K.r+1){b.l=0;e.hp-=b.dmg;e.fl=.15;puff(b.x,b.z,"#fff",4,10,2);if(e.hp<=0){e.sink=.01;PN.score+=e.K.pts;puff(e.x,e.z,"#ff9a3a",14,18,2);try{PNM.sfx("coin")}catch(x){}loot.push({x:e.x,z:e.z,t:"c",g:null});if(Math.random()<.35)loot.push({x:e.x+4,z:e.z+3,t:"b",g:null})}}})}
+   else if(inv<=0&&b.l>0&&Math.hypot(b.x-ship.x,b.z-ship.z)<4){b.l=0;hurt()}
+   rocks.forEach(r=>{if(b.l>0&&Math.hypot(b.x-r.x,b.z-r.z)<r.r){b.l=0;puff(b.x,b.z,"#fff",3,8,1)}});
+   if(b.l<=0&&b.g){mainG.remove(b.g);b.g=null;if(Math.abs(b.x)<AR+30&&b.own===undefined){} puff(b.x,b.z,"#bfe6ff",3,6,.5)}});
+  balls=balls.filter(b=>b.l>0);
+  loot.forEach(l=>{if(!l.g){const g=model(l.t==="c"?"chest":"barrel",l.t==="c"?3.2:2.6);g.position.set(l.x,0,l.z);mainG.add(g);l.g=g}l.g.rotation.y+=dt*1.5;l.g.position.y=.4+Math.sin(tm*3+l.x)*.3;if(Math.hypot(ship.x-l.x,ship.z-l.z)<5){l.done=1;mainG.remove(l.g);if(l.t==="c"){PN.score+=2;try{PNM.sfx("coin")}catch(x){}}else{hp=Math.min(5,hp+1);toast="Réparé ! ❤️";toastT=1.2;try{PNM.sfx("life")}catch(x){}}}});
+  loot=loot.filter(l=>!l.done);
+  en=en.filter(e=>{if(e.sink>1.2){mainG.remove(e.g);return false}return true});
+  parts.forEach(p=>{p.l-=dt;p.m.position.x+=p.vx*dt;p.m.position.z+=p.vz*dt;p.m.position.y+=p.vy*dt;p.vy-=14*dt;p.m.material.opacity=Math.max(0,p.l*1.6);if(p.l<=0)mainG.remove(p.m)});parts=parts.filter(p=>p.l>0);
+  wake.forEach(w=>{w.l-=dt*1.1;w.m.material.opacity=Math.max(0,w.l*.6);w.m.scale.setScalar(1+(1-w.l)*1.8);if(w.l<=0)mainG.remove(w.m)});wake=wake.filter(w=>w.l>0);
+  if(!en.length){waveClear+=dt;if(waveClear>2.2){waveClear=0;wave++;if(wave>=WAVES.length){PN.score+=10;PN.over("Victoire ! Les mers sont à toi !");return}spawnWave()}}else waveClear=0;
+  PN.hud("")},
+ onDraw(c){c.clearRect(0,0,PN.W,PN.H);
+  if(!ren&&document.getElementById("cv"))init3();
+  if(!ready||!ship){c.fillStyle="#2a6fc0";c.fillRect(0,0,PN.W,PN.H);c.fillStyle="#fff";c.font="800 26px system-ui";c.textAlign="center";c.fillText("Chargement de la mer…",PN.W/2,PN.H/2);if(ready&&!ship)reset();return}
+  const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000||.016);lastT=now;
+  shipObj.position.set(ship.x,Math.sin(tm*2.4)*.25,ship.z);shipObj.rotation.set(0,-ship.h,ship.tilt*0+0);shipObj.rotation.z=ship.tilt;shipObj.visible=inv<=0||Math.floor(tm*14)%2===0;
+  en.forEach(e=>{e.g.position.set(e.x,e.sink>0?-e.sink*3:Math.sin(tm*2+e.x)*.2,e.z);e.g.rotation.set(0,-e.h,e.sink>0?e.sink*.9:0);e.g.rotation.z=e.sink>0?e.sink*.9:0;e.g.scale.setScalar(e.g.scale.x)});
+  const sx=(shake>0?(Math.random()-.5)*1.6:0);cam.position.set(ship.x+sx,58,ship.z+30);cam.lookAt(ship.x,0,ship.z+3);
+  ren.render(scene,cam);
+  /* HUD 2D */
+  c.save();c.font="800 26px system-ui";c.textAlign="left";c.fillStyle="#fff";c.strokeStyle="rgba(0,40,80,.7)";c.lineWidth=5;let hh="";for(let i=0;i<5;i++)hh+=i<hp?"❤️":"🖤";c.strokeText(hh,14,38);c.fillText(hh,14,38);
+  c.textAlign="right";c.strokeText("⚓ "+PN.score,PN.W-14,38);c.fillText("⚓ "+PN.score,PN.W-14,38);
+  /* flèches vers les ennemis hors écran */
+  en.forEach(e=>{if(e.sink>0)return;const dx=e.x-ship.x,dz=e.z-ship.z;if(Math.abs(dx)<62&&Math.abs(dz)<34)return;const a=Math.atan2(dz,dx),px=PN.W/2+Math.cos(a)*Math.min(300,Math.abs(Math.cos(a))>.01?300/Math.abs(Math.cos(a))*Math.abs(Math.cos(a)):300),py=PN.H/2+Math.sin(a)*190;const ex=PN.W/2+Math.max(-330,Math.min(330,dx*5)),ey=PN.H/2+Math.max(-190,Math.min(190,dz*5));c.save();c.translate(Math.max(24,Math.min(PN.W-24,ex)),Math.max(70,Math.min(PN.H-24,ey)));c.rotate(a);c.fillStyle="#ff5a4a";c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.moveTo(10,0);c.lineTo(-7,-8);c.lineTo(-7,8);c.closePath();c.fill();c.stroke();c.restore()});
+  if(toastT>0){c.textAlign="center";c.font="800 30px system-ui";c.fillStyle="#fff";c.strokeStyle="rgba(0,40,80,.8)";c.lineWidth=6;c.strokeText(toast,PN.W/2,110);c.fillText(toast,PN.W/2,110)}
+  c.restore()}
+});
 </script></body></html>
