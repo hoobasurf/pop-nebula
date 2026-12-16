@@ -246,7 +246,7 @@ function draw(){
  // progression
  X.fillStyle='rgba(255,255,255,.3)';X.fillRect(W-130,H-22,120,4);X.fillStyle='#ffd978';X.fillRect(W-130+Math.min(116,P.x/LEN*116),H-26,6,12);
 }
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)/1000);last=now;lastDt=dt;if(!hid){upd(dt);draw();if(run){$('st').textContent='⭐ '+stars+(L?'/'+L.total:'');const t=Math.max(0,tmr);$('tm').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}}}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;lastDt=dt;if(hid&&!document.hidden)hid=false;if(!hid){upd(dt);draw();if(run){$('st').textContent='⭐ '+stars+(L?'/'+L.total:'');const t=Math.max(0,tmr);$('tm').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}}}
 /* ---------- menu ---------- */
 function openMenu(){run=false;paused=false;musOn=false;$('end').style.display='none';$('menu').style.display='flex';$('mrs').style.display='none';
  const st=$('stg');st.innerHTML='';THEMES.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(unlocked(i)?'':'🔒 ')+(i+1)+'. '+t.n.split(' ')[0];b.className=i===sel?'on':'';b.disabled=!unlocked(i);b.onclick=()=>{sel=i;openMenu()};st.appendChild(b)});
@@ -270,7 +270,7 @@ function ovAct(btn){const o=ovVis();if(!o)return false;if(btn!=='A'&&btn!=='Y')r
 setInterval(ovMark,400);
 addEventListener('message',e=>{if(e.source!==window.parent)return;const m=e.data;if(!m||typeof m!=='object')return;
  if(m.t==='dir'){K[m.dir]=m.down?1:0;if(m.down&&ovNav(m.dir))return}else if(m.t==='act'){if(ovAct(m.btn))return;if(!run){return}if(m.btn==='A'||m.btn==='Y')Q.jump=1;else if(m.btn==='B')Q.boost=1;else if(m.btn==='X')Q.roll=1}
- else if(m.t==='visible'){hid=!m.v;if(hid){K.left=K.right=K.down=K.up=0;report(true)}else last=performance.now()}});
+ else if(m.t==='visible'){hid=!m.v&&document.hidden;if(hid){K.left=K.right=K.down=K.up=0;report(true)}else last=performance.now()}});
 /* ---------- score console ---------- */
 let lastRep=0;function report(force){if(!CON)return;const p=total();if(force||p!==lastRep){lastRep=p;try{parent.postMessage({t:'over',score:p,win:p>=500},'*')}catch(e){}}}
 window.__ru={startLevel,get P(){return P},get L(){return L},get stars(){return stars},get tmr(){return tmr},get run(){return run},K,Q,SV,upd,build};
