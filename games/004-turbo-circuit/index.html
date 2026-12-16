@@ -27,7 +27,7 @@ function init3(){const cv2=document.getElementById("cv"),wrap=cv2.parentNode;cvs
 /* piste, décor */
 function buildWorld(){while(mainG.children.length)mainG.remove(mainG.children[0]);
  for(let i=0;i<N;i+=1){const a=S[i],b=S[(i+1)%N],len=Math.hypot(b.x-a.x,b.z-a.z)+.6;const r=box(len,.3,RW,i%2?"#4a4452":"#544d5c");r.position.set((a.x+b.x)/2,0,(a.z+b.z)/2);r.rotation.y=-a.h;mainG.add(r);
-  if(i%6<3){for(const s of[-1,1]){const e=box(len,.45,1.2,i%12<6?"#ffffff":"#ff4a3a");e.position.set(a.x+Math.cos(a.h+Math.PI/2*s)*-RW/2*0+(-Math.sin(a.h))*s*(RW/2)+(b.x-a.x)/2,.12,a.z+(Math.cos(a.h))*s*(RW/2)+(b.z-a.z)/2);e.rotation.y=-a.h;mainG.add(e)}}}
+  {for(const s of[-1,1]){const e=box(len,1.9,1.2,i%12<6?"#ffffff":"#ff4a3a");e.position.set(a.x+Math.cos(a.h+Math.PI/2*s)*-RW/2*0+(-Math.sin(a.h))*s*(RW/2)+(b.x-a.x)/2,.95,a.z+(Math.cos(a.h))*s*(RW/2)+(b.z-a.z)/2);e.rotation.y=-a.h;mainG.add(e)}}}
  /* ligne de départ + portique */
  const s0=S[0];const st=box(3,.36,RW,"#ffffff");st.position.set(s0.x,.06,s0.z);st.rotation.y=-s0.h;mainG.add(st);
  const gt=model("gate_simple",RW+4,0);gt.position.set(s0.x,0,s0.z);gt.rotation.y=-s0.h+Math.PI/2;mainG.add(gt);
@@ -53,7 +53,7 @@ function nearest(c){let best=1e9,bi=c.idx;for(let d=-8;d<=30;d++){const i=(c.idx
 function angd(a,b){let d=a-b;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d}
 function resetRace(){state="count";cd=3.99;fin=0;toast="";toastT=0;shake=0;PN.score=0;if(ready&&ren)buildWorld()}
 function finishCheck(c){if(c.fin)return;if(c.tot>=LAPS*N){c.fin=++fin;if(c.me){const pts=[0,12,8,5,2][c.fin];PN.score+=pts;const msg=c.fin===1?"1ère place ! 🏆":c.fin+"e place";setTimeout(()=>PN.over(msg+" — Score : "+PN.score),1400);toast=msg;toastT=3}}}
-PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours contre 3 pilotes !<br><b>◀ ▶</b> virer · <b>▼</b> frein<br><b>A</b> ou <b>B</b> = turbo ⚡ (3 charges) · les <b>rampes</b> orange = grands sauts lunaires · fonce (assez vite !) dans un <b>grand huit</b> pour faire le looping. · roule sur les <b>pastilles jaunes</b> pour en gagner.<br>Reste sur la piste : l'herbe rouge te ralentit.",
+PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours contre 3 pilotes !<br><b>◀ ▶</b> virer · <b>▼</b> frein<br><b>A</b> ou <b>B</b> = turbo ⚡ (3 charges) · les <b>rampes</b> orange = grands sauts lunaires · fonce (assez vite !) dans un <b>grand huit</b> pour faire le looping. · roule sur les <b>pastilles jaunes</b> pour en gagner.<br>Des rails bordent la piste : impossible de la quitter.",
  onStart(){PN.noWorldTint=true;resetRace()},onAct(){turbo()},onB(){turbo()},
  onUpdate(dt){PN.t=0;if(!ready||!ren||!cars.length)return;tm+=dt;toastT-=dt;shake=Math.max(0,shake-dt);
   if(state==="count"){cd-=dt;if(cd<=0){state="go";toast="GO !";toastT=1}else return}
@@ -70,7 +70,7 @@ PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours 
    c.v+=(top-c.v)*Math.min(1,dt*(c.boost>0?3:1.4));
    c.h+=steer*(1.45+(c.v<20?.5:0))*dt*(.55+Math.min(c.v,40)/90);
    c.x+=Math.cos(c.h)*c.v*dt;c.z+=Math.sin(c.h)*c.v*dt;
-   const d=nearest(c);c.off=d>RW/2+1.5?1:0;
+   const d=nearest(c);c.off=0;{const sp_=S[c.idx],nx_=-Math.sin(sp_.h),nz_=Math.cos(sp_.h),lat_=(c.x-sp_.x)*nx_+(c.z-sp_.z)*nz_,lim_=RW/2-2.2;if(Math.abs(lat_)>lim_){const ex=lat_-Math.sign(lat_)*lim_;c.x-=nx_*ex;c.z-=nz_*ex;c.v*=1-.9*dt;if(c.me&&c.v>20)shake=Math.max(shake,.08);const dh=angd(sp_.h,c.h);c.h+=dh*Math.min(1,dt*3)}}
    if(c.air){c.vy-=5.4*dt;c.y+=c.vy*dt;c.roll=Math.min(6.2832,c.roll+6.2832/c.rT*dt);if(c.y<=0){c.y=0;c.air=0;c.roll=0;if(!c.off){c.boost=Math.max(c.boost,.9);if(c.me){c.ch=Math.min(3,c.ch+.5);PN.score+=1;toast="Beau saut ! ⚡";toastT=1.2;shake=.25;try{PNM.sfx("coin")}catch(e){}}}else if(c.me){shake=.25}}}
    else if(c.v>14){for(const r of ramps){if(Math.hypot(c.x-r.x,c.z-r.z)<5.5&&Math.abs(angd(c.h,r.h))<.9){c.air=1;c.vy=6.2+c.v*.045;c.y=.01;c.roll=0;c.rT=2*c.vy/5.4;if(c.me){toast="Saut lunaire !";toastT=.9;try{PNM.sfx("jump")}catch(e){}}break}}}
    if(d>RW/2+14){const i=c.idx,a=S[i];c.x+=(a.x-c.x)*dt*2;c.z+=(a.z-c.z)*dt*2}
