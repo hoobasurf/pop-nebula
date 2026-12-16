@@ -1,25 +1,84 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script src="../common/hero3d.js"></script><script>const{W,H}=ART;ART.icon=true;const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}function tp(c,ch,po,x,fy,h,fx){ksp(c,"../toon/"+ch+"_"+po,x,fy-h*.46,h*.75,h,fx)}
-
-/* Manoir Nocturne : repousse les fantômes avec ta lanterne. A = éclair de lumière. */
-const GH=["..wwww..",".wwwwww.","wkwwwkww","wwwwwwww","wwwoowww","wwwwwwww","w.ww.ww."],KID=["..nn..",".nnnn.",".owwo.","..ss..",".pppp.","pppppp",".p..p.","nn..nn"];
-let p,gh,fl,cd,tG,inv;
-function reset(){ART.lives=3;p={x:90,y:62,f:1};gh=[];fl=-1;cd=0;tG=1.2;inv=0}
-ART.init({title:"Manoir Nocturne",help:"<b>Croix</b> = bouger. <b>A</b> = éclair de lanterne : les fantômes touchés par la lumière disparaissent (1 point).<br>Ne te laisse pas toucher !",
-onStart:reset,onAct(){if(cd<=0){fl=0;cd=.9}},
-onUpdate(dt){const k=PN.keys,dx=k.right-k.left,dy=k.down-k.up,n=Math.hypot(dx,dy)||1;p.x=Math.max(8,Math.min(172,p.x+dx/n*44*dt));p.y=Math.max(26,Math.min(106,p.y+dy/n*44*dt));if(dx)p.f=dx;cd-=dt;inv-=dt;
- tG-=dt;if(tG<=0){tG=Math.max(.45,1.6-PN.t/45);const s=Math.random()*4|0;gh.push({x:s===0?-6:s===1?186:PN.rand(10,170),y:s===2?20:s===3?118:PN.rand(30,100),ph:Math.random()*6})}
- if(fl>=0){fl+=dt*3.2;if(fl>=1)fl=-1}
- gh.forEach(g=>{const d=Math.hypot(p.x-g.x,p.y-g.y)||1,s=13+Math.min(14,PN.t/8);g.x+=(p.x-g.x)/d*s*dt;g.y+=(p.y-g.y)/d*s*dt+Math.sin(PN.t*3+g.ph)*.15;
-  if(fl>=0&&d<8+fl*30){g.dead=1;PN.score++}else if(inv<=0&&d<6){g.dead=1;ART.hurt("Hanté !");inv=1.3}});gh=gh.filter(g=>!g.dead)},
-onDraw(c,dt){const t=PN.t;
- c.fillStyle=ART.lg(c,0,22,0,H,["#3a2a58","#241a3c"]);c.fillRect(0,0,W,H);
- for(let y=22;y<H;y+=9){for(let x=((y-22)/9%2)*10;x<W;x+=20){ART.rr(c,x+.4,y+.4,19.2,8.2,1,((x+y)/10|0)%2?"#34264e":"#2c2044")}}
- c.fillStyle=ART.lg(c,0,0,0,22,["#4a3a68","#2e2244"]);c.fillRect(0,0,W,22);c.fillStyle="#1b1030";c.fillRect(0,20,W,2);c.fillStyle="#8a6a3a";c.fillRect(0,17,W,3);
- [[28,5],[84,5],[140,5]].forEach(([x,y],i)=>{ART.rr(c,x-1,y-1,20,14,1.5,"#7a4a1e","#2a1408",.6);ART.rr(c,x+1,y+1,16,10,1,ART.lg(c,0,y,0,y+10,[["#3a6ab0","#1a3a70"],["#8a3a6a","#4a1a3a"],["#3a8a6a","#1a4a3a"]][i]),"#1a0a20",.4);ART.ell(c,x+9,y+5.5,3,3.4,"#e8d4a0","#4a3a1a",.4);ART.ell(c,x+9,y+11,5,2.4,"#e8d4a0")});
- [[10,42],[168,42],[10,96],[168,96]].forEach(([x,y],i)=>{ART.glow(c,x,y-4,22,"rgba(255,190,70,A)",.22+.05*Math.sin(t*8+i));ART.rr(c,x-1.6,y-1,3.2,6,.8,"#e8d8b0","#4a3a20",.4);ART.poly(c,[[x-1,y-1],[x,y-5-Math.sin(t*10+i)*.6],[x+1,y-1]],"#ffb030","#c05a10",.3)});
- gh.forEach(g=>{c.globalAlpha=.9;ART.glow(c,g.x,g.y-5,12,"rgba(120,200,255,A)",.35);ART.at(c,g.x,g.y+4+Math.sin(t*4+g.ph)*1.5,1,()=>ksp(c,"../toon/zombie_walk"+(Math.floor(t*6+g.ph*3)%8),0,-9,14,18.7,g.x>p.x));c.globalAlpha=1});
- ART.glow(c,p.x,p.y-6,26,"rgba(255,225,140,A)",.35);
- if(fl>=0){ART.glow(c,p.x,p.y-6,10+fl*34,"rgba(255,250,210,A)",(1-fl)*.9);c.strokeStyle="rgba(255,255,255,"+(1-fl)+")";c.lineWidth=.9;c.beginPath();c.arc(p.x,p.y-6,8+fl*30,0,7);c.stroke()}
- if(!(inv>0&&Math.floor(inv*12)%2)){ART.at(c,p.x,p.y+3,1,()=>{H3.tp(c,"mage",(PN.keys.left||PN.keys.right||PN.keys.up||PN.keys.down)?"run0":"idle",0,.4,19,p.f<0);c.translate(p.f*5,-5);ART.rr(c,-1,-1.5,2,3,.6,"#6a5a3a","#2a1a00",.3);ART.glow(c,0,2.5,5,"rgba(255,220,100,A)",.8);ART.ell(c,0,2.6,1.4,1.7,"#ffe27a","#c08a10",.3)})}
- for(let i=0;i<3;i++)ART.star(c,8+i*6,H-6,2.4,cd<=0?"#ffd24a":"#5a4a6a","#2a1a50",t)}});
-</script></body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body>
+<script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="../common/pn.js"></script><script src="../common/music.js"></script>
+<script>
+"use strict";
+/* MANOIR — un manoir endormi : fouille les meubles (B) pour trouver des objets, puis utilise-les pour ouvrir le chemin. */
+const W=180,H=115,PX=4,G=88;
+const NAMES=["Le Hall","La Bibliothèque","Le Grenier"];
+const IT={cle:{n:"Clé",e:"🗝️"},planche:{n:"Planche",e:"🪵"},echelle:{n:"Échelle",e:"🪜"},manivelle:{n:"Manivelle",e:"⚙️"}};
+const OB={door:"cle",gap:"planche",step:"echelle",grille:"manivelle"};
+const PLAN=[["door","gap","step"],["gap","door","step","grille"],["step","door","gap","grille","door"]];
+const FUR=[["cabinet_medium",14],["shelf_A_big",24],["table_medium",8],["armchair",11],["couch",9],["bed_single_A",7],["cabinet_small",9],["cabinet_medium_decorated",14],["pictureframe_large_A",9],["pictureframe_medium",7]];
+const hs=(i,n)=>{const x=Math.sin(i*12.9898+n*7.7)*43758.5453;return x-Math.floor(x)};
+function gen(n){
+ const L={theme:n,segs:[],obs:[],fur:[],cps:[],hint:["Cherche dans les meubles (B) : un objet t'ouvrira le chemin !","Une planche, une clé, une échelle… à toi de trouver !","Dernière étape : fouille bien le grenier !"][n]};
+ let x=0,fid=0;const P=PLAN[n];
+ P.forEach((type,k)=>{
+  const start=x,E=start+82;L.cps.push(start+(k?6:8));
+  const names=[];for(let j=0;j<5;j++)names.push(Math.floor(hs(k*9+j,n)*FUR.length));
+  const keyj=Math.floor(hs(k+40,n+3)*5),coins=[(keyj+2)%5,(keyj+4)%5];
+  for(let j=0;j<5;j++){const f=FUR[names[j]],wall=f[0].startsWith("picture");
+   L.fur.push({id:fid++,m:f[0],h:f[1],x:start+12+j*13.5+(hs(j,k)-.5)*2,wall:wall,y:wall?G-24:G,item:j===keyj?OB[type]:null,coin:coins.includes(j),done:false})}
+  if(type==="gap"){L.segs.push([start,E]);L.obs.push({type,x0:E,x1:E+34,need:OB[type],open:0,done:false,k});x=E+34}
+  else if(type==="step"){L.segs.push([start,E+30]);L.obs.push({type,x0:E,x1:E+22,need:OB[type],open:0,done:false,k});x=E+30}
+  else{L.segs.push([start,E+10]);L.obs.push({type,x0:E,x1:E+3,need:OB[type],open:0,done:false,k});x=E+10}
+ });
+ L.segs.push([x,x+60]);L.cps.push(x+6);L.goal=x+44;L.len=x+60;return L}
+const LEVELS=[0,1,2].map(gen);
+let LV=-1,L,p,camX=0,toast="",toastT=0,tm=0,shake=0,cpI=0,boostJ=0,face=1,inv=[],searchT=0,pend=null;
+const HH=11,HW=2.5;
+function loadLevel(n){LV=n;L=LEVELS[n];L.fur.forEach(f=>f.done=false);L.obs.forEach(o=>{o.open=0;o.done=false});
+ p={x:8,y:G,vx:0,vy:0,on:true};camX=0;inv=[];cpI=0;toast=L.hint;toastT=5;face=1;searchT=0;pend=null;if(window.G3&&G3.rebuild)G3.rebuild()}
+function solids(){const r=[];L.segs.forEach(s=>r.push({x0:s[0],x1:s[1],t:G,b:G+60}));
+ L.obs.forEach(o=>{if(o.type==="door"||o.type==="grille"){if(o.open<1)r.push({x0:o.x0,x1:o.x1,t:G-32*o.open,b:G})}
+  else if(o.type==="gap"){if(o.open>0)r.push({x0:o.x0,x1:o.x1,t:G,b:G+3})}
+  else if(o.type==="step"){r.push({x0:o.x0,x1:o.x1,t:G-22,b:G});if(o.open>0)r.push({x0:o.x0-5,x1:o.x0,t:G-11,b:G})}});return r}
+function respawn(m){p.x=L.cps[cpI];p.y=G;p.vx=0;p.vy=0;toast=m;toastT=1.8;shake=.25;try{PNM.sfx("hit")}catch(e){}}
+function nearFur(){let b=null,bd=9;L.fur.forEach(f=>{const d=Math.abs(f.x-p.x);if(d<bd&&!f.done){bd=d;b=f}});return b}
+function nearObs(){let b=null,bd=12;L.obs.forEach(o=>{if(o.done)return;const d=Math.min(Math.abs(o.x0-p.x),Math.abs(o.x1-p.x));if(d<bd){bd=d;b=o}});return b}
+function doB(){if(searchT>0)return;
+ const o=nearObs();
+ if(o){if(inv.includes(o.need)){inv.splice(inv.indexOf(o.need),1);o.done=true;toast=(o.type==="door"?"La porte s'ouvre !":o.type==="gap"?"La planche est posée !":o.type==="step"?"L'échelle est en place !":"La grille se lève !");toastT=1.8;try{PNM.sfx("life")}catch(e){}if(window.G3)G3.pick(p.x+face*8,G-8,"#ffd84a");PN.score+=2}
+  else{toast=o.type==="door"||o.type==="grille"?"C'est fermé… cherche un objet !":o.type==="gap"?"Il manque une planche…":"Trop haut ! Il faut une échelle.";toastT=1.6}return}
+ const f=nearFur();
+ if(f){searchT=.55;pend=f;face=Math.sign(f.x-p.x)||face;if(window.G3)G3.searchAnim();return}
+ toast="Rien à fouiller ici.";toastT=1}
+function finishSearch(){const f=pend;pend=null;if(!f)return;f.done=true;
+ if(f.item){inv.push(f.item);toast="Tu trouves : "+IT[f.item].e+" "+IT[f.item].n+" !";toastT=2.2;try{PNM.sfx("life")}catch(e){}if(window.G3)G3.pick(f.x,f.y-8,"#9dffb4")}
+ else if(f.coin){PN.score+=1;toast="Une pièce !";toastT=1.2;try{PNM.sfx("coin")}catch(e){}if(window.G3)G3.pick(f.x,f.y-8,"#ffe45a")}
+ else{toast="Rien ici…";toastT=1;if(window.G3)G3.pick(f.x,f.y-8,"#cccccc")}}
+PN.init({title:"Manoir",help:"Fouille les <b>meubles</b> et les <b>tableaux</b> pour trouver des objets cachés.<br><b>◀ ▶</b> bouger · <b>A</b> sauter · <b>B</b> fouiller / utiliser un objet<br>Une porte fermée, un trou, un mur trop haut ? Trouve la <b>clé</b>, la <b>planche</b> ou l'<b>échelle</b> !",
+ onStart(){PN.noWorldTint=true;PN.score=0;LV=-1},onAct(){boostJ=.12},onB(){doB()},
+ onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
+  tm+=dt;boostJ-=dt;const k=PN.keys;
+  if(searchT>0){searchT-=dt;if(searchT<=0)finishSearch()}
+  const dir=searchT>0?0:(k.right?1:0)-(k.left?1:0);if(dir)face=dir;p.vx+=(dir*40-p.vx)*Math.min(1,dt*12);
+  if(boostJ>0&&p.on&&searchT<=0){p.vy=-80;p.on=false;boostJ=0;try{PNM.sfx("jump")}catch(e){}}
+  p.vy+=230*dt;if(p.vy>160)p.vy=160;
+  const S=solids();
+  p.x+=p.vx*dt;if(p.x<HW)p.x=HW;
+  S.forEach(s=>{if(p.x+HW>s.x0&&p.x-HW<s.x1&&p.y>s.t+.01&&p.y-HH<s.b){if(p.vx>0)p.x=s.x0-HW;else if(p.vx<0)p.x=s.x1+HW;else p.x=(p.x<(s.x0+s.x1)/2)?s.x0-HW:s.x1+HW;p.vx=0}});
+  const py=p.y;p.y+=p.vy*dt;p.on=false;
+  S.forEach(s=>{if(p.x+HW>s.x0&&p.x-HW<s.x1&&p.y>=s.t&&p.y-HH<s.b){if(p.vy>=0&&py<=s.t+1.5){p.y=s.t;p.vy=0;p.on=true}else if(p.vy<0){p.y=s.b+HH;p.vy=0}}});
+  if(p.y>H+18)respawn("Aïe, le trou ! Retour au dernier point.");
+  L.cps.forEach((c,i)=>{if(i>cpI&&p.x>c)cpI=i});
+  L.obs.forEach(o=>{if(o.done)o.open=Math.min(1,o.open+dt*(o.type==="gap"||o.type==="step"?2.2:1.1))});
+  if(p.x>L.goal){try{PNM.sfx("life")}catch(e){}if(LV<2){PN.score+=3;toast=NAMES[LV+1]+" !";toastT=2.2;loadLevel(LV+1)}else{PN.score+=6;PN.over("Bravo, le manoir n'a plus de secret !")}return}
+  camX+=(Math.max(0,p.x-62)-camX)*Math.min(1,dt*6);shake=Math.max(0,shake-dt);toastT-=dt;PN.hud("")},
+ onDraw(c){const E=!(window.G3&&window.G3.frame&&G3.frame());c.save();
+  if(E){c.fillStyle="#2a2040";c.fillRect(0,0,PN.W,PN.H);c.fillStyle="#fff";c.font="800 26px system-ui";c.textAlign="center";c.fillText("Chargement du manoir…",PN.W/2,PN.H/2);c.restore();return}
+  c.lineJoin="round";c.lineCap="round";
+  /* invites sur les meubles */
+  L.fur.forEach(f=>{if(f.done)return;const sx=(f.x-camX)*PX,sy=(f.y-f.h-5)*PX;if(sx<10||sx>PN.W-10||Math.abs(f.x-p.x)>30)return;const near=Math.abs(f.x-p.x)<9;c.font="900 "+(near?26:20)+"px system-ui";c.textAlign="center";c.lineWidth=5;c.strokeStyle="#2a1030";c.fillStyle=near?"#ffe45a":"rgba(255,255,255,.75)";const yy=sy+Math.sin(tm*4+f.id)*3;c.strokeText(near?"B":"?",sx,yy);c.fillText(near?"B":"?",sx,yy)});
+  L.obs.forEach(o=>{if(o.done)return;const sx=(((o.x0+o.x1)/2)-camX)*PX;if(sx<10||sx>PN.W-10||Math.abs(o.x0-p.x)>40)return;c.font="900 28px system-ui";c.textAlign="center";c.lineWidth=5;c.strokeStyle="#2a1030";c.fillStyle="#fff";const e=IT[o.need].e;c.strokeText("❓",sx,(G-40)*PX);c.fillText("❓",sx,(G-40)*PX)});
+  /* interface : objets trouvés */
+  c.textAlign="left";c.font="900 15px system-ui";c.lineWidth=5;c.strokeStyle="#2a1030";c.fillStyle="#fff";c.strokeText("OBJETS",18,34);c.fillText("OBJETS",18,34);
+  for(let i=0;i<4;i++){c.fillStyle="rgba(30,15,40,.65)";c.fillRect(18+i*44,42,38,38);c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=2;c.strokeRect(18+i*44,42,38,38);if(inv[i]){c.font="26px system-ui";c.textAlign="center";c.fillStyle="#fff";c.fillText(IT[inv[i]].e,37+i*44,70);c.textAlign="left"}}
+  c.textAlign="right";c.font="900 28px 'Trebuchet MS',system-ui";c.lineWidth=7;c.fillStyle="#fff";c.strokeStyle="#2a1030";c.strokeText("★ "+PN.score,PN.W-18,44);c.fillText("★ "+PN.score,PN.W-18,44);
+  c.font="800 15px system-ui";c.lineWidth=4;c.strokeText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);c.fillText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);
+  const pr=Math.min(1,p.x/L.goal);c.fillStyle="rgba(30,15,40,.7)";c.fillRect(PN.W-206,80,188,8);c.fillStyle="#ffd84a";c.fillRect(PN.W-204,82,184*pr,4);
+  if(toastT>0&&toast){c.globalAlpha=Math.min(1,toastT*2);c.textAlign="center";c.font="800 18px system-ui";const w=c.measureText(toast).width+30;c.fillStyle="rgba(30,15,40,.85)";c.fillRect(PN.W/2-w/2,PN.H-96,w,34);c.fillStyle="#fff";c.fillText(toast,PN.W/2,PN.H-73);c.globalAlpha=1}
+  c.restore()}});
+</script>
+<script src="v3d.js"></script>
+</body></html>
