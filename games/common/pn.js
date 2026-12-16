@@ -83,5 +83,12 @@ PN.ctx=()=>ctx;
 
 /* démarrage direct dans la console (plus besoin d'appuyer sur A) + erreurs visibles */
 window.addEventListener("error",e=>{PN.err=(e&&e.message)||"erreur"});window.addEventListener("unhandledrejection",e=>{PN.err=String(e&&e.reason&&e.reason.message||e.reason||"erreur").slice(0,100)});
-(function(){const _i=PN.init;PN.init=function(c){_i.apply(this,arguments);if(PN.consoleMode&&!PN.noAuto){setTimeout(function(){if(!PN.running)try{PN.start()}catch(e){PN.err=String(e.message||e)}},250)}}})();
+(function(){const _i=PN.init;PN.init=function(c){_i.apply(this,arguments);if(PN.consoleMode&&!PN.noAuto){setTimeout(function(){if(!PN.running)try{PN.start()}catch(e){PN.err=String(e.message||e)}},250);try{pnHelp(c&&c.help)}catch(e){}}}
+function pnHelp(h){if(!h)return;const w=document.querySelector(".wrap");if(!w)return;
+ if(!document.getElementById("pnhCss")){const st=document.createElement("style");st.id="pnhCss";st.textContent="#pnhB{position:absolute;left:2.2%;bottom:3%;z-index:7;width:30px;height:30px;border-radius:15px;border:2px solid #ffd978;background:#2a1458d9;color:#ffd978;font:900 16px system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer}#pnhT{position:absolute;left:4%;right:4%;bottom:11%;z-index:6;background:#12082acf;border:2px solid #ffd978;border-radius:14px;padding:9px 12px;color:#fff;font:600 clamp(11px,2.7vw,16px)/1.35 system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}#pnhT.on{opacity:1}#pnhT b{color:#ffd978}";document.head.appendChild(st)}
+ const t=document.createElement("div");t.id="pnhT";t.innerHTML=h;w.appendChild(t);
+ const b=document.createElement("button");b.id="pnhB";b.type="button";b.textContent="?";b.setAttribute("aria-label","Aide");w.appendChild(b);
+ let tm=0;const show=ms=>{t.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>t.classList.remove("on"),ms)};
+ b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(t.classList.contains("on")){clearTimeout(tm);t.classList.remove("on")}else show(9000)});
+ setTimeout(()=>show(6500),600)}})();
 })();
