@@ -496,7 +496,7 @@ function launchGame(id){ // appelé depuis l’album : ouvre la console et insè
  if(!g||!qty(id))return toast("Cette cartouche n’est pas dans ton album.");
  go("console");insertCartridge(id);
 }
-window.NB_GAMES={1:"002-ocean-mysteria",2:"003-corsaires",3:"004-turbo-circuit",4:"005-atelier-robot",5:"006-soucoupes",10:"010-pyramide-perdue",6:"g06-gravite",9:"g21-nova3d",12:"g12-neige",15:"g15-tresor",17:"g17-cieux",19:"g19-verger",7:"g07-gemmes",8:"g24-rembobine",11:"g11-citadelle",13:"g13-express",14:"g14-manoir",16:"g16-neon",18:"g18-duel",20:"g20-quatuor",21:"aventure",22:"course",23:"g23-coop-obby"};
+window.NB_GAMES={1:"002-ocean-mysteria",2:"003-corsaires",3:"004-turbo-circuit",4:"005-atelier-robot",5:"006-soucoupes",10:"010-pyramide-perdue",6:"g06-gravite",9:"g21-nova3d",12:"g12-neige",15:"g15-tresor",19:"g19-verger",7:"g07-gemmes",8:"g24-rembobine",11:"g11-citadelle",13:"g13-express",14:"g14-manoir",16:"g16-neon",18:"g18-duel",20:"g20-quatuor",21:"aventure",22:"course",23:"g23-coop-obby"};
 function realGame(id){return !!(window.NB_GAMES&&window.NB_GAMES[id])}
 function pcGamePost(msg){const f=$("pcGame");if(f&&f.contentWindow)try{f.contentWindow.postMessage(msg,"*")}catch(e){}}
 function startGame(id){
