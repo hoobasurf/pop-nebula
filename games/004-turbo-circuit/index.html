@@ -91,6 +91,7 @@ PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours 
    else pads.forEach(p=>{if(Math.hypot(p.x-c.x,p.z-c.z)<5.5&&(!p["c"+c.k]||p["c"+c.k]<tm)){p["c"+c.k]=tm+6;c.boost=1.0}});
    finishCheck(c)});
   for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){const A=cars[a],B=cars[b],dx=B.x-A.x,dz=B.z-A.z,dd=Math.hypot(dx,dz);if(dd<5&&dd>.01){const nx=dx/dd,nz=dz/dd,ps=(5-dd)/2;A.x-=nx*ps;A.z-=nz*ps;B.x+=nx*ps;B.z+=nz*ps;if(A.me||B.me){shake=.15;(A.me?A:B).v*=.96}}}
+  if(state==="go"||state==="count"){mwd=(mwd||0)-dt;if(mwd<=0){mwd=1.5;try{if(window.PNM){const th=["neon","aventure","chasse"][Math.max(0,Math.min(2,Math.floor(me.tot/N)))];if(!PNM.timer||PNM.th!==th)PNM.start(th);else if(PNM.ctx&&PNM.ctx.state!=="running")PNM.ctx.resume()}}catch(e){}}}
   updMis(dt);ammo=Math.min(3,ammo+dt/9);
   const ord=cars.slice().sort((p,q)=>q.tot-p.tot);place=ord.indexOf(me)+1;
   if(me.fin){me.v*=.995}},
