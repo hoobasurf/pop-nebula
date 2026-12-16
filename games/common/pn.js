@@ -50,6 +50,14 @@ const ic=document.createElement("link");ic.rel="icon";ic.href="data:,";document.
  const km={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right",z:"up",q:"left"};
  addEventListener("keydown",e=>{if(cfg.onBtn&&PN.running&&!e.repeat&&(e.key==="v"||e.key==="V")){cfg.onBtn("X");e.preventDefault();return}if(cfg.onBtn&&PN.running&&!e.repeat&&(e.key==="c"||e.key==="C")){cfg.onBtn("Y");e.preventDefault();return}if(km[e.key]){PN.keys[km[e.key]]=1;e.preventDefault()}else if(cfg.onB&&(e.key==="f"||e.key==="F"||e.key==="b"||e.key==="x"||e.key==="Shift")){if(PN.running)cfg.onB();e.preventDefault()}else if(e.key===" "||e.key==="Enter"){act();e.preventDefault()}});
  addEventListener("keyup",e=>{if(km[e.key])PN.keys[km[e.key]]=0});
+ /* touches de gamer en plus : Ctrl/Maj/X/F/L = B, Alt/V/R = X, C/G = Y, K/Espace/Entree = A, pave numerique pour bouger */
+ const NK={Numpad8:"up",Numpad2:"down",Numpad5:"down",Numpad4:"left",Numpad6:"right"};
+ addEventListener("keydown",e=>{const k=e.code;if(NK[k]){PN.keys[NK[k]]=1;e.preventDefault();return}if(e.repeat)return;
+  if(k==="ControlLeft"||k==="ControlRight"||k==="ShiftLeft"||k==="ShiftRight"||k==="KeyL"){if(PN.running){if(cfg.onBtn)cfg.onBtn("B");else if(cfg.onB)cfg.onB()}e.preventDefault()}
+  else if(k==="AltLeft"||k==="AltRight"||k==="KeyR"){if(PN.running&&cfg.onBtn)cfg.onBtn("X");e.preventDefault()}
+  else if(k==="KeyG"){if(PN.running&&cfg.onBtn)cfg.onBtn("Y");e.preventDefault()}
+  else if(k==="KeyK"||k==="Numpad0"||k==="NumpadEnter"){act();e.preventDefault()}});
+ addEventListener("keyup",e=>{if(NK[e.code])PN.keys[NK[e.code]]=0});
  addEventListener("message",e=>{if(e.source!==window.parent)return;const m=e.data;if(!m||typeof m!=="object")return;
   if(m.t==="dir")PN.keys[m.dir]=m.down?1:0;
   else if(m.t==="act"&&cfg.onBtn&&PN.running){cfg.onBtn(m.btn)}

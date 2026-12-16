@@ -208,8 +208,8 @@ function finish(win,remote){if(over)return;over=true;$("prog").style.display="no
 
 /* ---------- contrôles ---------- */
 function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1100)}
-const KM={ArrowUp:"up",KeyW:"up",KeyZ:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",KeyQ:"left",ArrowRight:"right",KeyD:"right"};
-addEventListener("keydown",e=>{if(e.code==="Space"){key.jump=1;e.preventDefault()}else if(e.code==="KeyE"||e.code==="KeyF")key.push=1;else if(e.code==="Comma")camYaw-=.15;else if(e.code==="Period")camYaw+=.15;else if(KM[e.code])key[KM[e.code]]=1});
+const KM={ArrowUp:"up",KeyW:"up",KeyZ:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",KeyQ:"left",ArrowRight:"right",KeyD:"right",Numpad8:"up",Numpad2:"down",Numpad5:"down",Numpad4:"left",Numpad6:"right"};
+addEventListener("keydown",e=>{if(e.code==="Space"){key.jump=1;e.preventDefault()}else if(/^(KeyE|KeyF|KeyX|KeyR|KeyL|ControlLeft|ControlRight|AltLeft|AltRight|ShiftLeft|ShiftRight)$/.test(e.code)){key.push=1;e.preventDefault()}else if(e.code==="KeyK"||e.code==="Numpad0"){key.jump=1;e.preventDefault()}else if(e.code==="Comma")camYaw-=.15;else if(e.code==="Period")camYaw+=.15;else if(KM[e.code])key[KM[e.code]]=1});
 addEventListener("keyup",e=>{if(KM[e.code])key[KM[e.code]]=0});
 addEventListener("message",e=>{const d=e.data;if(!d)return;if(d.t==="dir")key[d.dir]=d.down?1:0;else if(d.t==="act"){if(d.btn==="B"||d.btn==="X")key.push=1;else key.jump=1}});
 const jsE=$("js"),jk=$("jk");
