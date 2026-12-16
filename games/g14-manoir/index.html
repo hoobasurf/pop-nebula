@@ -7,6 +7,7 @@ const WW=200,WD=150,IW=60,ID=44;
 const IT={lunettes:{n:"Lunettes",e:"👓"},clejardin:{n:"Clé du jardin",e:"🗝️"},seau:{n:"Seau",e:"🪣"},cletour:{n:"Clé de la tour",e:"🔑"}};
 const hs=(i,n)=>{const x=Math.sin(i*12.9898+n*7.7)*43758.5453;return x-Math.floor(x)};
 const HOUSES={h1:{x:38,z:46,w:21,d:14,cw:3,cd:2,roof:"red",name:"Maison de Mamie"},h2:{x:96,z:40,w:35,d:14,cw:5,cd:2,roof:"teal",name:"Boulangerie"},h3:{x:156,z:46,w:35,d:14,cw:5,cd:2,roof:"red",name:"Bibliothèque"},tower:{x:176,z:112,w:21,d:21,cw:3,cd:3,fl:3,roof:"point",wood:1,name:"La vieille tour",lock:"cletour"}};
+const DECOH=[{x:12,z:46,w:21,d:14,cw:3,cd:2,roof:"teal"},{x:126,z:46,w:21,d:14,cw:3,cd:2,roof:"red",wood:1},{x:192,z:46,w:14,d:14,cw:2,cd:2,roof:"teal"},{x:150,z:100,w:14,d:14,cw:2,cd:2,roof:"red"},{x:190,z:90,w:14,d:14,cw:2,cd:2,roof:"teal",wood:1},{x:76,z:100,w:14,d:14,cw:2,cd:2,roof:"teal"}];
 const FUR=[["cabinet_medium",7,9],["shelf_A_big",11,9],["table_medium",4.5,10],["armchair",5,7],["couch",5,11],["bed_single_A",4,12],["cabinet_small",5,7],["cabinet_medium_decorated",7,9]];
 const SLOTS=[[14,6,0],[30,6,0],[46,6,0],[5,16,1],[5,30,1],[55,16,-1],[55,30,-1]];
 const ROOMFUR={h1:["#a47a54","#9a7aaa"],h2:["#a47a54","#c89a5a"],h3:["#7a5a3a","#7a8aaa"]};
@@ -28,6 +29,7 @@ function scene(id){
   wall(-6,0,0,WD,"edge");wall(WW,WW+6,0,WD,"edge");wall(0,WW,-6,0,"edge");wall(0,WW,WD,WD+6,"edge");
   for(let x=4;x<WW;x+=9){s.trees.push({x:x+hs(x,1)*3,z:6+hs(x,2)*4,m:["tree_pineTallA","tree_default","tree_fat"][x%3]});s.trees.push({x:x+hs(x,3)*3,z:WD-6-hs(x,4)*4,m:["tree_default","tree_pineTallA","tree_fat"][x%3]})}
   for(let z=14;z<WD-8;z+=9){s.trees.push({x:5+hs(z,5)*3,z:z,m:"tree_default"});s.trees.push({x:WW-5-hs(z,6)*3,z:z,m:"tree_pineTallA"})}
+  DECOH.forEach(h=>wall(h.x-h.w/2,h.x+h.w/2,h.z-h.d,h.z,"house"));wall(14,24,6,24,"mill");
   for(const k in HOUSES){const h=HOUSES[k];wall(h.x-h.w/2,h.x+h.w/2,h.z-h.d,h.z,"house");s.doors.push({id:k,x:h.x,z:h.z+3,lock:h.lock||null,done:!h.lock})}
   /* jardin clôturé + étang + portail */
   wall(8,66,83,84.4,"fence");wall(8,66,139,140.4,"fence");wall(65,66.4,84,107,"fence");wall(65,66.4,117,139,"fence");
@@ -35,7 +37,7 @@ function scene(id){
   s.gate={x:65.7,z:112,done:false,x0:65,x1:67,z0:107,z1:117};
   for(let i=0;i<14;i++){const x=12+hs(i,7)*180,z=70+hs(i,8)*60;if(Math.hypot(x-100,z-100)<14||(x>8&&x<68&&z>82)||(x>160&&z>90&&z<130))continue;s.trees.push({x,z,m:["tree_oak","tree_default","tree_fat"][i%3],small:1})}
   s.trees.forEach(t=>{if(!t.small||true)wall(t.x-1.4,t.x+1.4,t.z-1.2,t.z+1.2,"tree")});
-  for(let i=0;i<46;i++){const x=10+hs(i,9)*180,z=12+hs(i,10)*126;let bad=false;for(const k in HOUSES){const h=HOUSES[k];if(x>h.x-h.w/2-3&&x<h.x+h.w/2+3&&z>h.z-h.d-3&&z<h.z+6)bad=true}if(x>86&&x<114&&z>56)bad=true;if(z>54&&z<66)bad=true;if(x>20&&x<44&&z>110&&z<126)bad=true;if(bad)continue;s.decor.push({x,z,m:["flower_redA","flower_yellowA","flower_purpleA","plant_bush","mushroom_redGroup","stone_largeA"][i%6]})}
+  for(let i=0;i<46;i++){const x=10+hs(i,9)*180,z=12+hs(i,10)*126;let bad=false;for(const k in HOUSES){const h=HOUSES[k];if(x>h.x-h.w/2-3&&x<h.x+h.w/2+3&&z>h.z-h.d-3&&z<h.z+6)bad=true}DECOH.forEach(h=>{if(x>h.x-h.w/2-3&&x<h.x+h.w/2+3&&z>h.z-h.d-3&&z<h.z+6)bad=true});if(x>86&&x<114&&z>56)bad=true;if(z>54&&z<66)bad=true;if(x>20&&x<44&&z>110&&z<126)bad=true;if(bad)continue;s.decor.push({x,z,m:["flower_redA","flower_yellowA","flower_purpleA","plant_bush","mushroom_redGroup","stone_largeA"][i%6]})}
   SPOTS_W.forEach(sp=>s.spots.push(Object.assign({},sp)));
   ["lea","peche"].forEach(k=>s.npcs.push(Object.assign({k},NPCS[k])));
  }else if(id==="tower"){
