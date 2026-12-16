@@ -9,7 +9,7 @@ T.GLTFLoader.prototype.load=function(u,a,p,e){q.push({s:this,u:u,a:a,p:p,e:e});n
 const T=window.THREE;if(!T){window.G3={ready:()=>false,frame:()=>false,rebuild(){}};return}
 const N=window.G3={};
 const MOB=/iPhone|iPad|Android/i.test(navigator.userAgent);
-const FOV=40;const W=180,H=115;
+const FOV=30;const W=180,H=115;
 let ren,scene,cam3,hemi,sun,cvs,canvas2d,wrap,okInit=false,pilotReady=false,pilot=null,lastT=0,tnow=0,builtLV=-2;
 let hero=null,heroG,stat,dyn,layers=[],sparks=[],clouds=[],birds=[],tgM=[],gateM=[],platM=[],starM=[],appleM=[],apPool=[];
 const hs=i=>{const x=Math.sin(i*12.9898+4.1)*43758.5453;return x-Math.floor(x)};
@@ -75,8 +75,8 @@ N.rebuild=function(){
   L.rooms.forEach((r,ri)=>{const ox=r.ox,oz=r.oz;
     const fl=box(CW,2,CD,FLOOR[th]);fl.position.set(ox+CW/2,-1,oz+CD/2);stat.add(fl);
     for(let x=ox+4;x<ox+CW;x+=4){const l=box(.2,.05,CD,"#2e1c10");l.position.set(x,.03,oz+CD/2);stat.add(l)}
-    wall(ox,ox+CW,oz,oz+2,13,1);
-    seg(oz,oz+CD,gaps(r,"W"),(a,b)=>wall(ox,ox+2,a,b,13,1));seg(oz,oz+CD,gaps(r,"E"),(a,b)=>wall(ox+CW-2,ox+CW,a,b,13,1));
+    wall(ox,ox+CW,oz,oz+2,14,1);
+    seg(oz,oz+CD,gaps(r,"W"),(a,b)=>wall(ox,ox+2,a,b,4,1));seg(oz,oz+CD,gaps(r,"E"),(a,b)=>wall(ox+CW-2,ox+CW,a,b,4,1));
     seg(ox,ox+CW,gaps(r,"S"),(a,b)=>wall(a,b,oz+CD-2,oz+CD,3.5,1));
     put(stat,"rug_rectangle_A",ox+CW/2,.1,oz+CD/2+2,0,0,13,.12,9);
     /* décor mur du fond */
@@ -107,7 +107,7 @@ N.frame=function(){
     const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000||.016);lastT=now;tnow+=dt;
     /* caméra 3/4, suit l'héroïne */
     if(!N.cx){N.cx=p.x;N.cz=p.z}N.cx+=(p.x-N.cx)*Math.min(1,dt*5);N.cz+=(p.z-N.cz)*Math.min(1,dt*5);
-    cam3.position.set(N.cx,74,N.cz+52);cam3.lookAt(N.cx,0,N.cz+2);cam3.updateProjectionMatrix();sun.position.set(N.cx-30,80,N.cz+50);sun.target.position.set(N.cx,0,N.cz);sun.target.updateMatrixWorld();
+    cam3.position.set(N.cx,112,N.cz+40);cam3.lookAt(N.cx,0,N.cz+3);cam3.updateProjectionMatrix();sun.position.set(N.cx-30,80,N.cz+50);sun.target.position.set(N.cx,0,N.cz);sun.target.updateMatrixWorld();
     const moving=Math.hypot(p.vx,p.vz)>5;heroG.position.set(p.x,0,p.z);
     if(hero.once>0){hero.once-=dt}else{if(moving)hero.ry=Math.atan2(p.vx,p.vz);playH(hero,moving?"Running_A":"Idle_A")}
     let d=hero.ry-heroG.rotation.y;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;heroG.rotation.y+=d*Math.min(1,dt*14);
