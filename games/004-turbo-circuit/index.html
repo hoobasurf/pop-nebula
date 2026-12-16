@@ -45,7 +45,7 @@ function buildWorld(){while(mainG.children.length)mainG.remove(mainG.children[0]
  let cnt=0;for(let t=0;t<260&&cnt<150;t++){const x=(hs(t,1)-.5)*620,z=(hs(t,2)-.2)*560+80;let dmin=1e9;for(let i=0;i<N;i+=4)dmin=Math.min(dmin,Math.hypot(S[i].x-x,S[i].z-z));if(dmin<RW/2+9)continue;const nm=decor[t%decor.length];const big=nm.startsWith("hangar")||nm.startsWith("satellite");const g=model(nm,big?16+hs(t,3)*8:(nm.startsWith("crater")?14+hs(t,3)*12:5+hs(t,3)*9),hs(t,4)*6.28);g.position.set(x,nm.startsWith("crater")?-.1:0,z);mainG.add(g);cnt++}
  /* voitures */
  cars=[];const mods=["craft_racer","craft_speederA","craft_speederB","craft_speederC"];
- for(let k=0;k<4;k++){const idx=(N-4-k*3)%N,a=S[idx],lat=(k%2?1:-1)*5;const c={k,me:k===0,x:a.x-Math.sin(a.h)*lat,z:a.z+Math.cos(a.h)*lat,h:a.h,v:0,idx,lap:0,tot:0,g:null,boost:0,ch:2,fin:0,pitch:0,lcd:0,y:0,vy:0,air:0,roll:0,rT:1,lane:(hs(k,9)-.5)*10,sk:.9+hs(k,5)*.07,bump:0,off:0};
+ for(let k=0;k<4;k++){const idx=(N-4-k*3)%N,a=S[idx],lat=(k%2?1:-1)*5;const c={k,me:k===0,x:a.x-Math.sin(a.h)*lat,z:a.z+Math.cos(a.h)*lat,h:a.h,v:0,idx,lap:0,tot:0,g:null,boost:0,ch:2,fin:0,pitch:0,lcd:0,y:0,vy:0,air:0,roll:0,rT:1,lane:k===0?0:(hs(k,9)-.5)*10,sk:.93+hs(k,5)*.07,bump:0,off:0};
   c.g=model(mods[k],6,BOW);mainG.add(c.g);c.f=new T.Mesh(new T.BoxGeometry(1,.7,.7),new T.MeshBasicMaterial({color:k?"#ffb030":"#40e0ff",transparent:true,opacity:.9}));mainG.add(c.f);c.sh=box(5.5,.05,3.2,"#000",.35);mainG.add(c.sh);cars.push(c)}
  me=cars[0];me.ch=2;cars.forEach(c=>c.tot=c.idx-N)}
 function nearest(c){let best=1e9,bi=c.idx;for(let d=-8;d<=30;d++){const i=(c.idx+d+N)%N,dd=Math.hypot(S[i].x-c.x,S[i].z-c.z);if(dd<best){best=dd;bi=i}}const prev=c.idx;let step=bi-prev;if(step<-N/2)step+=N;if(step>N/2)step-=N;c.idx=bi;c.tot+=step;c.dist=best;
@@ -53,7 +53,7 @@ function nearest(c){let best=1e9,bi=c.idx;for(let d=-8;d<=30;d++){const i=(c.idx
 function angd(a,b){let d=a-b;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d}
 function resetRace(){state="count";cd=3.99;fin=0;toast="";toastT=0;shake=0;PN.score=0;if(ready&&ren)buildWorld()}
 function finishCheck(c){if(c.fin)return;if(c.tot>=LAPS*N){c.fin=++fin;if(c.me){const pts=[0,12,8,5,2][c.fin];PN.score+=pts;const msg=c.fin===1?"1ère place ! 🏆":c.fin+"e place";setTimeout(()=>PN.over(msg+" — Score : "+PN.score),1400);toast=msg;toastT=3}}}
-PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours contre 3 pilotes !<br><b>◀ ▶</b> virer · <b>▼</b> frein<br><b>A</b> ou <b>B</b> = turbo ⚡ (3 charges) · les <b>rampes</b> orange = grands sauts lunaires · fonce (assez vite !) dans un <b>grand huit</b> pour faire le looping. · roule sur les <b>pastilles jaunes</b> pour en gagner.<br>Des rails bordent la piste : impossible de la quitter.",
+PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours contre 3 pilotes !<br><b>◀ ▶</b> te décale sur la piste (la direction est automatique) · <b>▼</b> frein<br><b>A</b> ou <b>B</b> = turbo ⚡ (3 charges) · les <b>rampes</b> orange = grands sauts lunaires · fonce (assez vite !) dans un <b>grand huit</b> pour faire le looping. · roule sur les <b>pastilles jaunes</b> pour en gagner.<br>Des rails bordent la piste : impossible de la quitter.",
  onStart(){PN.noWorldTint=true;resetRace()},onAct(){turbo()},onB(){turbo()},
  onUpdate(dt){PN.t=0;if(!ready||!ren||!cars.length)return;tm+=dt;toastT-=dt;shake=Math.max(0,shake-dt);
   if(state==="count"){cd-=dt;if(cd<=0){state="go";toast="GO !";toastT=1}else return}
@@ -62,9 +62,9 @@ PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours 
     if(lp.t>=6.2832){c.lp=null;c.y=0;c.pitch=0;c.lcd=2;c.boost=Math.max(c.boost,1);if(c.me){c.ch=Math.min(3,c.ch+1);PN.score+=3;toast="GRAND HUIT ! +3";toastT=1.6;shake=.25;try{PNM.sfx("coin")}catch(e){}}}nearest(c);return}
    c.lcd-=dt;if(!c.air&&c.lcd<=0&&c.v>=LV){for(const lp of loops){if(Math.hypot(c.x-lp.x,c.z-lp.z)<6&&Math.abs(angd(c.h,lp.h))<.5){const lat=Math.max(-3.5,Math.min(3.5,-(c.x-lp.x)*Math.sin(lp.h)+(c.z-lp.z)*Math.cos(lp.h)));c.lp={t:0,x0:lp.x,z0:lp.z,h:lp.h,lat};if(c.me){toast="Grand huit !";toastT=1;try{PNM.sfx("jump")}catch(e){}}return}}}
    const k=PN.keys;let steer=0,target,top;
-   if(c.me&&!c.fin&&!window.AUTOP){steer=(k.right?1:0)-(k.left?1:0);top=k.down?10:46;if(k.down)c.v-=40*dt}
+   if(c.me&&!c.fin&&!window.AUTOP){c.lane=Math.max(-9,Math.min(9,c.lane+((k.right?1:0)-(k.left?1:0))*22*dt));const L=S[(c.idx+6)%N],tx=L.x-Math.sin(L.h)*c.lane,tz=L.z+Math.cos(L.h)*c.lane,ta=Math.atan2(tz-c.z,tx-c.x),df=angd(ta,c.h);steer=Math.max(-1,Math.min(1,df*2.8));top=k.down?10:44;if(k.down)c.v-=40*dt}
    else{const L=S[(c.idx+7)%N],tx=L.x-Math.sin(L.h)*c.lane,tz=L.z+Math.cos(L.h)*c.lane,ta=Math.atan2(tz-c.z,tx-c.x),df=angd(ta,c.h);steer=Math.max(-1,Math.min(1,df*2.4));
-    const dme=c.tot-me.tot;top=(c.fin?20:41)*c.sk*(dme>N*.04?.86:dme<-N*.05?1.12:1)}
+    const dme=c.tot-me.tot;top=(c.fin?20:44)*c.sk*(dme>N*.04?.86:dme<-N*.05?1.12:1)}
    if(c.air){steer*=.25}
    if(c.off>0&&!c.air)top*=.45;if(c.boost>0){top=Math.max(top,64);c.boost-=dt}
    c.v+=(top-c.v)*Math.min(1,dt*(c.boost>0?3:1.4));
