@@ -36,4 +36,10 @@ function run10(run){var taps=0,g=0,t0=performance.now(),END=10000;
    last=0;try{var c=await NB.sb.rpc("nebula_vortex_current");if(c.data){cur=c.data;cur.__t=Date.now();off=new Date(cur.now).getTime()-Date.now()}}catch(x){}
    if(!cur.active)return menu();menu('Score : '+d.score+' taps · tu es n°'+d.rank+' !')}catch(e){menu(e.message||"Erreur d’envoi")}}}
 var dk="";var _d=draw;draw=function(){var k=JSON.stringify(cur&&[cur.active&&[cur.active.id,cur.active.me,cur.active.top],cur.upcoming,cur.done]);if(k===dk&&el.innerHTML)return;dk=k;_d()};setInterval(load,1500);setInterval(function(){if(cur&&cur.upcoming){document.querySelectorAll('.vxTs').forEach(function(n){n.textContent=ts(cur.upcoming)});if(new Date(cur.upcoming.starts_at).getTime()-(Date.now()+off)<=0)last=0}if(!cur||!cur.active)return;var t=tl(cur.active);document.querySelectorAll('.vxTl').forEach(function(n){n.textContent=t});if(cur.active&&new Date(cur.active.ends_at).getTime()-(Date.now()+off)<0){last=0}},1000);
+
+/* Vortex dans la nouvelle accueil : le bandeau sous le logo affiche le compte à rebours */
+setInterval(function(){try{var t=document.querySelector(".hr-tag");if(!t)return;if(!t.dataset.o)t.dataset.o=t.textContent;var d=cur,txt=t.dataset.o,act=false;
+ if(d&&d.active&&new Date(d.active.ends_at).getTime()>Date.now()+off){txt="🌀 VORTEX ! reste "+tl(d.active).trim()+" · TAPE ICI";act=true}
+ else if(d&&d.upcoming){txt="🌀 VORTEX dans "+ts(d.upcoming)}
+ if(t.textContent!==txt)t.textContent=txt;t.style.cursor=act?"pointer":"";t.onclick=act?open:null;t.style.pointerEvents="auto"}catch(e){}},1000);
 })();
