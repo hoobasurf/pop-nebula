@@ -22,9 +22,11 @@ const TH=[
  {sky0:"#2a1a4a",sky1:"#ff9a5a",cloud:"255,190,150",far:"#6a4a7a",grass:"#6aa860",rock:"#5a4658",fog:"#c07a6a",hemi:"#ffd0b0",ground:"#4a5a48"}];
 const MD="m/",cache={};let assetsReady=false;
 const NAMES_M=["hull","platform_grass","rock_tallA","rock_tallB","rock_tallD","tree_default","tree_oak","tree_pineTallA","tree_pineTallB","tree_fat","tree_default_fall","tree_oak_fall","tree_pineTallC","tree_tall_dark","plant_bushLarge","plant_bush","flower_redA","flower_yellowA","flower_purpleA","mushroom_redGroup","stone_largeA","rock_largeB","tree_palm","tree_thin_dark","tree_pineSmallA","p-tower-complete-large","p-structure","p-palm-bend","p-flag-pirate-high","p-barrel","p-crate","p-chest","p-rocks-a","p-castle-wall","p-tower-complete-small"];
-function loadAll(){return Promise.all(NAMES_M.map(n=>new Promise(r=>{try{new T.GLTFLoader().load(MD+n+".glb",g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh){m.frustumCulled=false}});o.updateMatrixWorld(true);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+function measure(o){o.updateMatrixWorld(true);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];o.traverse(m=>{if(!m.isMesh)return;const gg=m.geometry;if(!gg.boundingBox)gg.computeBoundingBox();const bb=gg.boundingBox,e=m.matrixWorld.elements;for(let q=0;q<8;q++){const x=q&1?bb.max.x:bb.min.x,y=q&2?bb.max.y:bb.min.y,z=q&4?bb.max.z:bb.min.z;const v=[e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]];for(let i=0;i<3;i++){if(v[i]<mn[i])mn[i]=v[i];if(v[i]>mx[i])mx[i]=v[i]}}});return{mn,mx}}
+function loadBalloons(){return new Promise(r=>{try{new T.GLTFLoader().load(MD+"balloon.glb",g=>{for(let k=1;k<=3;k++){const o=g.scene.clone(true);const del=[];o.traverse(n=>{const m=/^V1_HotAirBalloon_(\d)$/.exec(n.name||"");if(m&&+m[1]!==k)del.push(n)});del.forEach(n=>n.parent&&n.parent.remove(n));o.traverse(m=>{if(m.isMesh)m.frustumCulled=false});const b=measure(o);cache["bal"+k]={o,mn:b.mn,mx:b.mx}}r()},undefined,()=>r())}catch(e){r()}})}
+function loadAll(){return Promise.all([loadBalloons()].concat(NAMES_M.map(n=>new Promise(r=>{try{new T.GLTFLoader().load(MD+n+".glb",g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh){m.frustumCulled=false}});o.updateMatrixWorld(true);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
   o.traverse(m=>{if(!m.isMesh)return;const gg=m.geometry;if(!gg.boundingBox)gg.computeBoundingBox();const bb=gg.boundingBox,e=m.matrixWorld.elements;for(let q=0;q<8;q++){const x=q&1?bb.max.x:bb.min.x,y=q&2?bb.max.y:bb.min.y,z=q&4?bb.max.z:bb.min.z;const v=[e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]];for(let i=0;i<3;i++){if(v[i]<mn[i])mn[i]=v[i];if(v[i]>mx[i])mx[i]=v[i]}}});
-  cache[n]={o,mn,mx};r()},undefined,()=>r())}catch(e){r()}}))).then(()=>{assetsReady=true})}
+  cache[n]={o,mn,mx};r()},undefined,()=>r())}catch(e){r()}})))).then(()=>{assetsReady=true})}
 /* place un modèle : base au sol (x,y,z), hauteur voulue h (ou échelle sx,sy,sz) */
 function put(parent,n,x,y,z,h,ry,sx,sy,sz){const c=cache[n];if(!c)return null;const g=new T.Group(),o=c.o.clone(true);
   const hh=c.mx[1]-c.mn[1]||1,k=h?h/hh:1;o.position.set(-(c.mn[0]+c.mx[0])/2,-c.mn[1],-(c.mn[2]+c.mx[2])/2);g.add(o);
@@ -51,13 +53,8 @@ function init(){
   hemi=new T.HemisphereLight("#ffffff","#88a0c0",1.2);scene.add(hemi);sun=new T.DirectionalLight("#fff4d8",1.5);sun.position.set(40,80,90);scene.add(sun);scene.add(sun.target);
   stat=new T.Group();dyn=new T.Group();scene.add(stat);scene.add(dyn);
   /* dirigeable : coque de bateau pirate + ballon rayé + hélice */
-  balloon=new T.Group();envMat=new T.MeshLambertMaterial({map:stripeTex()});
-  const env=new T.Mesh(new T.SphereGeometry(9.5,20,14),envMat);env.scale.set(1.55,1.05,1);env.position.y=15.5;balloon.add(env);
-  const band=new T.Mesh(new T.CylinderGeometry(4.6,6.2,2.4,14),lamb("#d8542f"));band.position.y=5.4;balloon.add(band);
-  [[-5.5,2.6],[5.5,2.6],[-5.5,-2.6],[5.5,-2.6]].forEach(a=>{const r=new T.Mesh(new T.CylinderGeometry(.14,.14,8.6,4),lamb("#5a3a1c"));r.position.set(a[0]*.7,2.2,a[1]*.8);r.rotation.z=a[0]*.02;balloon.add(r)});
-  hullG=new T.Group();balloon.add(hullG);
-  prop=new T.Group();[0,1,2].forEach(i=>{const bl=new T.Mesh(new T.BoxGeometry(.5,3.6,.3),lamb("#fff4e0"));bl.rotation.z=i*2.09;prop.add(bl)});const hub=new T.Mesh(new T.SphereGeometry(.7,8,6),lamb("#444"));prop.add(hub);balloon.add(prop);
-  flame=new T.Mesh(new T.ConeGeometry(1.5,4.5,8),bas("#ffb030",{transparent:true,opacity:.9}));flame.position.y=7.6;flame.rotation.x=Math.PI;balloon.add(flame);
+  balloon=new T.Group();hullG=new T.Group();balloon.add(hullG);prop=new T.Group();
+  flame=new T.Mesh(new T.ConeGeometry(1.5,4.5,8),bas("#ffb030",{transparent:true,opacity:.9}));flame.position.y=7.2;flame.scale.setScalar(.7);flame.rotation.x=Math.PI;balloon.add(flame);
   scene.add(balloon);
   Promise.all([KN.mclips(T),KN.mini(T,"worker")]).then(a=>{
     const clips={};a[0]&&a[0].animations.forEach(c=>clips[c.name]=c);const ch=a[1];if(!ch)return;const o=ch.scene;o.traverse(m=>{if(m.isMesh)m.frustumCulled=false});o.updateMatrixWorld(true);let mn=1e9,mx=-1e9;
@@ -74,7 +71,8 @@ N.rebuild=function(){
   const th=L.theme,P=TH[th];scene.fog.color.set(P.fog);hemi.color.set(P.hemi);
   layers.push(mkLayer("far",th,-260,1.1),mkLayer("mid",th,-130,1.0),mkLayer("near",th,-60,.95));
   /* coque du dirigeable (une seule fois) */
-  if(!hullDone&&cache.hull){const hg=put(hullG,"hull",0,0,0,0,0,2.3,2.3,2.3);if(hg){hg.rotation.y=BOW*Math.PI/2;hg.position.set(0,0,0)}hullDone=true}
+  while(hullG.children.length)hullG.remove(hullG.children[0]);{const bk='bal'+(1+(LV%3)),c=cache[bk];if(c){const g=put(hullG,bk,0,-11,0,38,0);pilotG&&(pilotG.position.set(0,-11+38*.045,0))}}
+  if(false){const hg=put(hullG,"hull",0,0,0,0,0,2.3,2.3,2.3);if(hg){hg.rotation.y=BOW*Math.PI/2;hg.position.set(0,0,0)}hullDone=true}
   const TREES=[["tree_default","tree_oak","tree_fat","tree_default"],["tree_pineTallA","tree_pineTallB","tree_pineTallC","tree_tall_dark"],["tree_default_fall","tree_oak_fall","tree_palm","tree_default_fall"]][th];
   const FLW=[["flower_redA","flower_yellowA"],["flower_purpleA","mushroom_redGroup"],["flower_yellowA","mushroom_redGroup"]][th];
   const island=(g,w,h,x,topY,seed,nTr,rich)=>{
@@ -127,7 +125,7 @@ N.frame=function(){
     /* dirigeable */
     balloon.position.set(p.x,-p.y-12,1);balloon.rotation.z=-(p.vx/70)*.1+Math.sin(tnow*1.3)*.03;balloon.rotation.x=(p.vy/60)*.06;
     balloon.visible=!(deadT>0&&Math.floor(deadT*12)%2)&&!(inv>0&&Math.floor(inv*10)%2&&deadT<=0);
-    prop.position.set(-BOW*11,1.2,0);prop.rotation.z+=dt*(burn>0?30:12);prop.rotation.y=Math.PI/2;
+    
     flame.visible=burn>0;if(burn>0){flame.scale.set(1+.2*Math.sin(tnow*30),1+.4*Math.sin(tnow*23),1)}
     playH(pilot,"Idle_A");pilot.mix.timeScale=.6;pilot.mix.update(dt);
     /* décor animé */
