@@ -1,30 +1,78 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body><script src="../common/pn.js"></script><script src="../common/duo.js"></script><script src="../common/art.js"></script><script>
-const{W,H}=ART;ART.icon=true;
-/* Verger Doré : rattrape les fruits dorés, évite les fruits pourris */
-let bx,fruits,tF,dash,cd,inv,sq=0,tr=[];
-let bg=null;function mkBg(){bg=document.createElement('canvas');bg.width=W*ART.S;bg.height=H*ART.S;const c=bg.getContext('2d');c.scale(ART.S,ART.S);
- ART.sky(c,'#4fc3ff','#c4ecff');ART.glow(c,148,20,34,'rgba(255,245,160,A)',.7);ART.ell(c,148,20,10,10,ART.rg(c,146,18,0,12,['#fffbe0','#ffd84a']),'#e8a010',.7);
- ART.dsCloud(c,28,17,1.1);ART.dsCloud(c,92,10,.8);ART.dsCloud(c,128,36,.7);
- ART.dsHills(c,70,5,'#9be8a8','#4aa86a',5,.035);ART.dsHills(c,80,4.5,'#5fd070','#2f9a4a',9,.05);
- c.fillStyle=ART.lg(c,0,84,0,104,['#6fe05a','#3fb84a']);c.fillRect(0,86,W,18);ART.dsGround(c,104);}
-function reset(){ART.lives=3;bx=90;fruits=[];tF=.5;dash=0;cd=0;inv=0;tr=[];for(let i=0;i<5;i++)tr.push({x:12+i*39,v:i%2})}
-function fruit(c,f,t){const y=f.y,x=f.x,r=3.4;ART.shadow(c,x,103,2.4,.7,.15);
- if(f.t===0){ART.ell(c,x,y,r,r*.95,ART.rg(c,x-1,y-1,0,r*1.2,["#ff6b6b","#c4162e"]),"#6a0a1a",.45);ART.ell(c,x+1,y-3.4,1.5,.8,"#4cc260","#1d6a3a",.3,-.5);ART.ell(c,x-1,y-1.2,.9,.6,"rgba(255,255,255,.7)")}
- else if(f.t===1){ART.ell(c,x,y,r,r*1.05,ART.rg(c,x-1,y-1,0,r*1.2,["#c8f070","#58a82a"]),"#2a5a12",.45);ART.ell(c,x+1,y-3.6,1.4,.8,"#4cc260","#1d6a3a",.3,-.5);ART.ell(c,x-1,y-1.2,.9,.6,"rgba(255,255,255,.7)")}
- else if(f.t===2){ART.glow(c,x,y,9,"rgba(255,225,90,A)",.7);ART.ell(c,x,y,r*1.15,r*1.1,ART.rg(c,x-1,y-1,0,r*1.4,["#fff3a0","#f0a818"]),"#8a5a00",.5);ART.ell(c,x+1,y-3.8,1.5,.8,"#4cc260","#1d6a3a",.3,-.5);ART.star(c,x+3,y-3,1.6,"#fff","#c9930a",t*3)}
- else{ART.ell(c,x,y,r,r,ART.rg(c,x-1,y-1,0,r*1.2,["#b070e0","#5a1a8a"]),"#2a0a4a",.45);ART.ell(c,x-1.1,y-.4,.8,.5,"#d8ff6a");ART.ell(c,x+1.1,y-.4,.8,.5,"#d8ff6a");ART.rr(c,x-1.3,y+.9,2.6,.5,.2,"#d8ff6a");ART.ell(c,x+1,y-3.6,1.2,.7,"#5a8a2a",null,0,-.5)}}
-ART.init({title:"Verger Doré",help:"<b>◀ ▶</b> = bouger le panier. <b>A</b> = foncer.<br>Rattrape les fruits (la <b>pomme dorée</b> vaut 3). Évite les <b>fruits pourris</b> violets !",
-onStart:reset,onAct(){if(cd<=0){dash=.2;cd=.8}},
-onUpdate(dt){const k=PN.keys;bx=Math.max(10,Math.min(170,bx+(k.right-k.left)*(dash>0?190:80)*dt));dash-=dt;cd-=dt;inv-=dt;sq=Math.max(0,sq-dt*4);
- tF-=dt;if(tF<=0){tF=Math.max(.35,.85-PN.t/90);const r=Math.random();fruits.push({x:PN.rand(8,172),y:-6,v:34+Math.min(40,PN.t/2)+PN.rand(0,12),t:r<.12?2:r<.35?3:r<.65?1:0})}
- fruits.forEach(f=>{f.y+=f.v*dt;if(f.y>94&&f.y<106&&Math.abs(f.x-bx)<11){f.y=999;sq=1;if(f.t===3){if(inv<=0){ART.hurt("Panier empoisonné !");inv=1;ART.burst(bx,98,"#b070e0",10,30)}}else{const v=f.t===2?3:1;PN.score+=v;ART.burst(bx,98,f.t===2?"#ffe27a":"#fff",8,28);ART.pop(bx,92,"+"+v)}}});fruits=fruits.filter(f=>f.y<H+6)},
-onDraw(c,dt){const t=PN.t;if(!bg)mkBg();c.drawImage(bg,0,0,W,H);
- tr.forEach(o=>ART.tree(c,o.x,103,1.05,t,o.v));
- for(let i=0;i<14;i++)ART.flower(c,(i*41)%W,105+(i*5)%3,["#fff","#ffb0c8","#ffe27a"][i%3],t);
- fruits.forEach(f=>fruit(c,f,t));
- if(!(inv>0&&Math.floor(inv*12)%2)){const s=1+sq*.12,x=bx;c.save();c.translate(x,105);c.scale(s,1/s);ART.shadow(c,0,0,11,1.6,.25);
-  ART.ell(c,0,-6,10.5,1.6,"#7a4a14");ART.poly(c,[[-10,-6],[-8,0],[8,0],[10,-6]],ART.lg(c,0,-6,0,0,["#e0a050","#a8681e"]),"#5a3008",.55);
-  for(let i=-6;i<=6;i+=4){c.strokeStyle="rgba(90,48,8,.6)";c.lineWidth=.4;c.beginPath();c.moveTo(i,-5.5);c.lineTo(i*.9,-.3);c.stroke()}
-  ART.ell(c,0,-6.2,10.5,1.7,null,"#5a3008",.55);c.strokeStyle="#5a3008";c.lineWidth=.9;c.beginPath();c.arc(0,-6,9,Math.PI,0);c.stroke();c.strokeStyle="#e0a050";c.lineWidth=.5;c.beginPath();c.arc(0,-6,9,Math.PI,0);c.stroke();
-  ART.eye(c,-2.6,-3.2,.9,0);ART.eye(c,2.6,-3.2,.9,0);ART.ell(c,0,-1.4,1.4,.8,"#7a2a1a");c.restore()}}});
-</script></body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body>
+<script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="../common/pn.js"></script><script src="../common/music.js"></script>
+<script>
+"use strict";
+/* VERGER — lance des pommes pour déclencher les mécanismes : ponts, portes, plateformes. ◀▶ bouge · A saute · B lance (▲ + B = lancer en cloche). */
+const W=180,H=115,PX=4,G=88;
+const NAMES=["Pommiers du matin","Rivière d'automne","Verger du crépuscule"];
+const hs=(i,n)=>{const x=Math.sin(i*12.9898+n*7.7)*43758.5453;return x-Math.floor(x)};
+function gen(n){
+ const L={theme:n,segs:[],obs:[],tgs:[],trees:[],stars:[],cps:[],hint:["Prends des pommes à l'arbre, lance-les sur la cible !","▲ + B = lancer en cloche pour les cibles hautes.","Certains mécanismes demandent 2 cibles !"][n]};
+ let x=0;const N=[4,5,6][n];let id=0;
+ for(let k=0;k<N;k++){
+  const gl=62+Math.floor(hs(k,n)*10),E=x+gl,t=(k+n)%3,cpx=x+8;
+  L.trees.push({x:x+(k===0?24:18)});L.cps.push(x+(k===0?8:6));
+  const hi=n>0&&(k+n)%2===1,two=n===2&&k%2===1,mv=n===2&&k%2===0;
+  const th=hi?24:11;
+  const need=[],mk=(tx,h,mov)=>{const q={id:id++,x:tx,h:h,mov:!!mov,hit:false,ph:hs(id,n)*6};L.tgs.push(q);need.push(q.id)};
+  mk(E-(t===1?15:13),th,mv&&!two);if(two)mk(E-34,hi?11:24,false);
+  if(t===1){L.segs.push([x,E+10]);L.obs.push({type:"gate",x:E,need,open:0,done:false});x=E+10}
+  else{const pw=32+n*5;L.segs.push([x,E]);L.obs.push({type:t===0?"bridge":"lift",x0:E,x1:E+pw,need,open:0,done:false});x=E+pw}
+  for(let j=0;j<3;j++){const sx=E-30+j*14;L.stars.push({x:sx,y:G-10-(j===1?10:0),got:false})}
+  L.stars.push({x:E+(t===1?5:14),y:G-26,got:false});
+ }
+ const gl=64;L.segs.push([x,x+gl]);L.trees.push({x:x+16});L.cps.push(x+6);L.goal=x+gl-14;L.len=x+gl;return L}
+const LEVELS=[0,1,2].map(gen);
+let LV=-1,L,p,camX=0,toast="",toastT=0,ammo=3,tm=0,shake=0,ap=[],cpI=0,boostJ=0,throwT=0,face=1,tgPulse=[];
+const MAXA=5,HH=11,HW=2.5;
+function loadLevel(n){LV=n;L=LEVELS[n];L.tgs.forEach(q=>q.hit=false);L.obs.forEach(o=>{o.open=0;o.done=false});L.stars.forEach(q=>q.got=false);
+ p={x:8,y:G,vx:0,vy:0,on:true};camX=0;ammo=3;ap=[];cpI=0;toast=L.hint;toastT=5;face=1;if(window.G3&&G3.rebuild)G3.rebuild()}
+function tgY(q){return G-q.h+(q.mov?Math.sin(tm*2.2+q.ph)*6:0)}
+function solids(){const r=[];L.segs.forEach(s=>r.push({x0:s[0],x1:s[1],t:G,b:G+60}));
+ L.obs.forEach(o=>{if(o.type==="gate"){if(o.open<1)r.push({x0:o.x,x1:o.x+3,t:G-30*(1-o.open),b:G})}else if(o.open>0){const e=o.open*o.open*(3-2*o.open);const ty=o.type==="bridge"?G:G+34*(1-e);r.push({x0:o.x0,x1:o.x1,t:ty,b:ty+3})}});return r}
+function respawn(m){p.x=L.cps[cpI];p.y=G;p.vx=0;p.vy=0;ammo=Math.max(ammo,3);ap=[];toast=m;toastT=1.8;shake=.25;try{PNM.sfx("hit")}catch(e){}}
+function throwApple(){if(ammo<=0||throwT>0){if(ammo<=0){toast="Plus de pommes : va à l'arbre !";toastT=1.5}return}ammo--;throwT=.35;const lob=PN.keys.up;ap.push({x:p.x+face*3,y:p.y-8,vx:face*(lob?60:70),vy:lob?-75:-25,l:3});try{PNM.sfx("jump")}catch(e){}if(window.G3)G3.throwAnim()}
+function apTraj(){const o=[];let x=p.x+face*3,y=p.y-8,vx=face*(PN.keys.up?60:70),vy=PN.keys.up?-75:-25;for(let i=0;i<14;i++){o.push([x,y]);for(let s=0;s<3;s++){x+=vx*.025;y+=vy*.025;vy+=150*.025}if(y>G)break}return o}
+PN.init({title:"Verger",help:"Lance des <b>pommes</b> sur les <b>cibles</b> pour ouvrir ponts, portes et plateformes.<br><b>◀ ▶</b> bouger · <b>A</b> sauter · <b>B</b> lancer<br><b>▲ + B</b> = lancer en cloche (cibles hautes). Les points montrent la trajectoire.<br>Plus de pommes ? Retourne à un <b>pommier</b> !",
+ onStart(){PN.noWorldTint=true;PN.score=0;LV=-1},onAct(){boostJ=.12},onB(){throwApple()},
+ onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
+  tm+=dt;throwT-=dt;boostJ-=dt;const k=PN.keys;
+  const dir=(k.right?1:0)-(k.left?1:0);if(dir)face=dir;p.vx+=(dir*40-p.vx)*Math.min(1,dt*12);
+  if(boostJ>0&&p.on){p.vy=-80;p.on=false;boostJ=0;try{PNM.sfx("jump")}catch(e){}}
+  p.vy+=230*dt;if(p.vy>160)p.vy=160;
+  const S=solids();
+  p.x+=p.vx*dt;if(p.x<HW)p.x=HW;
+  S.forEach(s=>{if(p.x+HW>s.x0&&p.x-HW<s.x1&&p.y>s.t+.01&&p.y-HH<s.b){if(p.vx>0)p.x=s.x0-HW;else if(p.vx<0)p.x=s.x1+HW;else p.x=(p.x<(s.x0+s.x1)/2)?s.x0-HW:s.x1+HW;p.vx=0}});
+  const py=p.y;p.y+=p.vy*dt;p.on=false;
+  S.forEach(s=>{if(p.x+HW>s.x0&&p.x-HW<s.x1&&p.y>=s.t&&p.y-HH<s.b){if(p.vy>=0&&py<=s.t+1.5){p.y=s.t;p.vy=0;p.on=true}else if(p.vy<0){p.y=s.b+HH;p.vy=0}}});
+  if(p.y>H+18)respawn("Plouf ! Retour au dernier point.");
+  L.cps.forEach((c,i)=>{if(i>cpI&&p.x>c){cpI=i}});
+  /* pommiers */
+  L.trees.forEach(t=>{if(Math.abs(p.x-t.x)<14&&ammo<MAXA&&p.on){ammo=MAXA;toast="Pommes : "+MAXA+" !";toastT=1;try{PNM.sfx("life")}catch(e){}}});
+  /* pommes lancées */
+  for(let i=ap.length-1;i>=0;i--){const a=ap[i];a.l-=dt;a.vy+=150*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;let dead=a.l<=0||a.y>G+30;
+   S.forEach(s=>{if(a.x>s.x0&&a.x<s.x1&&a.y>s.t&&a.y<s.b)dead=true});
+   L.tgs.forEach(q=>{if(!q.hit&&Math.hypot(a.x-q.x,a.y-tgY(q))<6.2){q.hit=true;dead=true;if(window.G3)G3.pick(q.x,tgY(q),"#ffd84a");try{PNM.sfx("coin")}catch(e){}PN.score+=1;toast="Cible touchée !";toastT=1}});
+   if(dead){if(window.G3)G3.splat(a.x,Math.min(a.y,G));ap.splice(i,1)}}
+  L.obs.forEach(o=>{if(!o.done&&o.need.every(id=>L.tgs[id].hit)){o.done=true;toast=o.type==="gate"?"La porte s'ouvre !":o.type==="bridge"?"Le pont se déploie !":"La plateforme monte !";toastT=1.6;try{PNM.sfx("life")}catch(e){}}
+   if(o.done)o.open=Math.min(1,o.open+dt*(o.type==="gate"?1.2:.9))});
+  L.stars.forEach(q=>{if(!q.got&&Math.hypot(p.x-q.x,p.y-6-q.y)<7){q.got=true;PN.score+=1;if(window.G3)G3.pick(q.x,q.y,"#ffe45a");try{PNM.sfx("coin")}catch(e){}}});
+  if(p.x>L.goal){try{PNM.sfx("life")}catch(e){}if(LV<2){PN.score+=3;toast=NAMES[LV+1]+" !";toastT=2.2;loadLevel(LV+1)}else{PN.score+=6;PN.over("Bravo, le verger est à toi !")}return}
+  camX+=(Math.max(0,p.x-62)-camX)*Math.min(1,dt*6);shake=Math.max(0,shake-dt);toastT-=dt;PN.hud("")},
+ onDraw(c){const E=!(window.G3&&G3.frame&&G3.frame());c.save();
+  if(E){c.fillStyle="#2a6fc0";c.fillRect(0,0,PN.W,PN.H);c.fillStyle="#fff";c.font="800 26px system-ui";c.textAlign="center";c.fillText("Chargement du verger…",PN.W/2,PN.H/2);c.restore();return}
+  c.lineJoin="round";c.lineCap="round";
+  /* trajectoire */
+  if(ammo>0){const t=apTraj();c.fillStyle="rgba(255,255,255,.75)";t.forEach((q,i)=>{if(i<1)return;c.beginPath();c.arc((q[0]-camX)*PX,q[1]*PX,3.2-i*.12,0,6.3);c.fill()})}
+  /* flèches sur cibles non touchées proches */
+  L.tgs.forEach(q=>{if(q.hit)return;const sx=(q.x-camX)*PX,sy=tgY(q)*PX;if(sx>10&&sx<PN.W-10&&Math.abs(q.x-p.x)<70){c.fillStyle="rgba(255,230,90,"+(.5+.3*Math.sin(tm*5))+")";c.beginPath();c.moveTo(sx,sy-38);c.lineTo(sx-8,sy-52);c.lineTo(sx+8,sy-52);c.fill()}});
+  c.textAlign="left";c.font="900 15px system-ui";c.lineWidth=5;c.strokeStyle="#3a1a0a";c.fillStyle="#fff";c.strokeText("POMMES",18,34);c.fillText("POMMES",18,34);
+  for(let i=0;i<MAXA;i++){c.fillStyle=i<ammo?"#ff4f4f":"rgba(40,20,10,.5)";c.strokeStyle="#3a1a0a";c.lineWidth=3;c.beginPath();c.arc(30+i*24,58,9,0,6.3);c.fill();c.stroke()}
+  c.textAlign="right";c.font="900 28px 'Trebuchet MS',system-ui";c.lineWidth=7;c.fillStyle="#fff";c.strokeStyle="#3a1a0a";c.strokeText("★ "+PN.score,PN.W-18,44);c.fillText("★ "+PN.score,PN.W-18,44);
+  c.font="800 15px system-ui";c.lineWidth=4;c.strokeText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);c.fillText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);
+  const pr=Math.min(1,p.x/L.goal);c.fillStyle="rgba(40,20,10,.7)";c.fillRect(PN.W-206,80,188,8);c.fillStyle="#ffd84a";c.fillRect(PN.W-204,82,184*pr,4);
+  if(toastT>0&&toast){c.globalAlpha=Math.min(1,toastT*2);c.textAlign="center";c.font="800 18px system-ui";const w=c.measureText(toast).width+30;c.fillStyle="rgba(40,20,10,.8)";c.fillRect(PN.W/2-w/2,PN.H-96,w,34);c.fillStyle="#fff";c.fillText(toast,PN.W/2,PN.H-73);c.globalAlpha=1}
+  c.restore()}});
+</script>
+<script src="v3d.js"></script>
+</body></html>
