@@ -1192,7 +1192,7 @@ body.nb-deco #nbBell{display:none!important}
 <script>(function(){
 /* musique d'accueil douce : seulement quand on ne joue pas ; bouton haut-parleur pour couper (réglage gardé) */
 function jouant(){const f=document.getElementById("pcGame"),c=document.getElementById("gameCanvas");return (f&&f.style.display==="block")||(c&&c.style.display==="block")}
-function tick(){const M=window.PNM;if(!M)return;try{M.button();
+function tick(){const M=window.PNM;if(!M)return;try{M.button();const bt=document.getElementById("pnmBtn");if(bt&&!bt.dataset.h){bt.dataset.h=1;bt.style.top="calc(env(safe-area-inset-top,0px) + 120px)";bt.style.bottom="auto";bt.style.right="10px";bt.style.zIndex="99999"}
  if(jouant()){if(M.th==="foret"&&M.timer)M.stop()}
  else if(!M.muted&&!(M.timer&&M.th==="foret")){M.start("foret")}}catch(e){}}
 setInterval(tick,800);
