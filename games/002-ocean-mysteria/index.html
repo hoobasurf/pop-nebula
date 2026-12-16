@@ -19,7 +19,7 @@ function gen(n){
  [Math.floor(w*.33),Math.floor(w*.66)].forEach(c=>L.cps.push({c,on:false}));
  return L}
 const LEVELS=[0,1,2].map(gen);
-let LV=-1,L,p,camX=0,cp0,deadT=0,shake=0,toast="",toastT=0,oxy=100,pulseT=0,pulseCD=0,inv=0,pearlsL=0,pulsePrev=0;
+let gateT=0,LV=-1,L,p,camX=0,cp0,deadT=0,shake=0,toast="",toastT=0,oxy=100,pulseT=0,pulseCD=0,inv=0,pearlsL=0,pulsePrev=0;
 const DRAIN=[3,3.4,3.8],HW=3.4,HHH=6;
 function gapMid(c){return (L.ct[c]+(ROWS-L.ft[c]))/2*GT}
 function solid(c,r){if(c<0||c>=L.w)return true;if(r<L.ct[c]||r>=ROWS-L.ft[c])return true;for(const g of L.gates)if(!g.open&&c>=g.c0&&c<=g.c1)return true;return false}
@@ -27,9 +27,9 @@ function loadLevel(n){LV=n;L=LEVELS[n];L.pearls.forEach(q=>q.got=false);L.air.fo
  cp0={x:3*GT+4,y:gapMid(3)};p={x:cp0.x,y:cp0.y,vx:0,vy:0,f:1};camX=0;oxy=100;pearlsL=0;toast=L.hint;toastT=4.5;deadT=0;inv=0;pulseT=0;pulseCD=0;if(window.G3&&G3.rebuild)G3.rebuild()}
 function respawn(msg){p.x=cp0.x;p.y=cp0.y;p.vx=p.vy=0;oxy=Math.max(oxy,70);deadT=.8;shake=.3;toast=msg;toastT=2;try{PNM.sfx("hit")}catch(e){}}
 function pulse(){if(pulseCD>0||deadT>0)return;pulseT=1.1;pulseCD=1.5;try{PNM.sfx("jump")}catch(e){}
- L.corals.forEach(k=>{if(k.lit)return;const dx=k.c*GT+4-p.x,dy=(k.r+.5)*GT-p.y;if(Math.hypot(dx,dy)<54){k.lit=true;PN.score+=1;G3.coral(k);try{PNM.sfx("coin")}catch(e){}
+ L.corals.forEach(k=>{if(k.lit)return;const dx=k.c*GT+4-p.x,dy=(k.r+.5)*GT-p.y;if(Math.hypot(dx,dy)<70){k.lit=true;PN.score+=1;G3.coral(k);try{PNM.sfx("coin")}catch(e){}
    L.gates.forEach(g=>{if(!g.open&&g.cor.every(i=>L.corals[i].lit)){g.open=true;G3.gate(g);toast="La porte s'ouvre !";toastT=2;try{PNM.sfx("life")}catch(e){}}})}})}
-PN.init({title:"Ocean Mysteria",help:"Tu plonges dans des grottes <b>sombres</b>.<br><b>◀ ▶ ▲ ▼</b> nager · <b>A</b> ou <b>B</b> = flash de lampe<br>Allume les <b>coraux</b> pour ouvrir les portes, prends les <b>bulles d'air</b>, évite les oursins et rejoins la surface !",
+PN.init({title:"Ocean Mysteria",help:"Tu plonges dans des grottes <b>sombres</b>.<br><b>◀ ▶ ▲ ▼</b> nager · <b>A</b> ou <b>B</b> = flash de lampe<br>Une porte rose est fermée ? Nage près des <b>2 coraux bleus</b> qui clignotent, puis appuie sur <b>A</b> : la porte s'ouvre, prends les <b>bulles d'air</b>, évite les oursins et rejoins la surface !",
  onStart(){PN.noWorldTint=true;PN.score=0;LV=-1},onAct(){pulse()},onB(){pulse()},
  onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
   const k=PN.keys,sp=46,ac=200;deadT-=dt;inv-=dt;pulseT-=dt;pulseCD-=dt;
@@ -42,6 +42,7 @@ PN.init({title:"Ocean Mysteria",help:"Tu plonges dans des grottes <b>sombres</b>
   move(true);move(false);
   /* air */
   oxy-=DRAIN[LV]*dt;if(oxy<=0){oxy=0;respawn("Plus d'air ! Retour au dernier point.")}
+  gateT-=dt;if(gateT<=0)for(const g of L.gates)if(!g.open&&Math.abs(p.x-(g.c0*GT+4))<14){gateT=3.5;const n=g.cor.filter(i=>!L.corals[i].lit).length;toast="Porte fermée : éclaire "+n+" corail"+(n>1?"x":"")+" bleu"+(n>1?"s":"")+" avec A";toastT=3;break}
   /* objets */
   L.air.forEach(a=>{if(!a.got&&Math.hypot(p.x-(a.c*GT+4),p.y-(a.r*GT+4))<7){a.got=true;oxy=Math.min(100,oxy+32);G3.air(a);toast="Bulle d'air !";toastT=1;try{PNM.sfx("life")}catch(e){}}});
   L.pearls.forEach(q=>{if(!q.got&&Math.hypot(p.x-(q.c*GT+4),p.y-(q.r*GT+4))<6.5){q.got=true;PN.score++;pearlsL++;G3.pearl(q);try{PNM.sfx("coin")}catch(e){}}});
@@ -61,13 +62,19 @@ PN.init({title:"Ocean Mysteria",help:"Tu plonges dans des grottes <b>sombres</b>
   L.corals.forEach(k=>{if(k.lit)hole(sx(k.c*GT+4),sy((k.r+.5)*GT),70,.95);else hole(sx(k.c*GT+4),sy((k.r+.5)*GT),22,.5)});
   L.pearls.forEach(q=>{if(!q.got)hole(sx(q.c*GT+4),sy(q.r*GT+4),26,.7)});L.air.forEach(a=>{if(!a.got)hole(sx(a.c*GT+4),sy(a.r*GT+4),28,.7)});
   L.gates.forEach(g=>{if(!g.open)hole(sx((g.c0+1)*GT),sy(56),52,.7)});
+  const og=L.gates.find(g=>!g.open);
   hole(sx(L.exit*GT+4),sy(gapMid(L.exit)),95,.95);
   c.globalCompositeOperation="source-over";
+  /* flèche vers le prochain corail à allumer */
+  if(og){const k=og.cor.map(i=>L.corals[i]).filter(q=>!q.lit).sort((a,b)=>Math.abs(a.c*GT-p.x)-Math.abs(b.c*GT-p.x))[0];
+   if(k){const kx=sx(k.c*GT+4),ky=sy((k.r+.5)*GT)-46+Math.sin(performance.now()/180)*6;c.font="900 30px system-ui";c.textAlign="center";c.lineWidth=6;
+    if(kx>40&&kx<PN.W-40){c.strokeText("⬇",kx,ky);c.fillStyle="#fff7a0";c.fillText("⬇",kx,ky)}
+    else{const ex=kx<=40?36:PN.W-36;c.strokeText(kx<=40?"◀":"▶",ex,PN.H/2);c.fillStyle="#fff7a0";c.fillText(kx<=40?"◀":"▶",ex,PN.H/2);c.font="800 13px system-ui";c.strokeText("corail",ex,PN.H/2+20);c.fillText("corail",ex,PN.H/2+20)}c.fillStyle="#fff"}}
   /* interface */
   c.lineJoin="round";c.textAlign="left";c.font="900 15px system-ui";c.lineWidth=5;c.strokeStyle="#02101e";c.fillStyle="#fff";c.strokeText("AIR",18,34);c.fillText("AIR",18,34);
   const bw=170,bh=16,fr=Math.max(0,oxy/100);c.fillStyle="rgba(2,16,30,.8)";c.fillRect(56,20,bw+6,bh+6);c.fillStyle=fr<.25?(Math.floor(performance.now()/250)%2?"#ff4f6a":"#ffa0b0"):"#5fe8ff";c.fillRect(59,23,bw*fr,bh);
   c.textAlign="right";c.font="900 28px 'Trebuchet MS',system-ui";c.lineWidth=7;c.strokeText("⚪ "+PN.score,PN.W-18,44);c.fillStyle="#fff";c.fillText("⚪ "+PN.score,PN.W-18,44);
-  c.font="800 15px system-ui";c.lineWidth=4;c.strokeText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);c.fillText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);
+  c.font="800 15px system-ui";c.lineWidth=4;c.strokeText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);c.fillText(NAMES[LV]+" · "+(LV+1)+"/3",PN.W-18,68);if(og){const lt=og.cor.filter(i=>L.corals[i].lit).length;c.strokeText("Coraux "+lt+"/"+og.cor.length,PN.W-18,88);c.fillStyle="#9fd8ff";c.fillText("Coraux "+lt+"/"+og.cor.length,PN.W-18,88);c.fillStyle="#fff"}
   /* recharge du flash */
   const cdf=1-Math.max(0,pulseCD)/1.5;c.textAlign="left";c.fillStyle="rgba(2,16,30,.8)";c.fillRect(18,PN.H-66,92,16);c.fillStyle=cdf>=1?"#fff7a0":"#8a7a40";c.fillRect(20,PN.H-64,88*cdf,12);c.font="800 12px system-ui";c.fillStyle="#fff";c.strokeText("A = flash",118,PN.H-53);c.fillText("A = flash",118,PN.H-53);
   if(toastT>0&&toast){c.globalAlpha=Math.min(1,toastT*2);c.textAlign="center";c.font="800 19px system-ui";const w=c.measureText(toast).width+30;c.fillStyle="rgba(2,20,40,.8)";c.fillRect(PN.W/2-w/2,PN.H-96,w,34);c.fillStyle="#fff";c.fillText(toast,PN.W/2,PN.H-73);c.globalAlpha=1}

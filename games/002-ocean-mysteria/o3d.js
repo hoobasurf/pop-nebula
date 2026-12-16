@@ -135,7 +135,7 @@ N.frame=function(){
       const u0=(cx-hw)/tw;const rep=span;uv.setXY(0,u0,1);uv.setXY(1,u0+rep,1);uv.setXY(2,u0,0);uv.setXY(3,u0+rep,0);uv.needsUpdate=true});
     /* plongeur */
     const h=hero;h.g.visible=true;const mv=Math.hypot(p.vx,p.vy)>6;
-    playH(h,deadT>0?"Hit_A":mv?"Running_A":"Idle_A");h.mix.timeScale=mv?Math.min(1.5,.5+Math.hypot(p.vx,p.vy)/50):.8;h.mix.update(dt);
+    playH(h,deadT>0?"Hit_A":"Idle_A");h.mix.timeScale=.55;h.mix.update(dt);
     const bob=Math.sin(tnow*2.2)*.5;h.g.position.set(p.x,-p.y-6.5+bob,1);h.g.rotation.z=-(p.vy/46)*.5*p.f;
     h.grp.rotation.y+=((p.f>0?1.25:-1.25)-h.grp.rotation.y)*.3;if(deadT>0&&deadT%.2<.1)h.g.visible=false;
     h.lamp.scale.setScalar(1+(pulseT>0?1.1:.15*Math.sin(tnow*8)));
@@ -143,7 +143,7 @@ N.frame=function(){
     pearlMeshes.forEach(q=>{if(q.mesh&&!q.got)q.mesh.position.y=-(q.r*GT+4)+Math.sin(tnow*2+q.c)*1.2});
     airMeshes.forEach(a=>{if(a.mesh&&!a.got){a.mesh.position.y=-(a.r*GT+4)+Math.sin(tnow*1.5+a.c)*1.6;a.mesh.scale.setScalar(1+.08*Math.sin(tnow*3+a.c))}});
     L.urch.forEach(u=>{if(u.mesh){u.mesh.rotation.z=Math.sin(tnow*.9+u.x)*.35}});
-    coralMeshes.forEach(k=>{if(k.mat)k.mat.color.set(k.lit?TH[L.theme].coral:"#2a3550");if(k.mesh&&k.lit)k.mesh.scale.setScalar(1+.05*Math.sin(tnow*4+k.c))});
+    coralMeshes.forEach(k=>{if(k.mat){if(k.lit)k.mat.color.set(TH[L.theme].coral);else{const z=.5+.5*Math.sin(tnow*4+k.c);k.mat.color.setRGB(.25+.5*z,.3+.45*z,.55+.4*z)}};if(k.mesh&&k.lit)k.mesh.scale.setScalar(1+.05*Math.sin(tnow*4+k.c))});
     gateMeshes.forEach(gt=>{if(!gt.mesh)return;if(gt.open){gt.fade=Math.max(0,(gt.fade==null?1:gt.fade)-dt*1.2);gt.mesh.children.forEach(m=>{if(m.material){m.material.transparent=true;m.material.opacity=Math.min(m.material.opacity,gt.fade*.5)}});if(gt.fade<=0)gt.mesh.visible=false}
       else gt.mesh.children.forEach((m,i)=>{if(i%2===0)m.material.opacity=.38+.14*Math.sin(tnow*3+i)})});
     if(exitG){exitG.userData.disc.material.opacity=.45+.2*Math.sin(tnow*3)}
