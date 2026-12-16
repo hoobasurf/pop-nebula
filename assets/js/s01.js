@@ -212,7 +212,7 @@ if(TEST_UNLIMITED_BOXES) state.packs=5;
 state.selectedBox=state.selectedBox||"vintage";state.pendingOpening=null;localStorage.setItem("popNebulaState",JSON.stringify(state));
 const $=id=>document.getElementById(id);
 function persist(){localStorage.setItem("popNebulaState",JSON.stringify(state));updateUI()}
-function qty(id){return 1}
+function qty(id){return state.inventory[id]||0}
 function total(){return Object.values(state.inventory).reduce((a,b)=>a+b,0)}
 function ownedUnique(){return Object.values(state.inventory).filter(x=>x>0).length}
 function cartUrl(id,gold){return "assets/carts/cart-"+String(id).padStart(3,"0")+(gold?"-or":"")+".svg"}
