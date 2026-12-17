@@ -9,7 +9,7 @@ function render(){
  var key=JSON.stringify(Object.keys(own).map(function(k){return k+(own[k].gold?"g":"")}))+N;
  if(key===last)return;last=key;
  var g=document.getElementById("cpGrid"),h="";
- for(var i=1;i<=N;i++){var c=own[i];h+='<button type="button" class="cp-t'+(c?"":" off")+'" data-id="'+i+'" aria-label="'+((names[i-1]&&names[i-1][0])||("Cartouche "+i))+'"><img src="assets/carts/cart-'+pad(i)+(c&&c.gold?"-or":"")+'.svg" alt=""><b>'+i+'</b></button>'}
+ var ids=window.NB_GAMES?Object.keys(window.NB_GAMES).map(Number).sort(function(a,b){return a-b}):[];for(var q=0;q<ids.length;q++){var i=ids[q];var c=own[i];h+='<button type="button" class="cp-t'+(c?"":" off")+'" data-id="'+i+'" aria-label="'+((names[i-1]&&names[i-1][0])||("Cartouche "+i))+'"><img src="assets/carts/cart-'+pad(i)+(c&&c.gold?"-or":"")+'.svg" alt=""><b>'+i+'</b></button>'}
  h+='<button type="button" class="cp-t cp-more" id="cpMore">DÉTAILS<br>& FORGE</button>';
  g.innerHTML=h;
  document.getElementById("cpCount").textContent=Object.keys(own).length+"/"+N;

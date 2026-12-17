@@ -588,11 +588,12 @@ window.nbOpenItem=openItem;
 function renderShopN(){
  const el=$("nbShop");if(!el)return;const s=S();
  const miss=[];for(let i=0;i<330;i++)if(!owned("sticker",i))miss.push(i);
- const mc=NEB20.map((g,i)=>i+1).filter(id=>!cartOwned(id));
+ const mc=NEB20.map((g,i)=>i+1).filter(id=>!cartOwned(id)&&![18,21,23].includes(id));
  el.innerHTML=`<div class="nb-panel"><div class="row between"><div><h2>Poussière d’étoiles</h2><span class="smalltxt">Recycle tes doubles en poussière, puis rachète les stickers qui te manquent.</span></div><span class="nb-dust">${s.player.star_dust}</span></div></div>
  <div class="nb-panel"><h2>🎨 Skins de console</h2><span class="smalltxt">Néon, glitch, arc-en-ciel… débloque-les avec ta poussière puis équipe-les.</span><div class="nb-skins">${SKINS.map(k=>{const own=hasItem(s,"skin",k.id),on=s.player.console_skin===k.id;return `<div class="nb-sk ${on?"on":""}"><div class="nb-skp${skO(k.id)}"${skV(k.id)} data-view="skin:${k.id}"><img src="assets/console-open.svg" alt="" draggable="false"></div><b data-view="skin:${k.id}">${esc(k.n)}</b>${own?`<button class="btn small ${on?"":"gold"}" data-eq="${k.id}" type="button">${on?"Équipé ✓":"Équiper"}</button>`:`<button class="btn small" data-buy="skin:${k.id}" type="button">${k.p} ✦</button>`}</div>`}).join("")}</div></div>
  <div class="nb-panel"><h2>Cartouches manquantes</h2><span class="smalltxt">120 ✦ pièce · les cartouches Or ne s’achètent pas</span><div class="nb-sgrid">${mc.length?mc.map(id=>`<button class="nb-sbtn" data-buy="cart:${id}" type="button" title="${esc(NEB20[id-1][0])}"><img src="${cartSrc(id)}" alt="" style="width:100%"><small>120</small></button>`).join(""):'<p class="smalltxt">Tu les as toutes !</p>'}</div></div>
  <div class="nb-panel"><h2>Stickers manquants</h2><span class="smalltxt">De 60 ✦ (commun) à 600 ✦ (légendaire) · ${miss.length} manquants</span><div class="nb-sgrid">${miss.length?miss.map(id=>`<button class="nb-sbtn" data-buy="sticker:${id}" type="button">${stickerEl(id)}<small style="color:${TCOL[TIER(id)]}">${priceOf(id)} ✦</small></button>`).join(""):'<p class="smalltxt">Album complet !</p>'}</div></div>`;
+ if(window.nbPremium)try{nbPremium(el)}catch(e){}
  el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.buy.split(":");openItem(k,+i)});
  el.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.view.split(":");openItem(k,+i)});
  el.querySelectorAll("[data-eq]").forEach(b=>b.onclick=async()=>{try{const id=+b.dataset.eq,on=S().player.console_skin===id;await B().equip(layout(S().player.sticker_slots),on?0:id,layoutB(S().player.sticker_back));await NB.refresh()}catch(e){toast(e.message)}});

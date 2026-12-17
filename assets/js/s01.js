@@ -212,7 +212,7 @@ if(TEST_UNLIMITED_BOXES) state.packs=5;
 state.selectedBox=state.selectedBox||"vintage";state.pendingOpening=null;localStorage.setItem("popNebulaState",JSON.stringify(state));
 const $=id=>document.getElementById(id);
 function persist(){localStorage.setItem("popNebulaState",JSON.stringify(state));updateUI()}
-function qty(id){return state.inventory[id]||0}
+function qty(id){return state.inventory[id]||(window.__demoId===id?1:0)}
 function total(){return Object.values(state.inventory).reduce((a,b)=>a+b,0)}
 function ownedUnique(){return Object.values(state.inventory).filter(x=>x>0).length}
 function cartUrl(id,gold){return "assets/carts/cart-"+String(id).padStart(3,"0")+(gold?"-or":"")+".svg"}
@@ -527,6 +527,23 @@ function stopMiniGame(){
  activeGame=null;
 }
 function exitOceanGame(){stopMiniGame()}
+/* ---------- essai gratuit des cartouches premium (3 min) ---------- */
+window.nbDemo=function(id){window.__demoId=id;window.__demoEnd=0;go("console");setTimeout(function(){insertCartridge(id)},300)};
+(function(){
+ const bar=document.createElement("div");bar.id="nbDemoBar";bar.style.display="none";document.body.appendChild(bar);
+ function end(d){window.__demoId=0;window.__demoEnd=0;bar.style.display="none";try{renderDock()}catch(e){}
+  const P=(window.NB_PREMIUM||{})[d];if(!P||document.getElementById("nbDemoEnd"))return;
+  const o=document.createElement("div");o.id="nbDemoEnd";o.innerHTML='<div class="de-b"><h2>Essai terminé</h2><p>Tu as aimé <b>'+P.name+'</b> ? Débloque la cartouche '+(P.tier==="diamond"?"Diamant":"Or")+' pour <b>'+P.price+' ✦</b> et rejoue quand tu veux.</p><button class="btn gold" type="button" id="deBuy">Voir dans la boutique</button><button class="btn ghost" type="button" id="deX">Plus tard</button></div>';
+  document.body.appendChild(o);document.getElementById("deX").onclick=function(){o.remove()};document.getElementById("deBuy").onclick=function(){o.remove();go("shop")}}
+ setInterval(function(){const d=window.__demoId;if(!d){bar.style.display="none";return}
+  if(activeGame===d){if(!window.__demoEnd)window.__demoEnd=Date.now()+180000;const r=Math.max(0,Math.ceil((window.__demoEnd-Date.now())/1000));
+   bar.style.display="block";bar.textContent="ESSAI "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
+   if(r<=0){stopMiniGame();ejectCartridge();end(d)}}
+  else if(window.__demoEnd&&pcInserted!==d){end(d)}
+  else if(!window.__demoEnd&&pcInserted!==d&&Date.now()-(window.__demoT0||(window.__demoT0=Date.now()))>20000){window.__demoId=0;window.__demoT0=0}
+ },500);
+})();
+
 
 function go(id){
  if(id==="hall"){openSalon();return}
@@ -568,7 +585,7 @@ function selectBoxVisualOnly(){
   el.classList.toggle("selected",selected);el.setAttribute("aria-pressed",selected?"true":"false");
  });
 }
-const SHELF=[["Aventure","#ffb347",[1,2,9,10,15]],["Course & Vol","#ff6f91",[3,12,13,17]],["Espace","#7c8cff",[5,6,20]],["Puzzle & Réflexion","#38d6a8",[4,7,8]],["Combat & Défense","#e8374f",[11,18]],["Arcade & Mystère","#c47bff",[14,16,19]]];
+const SHELF=[["Aventure","#ffb347",[1,2,9,10,15]],["Course & Vol","#ff6f91",[3,12,13]],["Espace","#7c8cff",[5,6,20]],["Puzzle & Réflexion","#38d6a8",[4,7,8]],["Combat & Défense","#e8374f",[11,18]],["Arcade & Mystère","#c47bff",[14,16,19]],["Quêtes & Coop","#ffd24d",[21,22,23]]];
 let shelfF="all";
 function isPlat(id){try{return !!((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id&&c.plat)}catch(e){return false}}
 function isGold(id){try{return !!((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id&&(c.is_gold||c.gold))}catch(e){return false}}
@@ -580,7 +597,7 @@ function renderAlbum(){const el=$("nbShelf");if(!el)return;const q=($("searchCar
   return `<section class="nb-rail" style="--rc:${col}"><div class="nb-sign"><b>${name}</b><span>${have}/${ids.length}</span></div><div class="nb-scroll">${list.map(g=>{const own=qty(g.id)>0,gold=isGold(g.id),art=cartUrl(g.id,gold&&own);
    return `<button class="nb-shc ${own?"own":"miss"} ${gold?"gold":""}" data-g="${g.id}" type="button"><span class="nb-shimg"><img src="${art}" alt="" loading="lazy">${own&&qty(g.id)>1?`<b class="nb-qty">×${qty(g.id)}</b>`:""}${own?"":'<i>?</i>'}${gold?'<em>GOLD</em>':""}</span><small>${own?g.name:"???"}</small></button>`}).join("")}</div><div class="nb-plank"></div></section>`}).join("");
  el.innerHTML=rows||'<div class="nb-panel"><p class="smalltxt">Aucun jeu ne correspond.</p></div>';
- $("albumCount").textContent=`${ownedUnique()} / ${games.length} jeux sur l’étagère`;
+ $("albumCount").textContent=`${ownedUnique()} / ${SHELF.reduce((a,r)=>a+r[2].length,0)} jeux sur l’étagère`;
  document.querySelectorAll("#shelfChips .nb-chip").forEach(b=>{b.classList.toggle("on",b.dataset.f===shelfF);b.onclick=()=>{shelfF=b.dataset.f;renderAlbum()}});
  el.querySelectorAll(".nb-shc").forEach(b=>b.onclick=()=>openCart3D(+b.dataset.g))}
 function openShelfSheet(id){const g=games.find(x=>x.id===id),sh=$("nbSheet"),own=qty(id)>0,r=rarity[g.rarity],gold=isGold(id),art="assets/carts/cart-"+String(id).padStart(3,"0")+".svg";
