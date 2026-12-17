@@ -59,7 +59,7 @@ build("boxes","h-boxes","BOÎTES","1 boîte = 1 surprise",[
  {n:"GUIDE",ic:"book",a:"#56b36a",b:"#1f7a6a",f:function(){window.nbGuide&&nbGuide()}}
 ],"boxes");
 /* CERCLE */
-function tab(k,label){return function(){NB.tab=k;NB.srv=null;NB.sub=null;go("trades");openWin("trades","#nbServ,#nbSalon,#nbFriends,#nbMkt,#nbRank",label)}}
+function tab(k,label){return function(){NB.tab=k;NB.srv=null;NB.sub=null;go("trades");openWin("trades","#nbServ,#nbSalon,#nbFriends,#nbMkt,#nbRank",label,"t-"+k)}}
 build("trades","h-trades","CERCLE","Amis, serveurs, marché",[
  {n:"SERVEURS",ic:"chat",a:"#27c3c0",b:"#0a6f66",f:tab("serv","SERVEURS")},
  {n:"VITRINE",ic:"screen",a:"#b45cff",b:"#5a2bb0",f:tab("salon","VITRINE")},
@@ -78,7 +78,7 @@ build("trades","h-trades","CERCLE","Amis, serveurs, marché",[
   else if(e.querySelector&&e.querySelector("#rarityRules"))k="rul";
   else if(e.classList&&e.classList.contains("panel")&&/À propos/.test(e.textContent))k="rul";
   if(k)e.setAttribute("data-k",k)});
- function w(k,l){return function(){openWin("profile","[data-k="+k+"]",l)}}
+ function w(k,l){return function(){openWin("profile","[data-k="+k+"]",l,"p-"+k)}}
  build("profile","h-profile","MON QG","Ton compte et ta console",[
   {n:"MON COMPTE",ic:"user",a:"#b45cff",b:"#5a2bb0",f:w("acc","MON QG")},
   {n:"MA VITRINE",ic:"frame",a:"#27c3c0",b:"#1a6fd0",f:w("cus","MON QG")},
