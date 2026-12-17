@@ -214,8 +214,8 @@ const NEB20=[
 ["UFO Rush","Petits aliens","Espace · Arcade"],["Gravity","Gemmes","Espace · Réflexe"],["Gem Fall","Gemmes taillées","Puzzle · Réflexion"],["Rewind","Fantômes","Puzzle · Temps"],
 ["Nova","Graines","Nature · Aventure"],["Pyramid","Scarabées","Temple · Aventure"],["Citadel","Blasons","Stratégie · Défense"],["Snow Rush","Flocons","Montagne · Réflexes"],
 ["Dune","Fleurs du désert","Course · Désert"],["Manor","Fantômes","Mystère · Exploration"],["Treasure","Cartes de l’île","Pirates · Chasse"],["Neon City","Enseignes néon","Ville · Arcade"],
-["Sky Gears","Horloges","Vol · Steampunk"],["Titan Duel","Médailles","Combat · Duel"],["Orchard","Fruits dorés","Nature · Gestion"],["Quartet","Gemmes","Puzzle · Aventure"],["Dawn Quest","Gemmes d’aube","Aventure · Action"],["Astro Run","Étoiles","Course · Vitesse"],["Duo Obby","Diamants","Coop · Parcours"],["Neon Drive","Orbes","Course · Ville"]];
-const RAR=[0,1,2,3,1,2,0,3,1,2,4,1,0,3,2,4,3,5,2,5,5,4,4,3];
+["Sky Gears","Horloges","Vol · Steampunk"],["Titan Duel","Médailles","Combat · Duel"],["Orchard","Fruits dorés","Nature · Gestion"],["Quartet","Gemmes","Puzzle · Aventure"],["Dawn Quest","Gemmes d’aube","Aventure · Action"],["Astro Run","Étoiles","Course · Vitesse"],["Duo Obby","Diamants","Coop · Parcours"],["Neon Drive","Orbes","Course · Ville"],["City Rush","Taxi","Monde libre"]];
+const RAR=[0,1,2,3,1,2,0,3,1,2,4,1,0,3,2,4,3,5,2,5,5,4,4,3,4];
 /* catalogue : 20 vrais jeux */
 games.length=0;
 NEB20.forEach((g,i)=>games.push({id:i+1,name:g[0],family:g[2].split(" · ")[0],genre:g[2],rarity:RAR[i],desc:"Cartouche N° "+String(i+1).padStart(3,"0")+" — retrouve 6 "+g[1].toLowerCase()+" en jouant.",symbol:"star",isSuppliedArtwork:true}));

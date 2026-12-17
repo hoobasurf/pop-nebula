@@ -498,7 +498,7 @@ function launchGame(id){ // appelé depuis l’album : ouvre la console et insè
  if(!g||!qty(id))return toast("Cette cartouche n’est pas dans ton album.");
  go("console");insertCartridge(id);
 }
-window.NB_GAMES={1:"002-ocean-mysteria",2:"003-corsaires",3:"004-turbo-circuit",4:"005-atelier-robot",5:"006-soucoupes",10:"010-pyramide-perdue",6:"g06-gravite",9:"g21-nova3d",12:"g12-neige",15:"g15-tresor",19:"g19-verger",7:"g07-gemmes",8:"g24-rembobine",11:"g11-citadelle",13:"g13-express",14:"g14-manoir",16:"g16-neon",18:"g18-duel",20:"g20-quatuor",21:"aventure",22:"course",23:"g23-coop-obby",24:"g25-neon-drive"};
+window.NB_GAMES={1:"002-ocean-mysteria",2:"003-corsaires",3:"004-turbo-circuit",4:"005-atelier-robot",5:"006-soucoupes",10:"010-pyramide-perdue",6:"g06-gravite",9:"g21-nova3d",12:"g12-neige",15:"g15-tresor",19:"g19-verger",7:"g07-gemmes",8:"g24-rembobine",11:"g11-citadelle",13:"g13-express",14:"g14-manoir",16:"g16-neon",18:"g18-duel",20:"g20-quatuor",21:"aventure",22:"course",23:"g23-coop-obby",24:"g25-neon-drive",25:"g26-neon-city"};
 function realGame(id){return !!(window.NB_GAMES&&window.NB_GAMES[id])}
 function pcGamePost(msg){const f=$("pcGame");if(f&&f.contentWindow){try{const w=f.contentWindow;if(w.PNM&&w.PNM.ensure)w.PNM.ensure()}catch(e){}try{f.contentWindow.postMessage(msg,"*")}catch(e){}}}
 function startGame(id){
@@ -585,7 +585,7 @@ function selectBoxVisualOnly(){
   el.classList.toggle("selected",selected);el.setAttribute("aria-pressed",selected?"true":"false");
  });
 }
-const SHELF=[["Aventure","#ffb347",[1,2,9,10,15]],["Course & Vol","#ff6f91",[3,12,13,24]],["Espace","#7c8cff",[5,6,20]],["Puzzle & Réflexion","#38d6a8",[4,7,8]],["Combat & Défense","#e8374f",[11,18]],["Arcade & Mystère","#c47bff",[14,16,19]],["Quêtes & Coop","#ffd24d",[21,22,23]]];
+const SHELF=[["Aventure","#ffb347",[1,2,9,10,15]],["Course & Vol","#ff6f91",[3,12,13,24,25]],["Espace","#7c8cff",[5,6,20]],["Puzzle & Réflexion","#38d6a8",[4,7,8]],["Combat & Défense","#e8374f",[11,18]],["Arcade & Mystère","#c47bff",[14,16,19]],["Quêtes & Coop","#ffd24d",[21,22,23]]];
 let shelfF="all";
 function isPlat(id){try{return !!((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id&&c.plat)}catch(e){return false}}
 function isGold(id){try{return !!((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id&&(c.is_gold||c.gold))}catch(e){return false}}
