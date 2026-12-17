@@ -51,12 +51,12 @@ var _nb=window.nbBack;window.nbBack=function(){if(document.body.classList.contai
 function S(){return window.NB&&NB.S&&NB.S.player?NB.S:null}
 function T(m){window.toast&&toast(m)}
 /* BOITES */
-build("boxes","h-boxes","BOÎTES","1 boîte = 1 surprise",[
+build("boxes","h-boxes","BUTINS","1 butin = 1 surprise",[
  {n:"CARTOUCHE",ic:"gift",a:"#ffb02e",b:"#e0457b",bid:"cart",f:function(){var s=S();if(s&&s.player.cart_stock<1)return T("Plus de boîte cartouche pour l’instant.");if(window.openPack)openPack()}},
  {n:"STICKERS",ic:"star",a:"#b45cff",b:"#5a2bb0",bid:"st",f:function(){var s=S();if(s&&s.player.sticker_stock<1)return T("Plus de boîte stickers pour l’instant.");var b=$("nbOpenSt");if(b)b.click()}},
- {n:"BONUS DU JOUR",ic:"sun",a:"#ffd35a",b:"#f08a10",bid:"daily",f:function(){openWin("boxes","#nbBoxes","BOÎTES","daily")}},
- {n:"MISSIONS",ic:"target",a:"#27c3c0",b:"#1a6fd0",f:function(){openWin("boxes","#nbBoxes","BOÎTES","mis")}},
- {n:"ROUE",ic:"wheel",a:"#ff4f8b",b:"#8d1f6a",f:function(){openWin("boxes","#nbBoxes","BOÎTES","wheel")}},
+ {n:"BONUS DU JOUR",ic:"sun",a:"#ffd35a",b:"#f08a10",bid:"daily",f:function(){openWin("boxes","#nbBoxes","BUTINS","daily")}},
+ {n:"MISSIONS",ic:"target",a:"#27c3c0",b:"#1a6fd0",f:function(){openWin("boxes","#nbBoxes","BUTINS","mis")}},
+ {n:"ROUE",ic:"wheel",a:"#ff4f8b",b:"#8d1f6a",f:function(){openWin("boxes","#nbBoxes","BUTINS","wheel")}},
  {n:"GUIDE",ic:"book",a:"#56b36a",b:"#1f7a6a",f:function(){window.nbGuide&&nbGuide()}}
 ],"boxes");
 /* CERCLE */
@@ -64,7 +64,7 @@ function tab(k,label){return function(){NB.tab=k;NB.srv=null;NB.sub=null;go("tra
 build("trades","h-trades","CERCLE","Amis, serveurs, marché",[
  {n:"SERVEURS",ic:"chat",a:"#27c3c0",b:"#0a6f66",f:tab("serv","SERVEURS")},
  {n:"AMIS",ic:"friends",a:"#ff9a3c",b:"#d9442b",f:tab("amis","AMIS")},
- {n:"MARCHÉ",ic:"coins",a:"#ffd35a",b:"#b8791a",f:tab("mkt","MARCHÉ")},
+ {n:"MARCHÉ",wide:1,ic:"coins",a:"#ffd35a",b:"#b8791a",f:tab("mkt","MARCHÉ")},
  {n:"CLASSEMENT",ic:"cup",a:"#ff4f8b",b:"#8d1f6a",wide:1,f:tab("rank","CLASSEMENT")}
 ],"trades");
 /* MON QG */
