@@ -62,7 +62,7 @@ const ic=document.createElement("link");ic.rel="icon";ic.href="data:,";document.
   if(m.t==="dir")PN.keys[m.dir]=m.down?1:0;
   else if(m.t==="act"&&cfg.onBtn&&PN.running){cfg.onBtn(m.btn)}
   else if(m.t==="act"){const bt=(cfg.map&&cfg.map[m.btn])||m.btn;if(bt==="B"&&cfg.onB){if(PN.running)cfg.onB()}else act()}
-  else if(m.t==="visible"){try{PNM.duck(!m.v)}catch(e){}if(!m.v){if(PN.running){pausedByParent=true;PN.running=false;cancelAnimationFrame(raf)}PN.keys.up=PN.keys.down=PN.keys.left=PN.keys.right=0}
+  else if(m.t==="visible"){try{PNM.duck(!m.v)}catch(e){}if(!m.v){if(PN.running&&document.hidden){pausedByParent=true;PN.running=false;cancelAnimationFrame(raf)}PN.keys.up=PN.keys.down=PN.keys.left=PN.keys.right=0}
    else if(pausedByParent){pausedByParent=false;PN.running=true;last=performance.now();raf=requestAnimationFrame(loop)}}});
  cfg.onStart();draw(0);
 };
@@ -81,6 +81,8 @@ function draw(dt){ctx.clearRect(0,0,PN.W,PN.H);cfg.onDraw(ctx,dt)}
 PN.ctx=()=>ctx;
 {const _ov=PN.over;PN.over=function(m){const was=PN.running;_ov(m);if(!was)return;try{const k="pnBest:"+(cfg&&cfg.title),b=+(localStorage.getItem(k)||0);let t;if(PN.score>b&&PN.score>0){localStorage.setItem(k,PN.score);t=b>0?"<br>🏆 Nouveau record !":"<br>🏆 Premier record !"}else t="<br>🏆 Record : "+b;$("ovP").innerHTML+=t}catch(e){}}}
 
+/* securite: jamais fige si la console envoie "visible:false" par erreur */
+setInterval(function(){if(pausedByParent&&!document.hidden){pausedByParent=false;PN.running=true;last=performance.now();raf=requestAnimationFrame(loop)}},700);
 /* démarrage direct dans la console (plus besoin d'appuyer sur A) + erreurs visibles */
 window.addEventListener("error",e=>{PN.err=(e&&e.message)||"erreur"});window.addEventListener("unhandledrejection",e=>{PN.err=String(e&&e.reason&&e.reason.message||e.reason||"erreur").slice(0,100)});
 (function(){const _i=PN.init;PN.init=function(c){_i.apply(this,arguments);if(PN.consoleMode&&!PN.noAuto){setTimeout(function(){if(!PN.running)try{PN.start()}catch(e){PN.err=String(e.message||e)}},250);try{pnHelp(c&&c.help)}catch(e){}}}

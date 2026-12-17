@@ -8,7 +8,7 @@ const hs=(i,n)=>{const x=Math.sin(i*12.9898+n*7.7)*43758.5453;return x-Math.floo
 const LAPS=3,RW=26,LR=16,LV=34,LK=20,LKK=LK/6.2832;
 const lpt=th=>[LR*Math.sin(th)+LKK*th,LR*(1-Math.cos(th))];
 const CP=[[0,0],[50,-2],[100,-4],[150,-6],[215,40],[225,125],[170,200],[80,185],[20,240],[-70,235],[-135,170],[-115,80],[-55,35]];
-let obst=[],boom=[],ammo=3,mis=[],loops=[],ramps=[],N=0,S=[],cache={},ren,scene,cam,cvs,ready=false,mainG,cars=[],me,tm=0,state="load",cd=0,fin=0,place=1,toast="",toastT=0,pads=[],shake=0,lastT=0,camH=0,ox=0,mm=null;
+let mwd=0,obst=[],boom=[],ammo=3,mis=[],loops=[],ramps=[],N=0,S=[],cache={},ren,scene,cam,cvs,ready=false,mainG,cars=[],me,tm=0,state="load",cd=0,fin=0,place=1,toast="",toastT=0,pads=[],shake=0,lastT=0,camH=0,ox=0,mm=null;
 const BOW=-Math.PI/2;
 function cr(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;return[0,1].map(k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3))}
 function buildSpline(){S=[];const n=CP.length;for(let i=0;i<n;i++){for(let j=0;j<24;j++){const q=cr(CP[(i+n-1)%n],CP[i],CP[(i+1)%n],CP[(i+2)%n],j/24);S.push({x:q[0],z:q[1]})}}
