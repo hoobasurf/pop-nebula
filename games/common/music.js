@@ -93,7 +93,20 @@ M.sfx=function(n){if(M.muted||!M.ensure())return;const c=M.ctx,t=c.currentTime;
  else if(n==="boom"){nz(.2,.3,1200);tn("square",240,60,.18,.15)}
  else if(n==="hit"){tn("sawtooth",330,70,.35,.2);nz(.15,.2,800)}
  else if(n==="life"){[523,659,784,1047].forEach((f,i)=>tn("square",f,0,.12,.12,i*.07))}
- else if(n==="over"){[392,330,262,196].forEach((f,i)=>tn("triangle",f,0,.3,.2,i*.2))}};
+ else if(n==="beep"){tn("square",660,0,.13,.16)}
+ else if(n==="go"){tn("square",990,0,.45,.17);tn("square",1320,0,.45,.1)}
+ else if(n==="turbo"){tn("sawtooth",160,1000,.5,.13);nz(.45,.3,3500)}
+ else if(n==="missile"){tn("sawtooth",1000,160,.4,.12);nz(.3,.25,3200)}
+ else if(n==="explode"){nz(.55,.55,900);tn("square",200,38,.45,.22);tn("sawtooth",110,30,.55,.16)}
+ else if(n==="loop"){tn("sine",180,1300,.95,.15);tn("triangle",360,1700,.95,.08);nz(.6,.12,2500)}
+ else if(n==="lap"){[784,1047,1319,1568].forEach((f,i)=>tn("triangle",f,0,.22,.16,i*.09))}
+ else if(n==="pass"){tn("square",660,0,.07,.12);tn("square",880,0,.12,.12,.07)}
+ else if(n==="pad"){tn("square",1175,0,.08,.13);tn("square",1568,0,.14,.13,.08)}
+ else if(n==="bump"){tn("square",150,48,.15,.24);nz(.08,.25,700)} else if(n==="over"){[392,330,262,196].forEach((f,i)=>tn("triangle",f,0,.3,.2,i*.2))}};
+M.engine=function(v,on){const c=M.ctx;if(!c||M.muted||c.state!=="running"){if(M._en&&c)try{M._en.g.gain.setTargetAtTime(0,c.currentTime,.05)}catch(e){}return}
+ if(!on){if(M._en)try{M._en.g.gain.setTargetAtTime(0,c.currentTime,.08)}catch(e){}return}
+ if(!M._en){const o=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type="sawtooth";o2.type="square";f.type="lowpass";f.frequency.value=500;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(c.destination);o.start();o2.start();M._en={o:o,o2:o2,f:f,g:g}}
+ const e=M._en,t=c.currentTime,x=Math.max(0,Math.min(1,v));e.o.frequency.setTargetAtTime(55+x*120,t,.08);e.o2.frequency.setTargetAtTime(27.5+x*60,t,.08);e.f.frequency.setTargetAtTime(300+x*1000,t,.1);e.g.gain.setTargetAtTime(.04+x*.06,t,.1)};
 ["pointerdown","touchstart","touchend","click","keydown"].forEach(e=>document.addEventListener(e,()=>{if(M.ctx&&M.ctx.state!=="running")M.ensure();else if(!M.ctx&&M.want)M.ensure()},true));
 setInterval(()=>{const b=document.getElementById("pnmBtn");if(b&&!M.muted){const ok=M.ctx&&M.ctx.state==="running";b.textContent=ok?"🔊":"👆🔊"}},500);
 window.PNM=M;})();
