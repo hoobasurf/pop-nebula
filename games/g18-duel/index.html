@@ -138,13 +138,13 @@ function burst(x,y,col,n,sp){for(let k=0,c=0;k<fx.length&&c<n;k++){const e=fx[k]
 function dmgOn(att,def,dmg,stun,kb,blockable,isSp){
   if(def.dead||def.inv>0)return false;
   const blocked=def.wantBlock&&def.y<=0&&def.st!=="punch"&&def.st!=="kick"&&def.st!=="special"&&def.stun<=0&&(def.face===-att.face||true);
-  if(blocked){def.hp-=dmg*.12;def.x+=att.face*3;burst(def.x+att.face*-4,10,"#7ad8ff",6,16);msgFx("BLOQUÉ",def.x,24,"#7ad8ff");try{PNM.sfx("coin")}catch(e){}def.en=Math.min(100,def.en+3);G.stop=.04;return true}
+  if(blocked){def.hp-=dmg*.12;def.x+=att.face*3;burst(def.x+att.face*-4,10,"#7ad8ff",6,16);msgFx("BLOQUÉ",def.x,24,"#7ad8ff");if(G.mode==="host")evs.push(["b",def.x,24]);try{PNM.sfx("coin")}catch(e){}def.en=Math.min(100,def.en+3);G.stop=.04;return true}
   att.combo=(att.comboT>0?att.combo:0)+1;att.comboT=1.1;
   const mult=1+.1*Math.min(att.combo-1,5);const d=Math.round(dmg*mult);
   def.hp-=d;def.stun=stun;def.x+=att.face*kb*.8;def.kb=att.face*kb*7;def.flash=.18;def.st="hurt";def.t=0;def.dur=stun;
   att.en=Math.min(100,att.en+(isSp?0:9));def.en=Math.min(100,def.en+6);
   burst(def.x,def.y+11,"#fff3a0",9,30);G.stop=isSp?.09:.06;G.shake=isSp?.35:.18;try{PNM.sfx(isSp?"boom":"stomp")}catch(e){}
-  msgFx(String(d),def.x,26,"#ffe14a");
+  msgFx(String(d),def.x,26,"#ffe14a");if(G.mode==="host")evs.push(["h",def.x,def.y+11,d,isSp?1:0]);
   if(att.combo>=2)G.combo={who:att===P?0:1,n:att.combo,t:1.2};
   if(def.hp<=0){def.hp=0;def.dead=true;def.st="ko";def.t=0;koNow(att,def)}
   return true}
@@ -187,12 +187,12 @@ function updF(f,o,dt){
   /* séparation */
   const d=o.x-f.x;if(Math.abs(d)<8&&f.y<9&&o.y<9){const push=(8-Math.abs(d))/2;f.x-=Math.sign(d||1)*push;o.x+=Math.sign(d||1)*push}
   f.x=Math.max(-ARENA,Math.min(ARENA,f.x))}
-function humanInput(f,dt){const k=PN.keys;
+function humanInput(f,dt,kk){const k=kk||PN.keys;
   f.wantBlock=!!k.down&&f.y<=0;
   if(f.stun>0||f.dead||G.phase!=="fight")return;
   const busy=f.st==="punch"||f.st==="kick"||f.st==="special"||f.st==="dodge";
   if(!busy&&!f.wantBlock){const ax=k.right-k.left;if(ax){f.x+=ax*(ax*f.face>0?30:24)*dt;f.walk=ax*f.face}else f.walk=0}else f.walk=0;
-  if(k.up&&!humanInput.up&&f.y<=0&&!busy&&f.stun<=0){f.vy=62;try{PNM.sfx("jump")}catch(e){}}humanInput.up=k.up}
+  if(k.up&&!f.upPrev&&f.y<=0&&!busy&&f.stun<=0){f.vy=62;try{PNM.sfx("jump")}catch(e){}}f.upPrev=k.up}
 /* ---- rendu des combattants ---- */
 function drawF(f,dt){const F=f.F;F.wrap.visible=true;F.sh.visible=true;
   F.wrap.position.set(f.x,f.y,0);F.sh.position.set(f.x,.12,1);const s=Math.max(.35,1-f.y/40);F.sh.scale.set(5*s,1,3*s);
@@ -221,22 +221,24 @@ function camUpdate(dt){const mid=(P&&C)?(P.x+C.x)/2:0,dist=(P&&C)?Math.abs(P.x-C
   flames.forEach(f=>{f.p+=dt*9;const q=1+Math.sin(f.p)*.18+Math.sin(f.p*2.3)*.1;f.g.scale.set(1,q,1)});wallM.position.x=camX*.97;ground.position.x=0}
 function updateFx(dt){fx.forEach(e=>{if(e.t>0){e.t-=dt;e.m.position.x+=e.vx*dt;e.m.position.y+=e.vy*dt;e.vy-=60*dt;e.m.material.opacity=Math.max(0,e.t*3);if(e.t<=0)e.m.visible=false}});
   for(let i=popups.length-1;i>=0;i--){popups[i].life-=dt;popups[i].y+=14*dt;if(popups[i].life<=0)popups.splice(i,1)}
-  proj.forEach(p=>{if(!p.on)return;p.x+=p.v*dt;p.g.position.set(p.x,p.y,1);const pu=1+.15*Math.sin(performance.now()/60);p.b.scale.setScalar(pu);
+  proj.forEach(p=>{if(!p.on)return;p.x+=p.v*dt;p.g.position.set(p.x,p.y,1);const pu=1+.15*Math.sin(performance.now()/60);p.b.scale.setScalar(pu);if(G.mode==='guest')return;
     const t=p.o===P?C:P;if(t&&Math.abs(p.x-t.x)<6&&Math.abs(t.y+9-p.y)<11&&!t.dead&&t.inv<=0){const att=p.o;att.face=Math.sign(p.v);p.on=false;p.g.visible=false;dmgOn(att,t,16,.5,9,true,true);burst(p.x,p.y,p.o.F.def.col,12,40)}
     else if(Math.abs(p.x)>ARENA+40){p.on=false;p.g.visible=false}})}
 function update(dt){
   if(!ready)return;
   if(G.phase==="select"||!P||!C)return;
+  if(G.mode==="guest"){guestUpdate(dt);return}
   if(G.stop>0){G.stop-=dt;return}
   G.t+=dt;if(G.msgT>0)G.msgT-=dt;
   if(G.combo){G.combo.t-=dt;if(G.combo.t<=0)G.combo=null}
   const px=P.x,cx=C.x;
   if(G.phase==="intro"){if(G.t>1.7)G.msg="COMBAT !",G.msgT=.8;if(G.t>2.2){G.phase="fight";G.t=0}}
   else if(G.phase==="fight"){G.timer-=dt;
-    humanInput(P,dt);aiUpdate(C,P,dt);
+    humanInput(P,dt);if(G.mode==="host")humanInput(C,dt,RK);else aiUpdate(C,P,dt);
     if(G.timer<=0){G.timer=0;const w=P.hp>=C.hp?P:C;const l=w===P?C:P;l.hp=Math.min(l.hp,w.hp-1);if(P.hp===C.hp){/* égalité : le joueur gagne */}G.rounds[w===P?0:1]++;G.phase="ko";G.t=0;G.msg="TEMPS ÉCOULÉ";G.msgT=9}}
   else if(G.phase==="ko"){if(G.t>2.4){
-      if(G.rounds[0]>=2){G.wins++;PN.score=G.wins;try{PNM.sfx("life")}catch(e){}
+      if(G.mode==="host"){onlineEnd()}
+      else if(G.rounds[0]>=2){G.wins++;PN.score=G.wins;try{PNM.sfx("life")}catch(e){}
         if(G.opp>=3){G.phase="end";PN.over("CHAMPION !");return}
         G.opp++;G.phase="next";G.t=0;G.msg="PROCHAIN ADVERSAIRE";G.msgT=9}
       else if(G.rounds[1]>=2){G.phase="end";PN.over("K.O. ! Adversaires battus : "+G.wins);return}
@@ -252,10 +254,10 @@ function bar(c,x,y,w,h,v,col,rev){c.fillStyle="rgba(10,5,30,.75)";rr(c,x-3,y-3,w
 function hud(c){
   if(G.phase==="load"){c.fillStyle="#18103a";c.fillRect(0,0,720,460);txt(c,loadFail?"Erreur de chargement":"Chargement des combattants…",360,230,28,"#fff");return}
   if(G.phase==="select"){c.fillStyle="rgba(15,8,45,.35)";c.fillRect(0,0,720,460);txt(c,"CHOISIS TON COMBATTANT",360,52,30,"#ffd23f");
-    const d=FIGHTERS[G.sel];txt(c,d.name,360,402,40,d.col);txt(c,"appuie sur A pour combattre",360,440,20,"#fff");
+    const d=FIGHTERS[G.sel];txt(c,d.name,360,402,40,d.col);txt(c,G.picked?"En attente de l’ami…":(G.mode?"appuie sur A pour valider":"appuie sur A pour combattre"),360,440,20,"#fff");
     return}
   const names=[FIGHTERS[G.pi].name,FIGHTERS[G.ci].name];
-  txt(c,names[0],24,22,22,"#fff","left");txt(c,names[1],696,22,22,"#fff","right");
+  txt(c,names[0],24,22,22,"#fff","left");txt(c,names[1],696,22,22,"#fff","right");if(G.mode){const me=G.mode==="host"?0:1;txt(c,"▲ TOI",me?696:24,96,15,"#ffd23f",me?"right":"left")}
   bar(c,24,30,285,20,P.hp,"#4cf0a0",false);bar(c,411,30,285,20,C.hp,"#ff5a6e",true);
   bar(c,24,58,160,8,P.en,P.en>=50?"#ffd23f":"#6aa8ff",false);bar(c,536,58,160,8,C.en,C.en>=50?"#ffd23f":"#6aa8ff",true);
   c.fillStyle="rgba(10,5,30,.8)";rr(c,326,20,68,42,10);c.fill();txt(c,String(Math.ceil(G.timer)),360,54,34,G.timer<10?"#ff6a6a":"#fff");
@@ -266,22 +268,69 @@ function hud(c){
   for(const p of popups){const sx=360+(p.x-camX)*(720/ (2*camZ*Math.tan(19*Math.PI/180)*(720/460)))*1;const sy=230-(p.y-10.5)*(460/(2*camZ*Math.tan(19*Math.PI/180)));c.globalAlpha=Math.min(1,p.life*2);txt(c,p.t,sx,sy,26,p.col);c.globalAlpha=1}
   txt(c,"A poing · B pied · X spécial · Y esquive · ▼ parer",360,452,14,"rgba(255,255,255,.75)")}
 function order(){return FIGHTERS.map((f,i)=>i).filter(i=>i!==G.pi)}
+
+/* ---------- DUEL EN LIGNE (1 contre 1, un téléphone chacun) ---------- */
+const QS=new URLSearchParams(location.search),LOCAL=QS.get("local"),GK="g18-duel";
+const RK={left:0,right:0,up:0,down:0},evs=[];let lastRx=0,snapT=0,kSig="",kT=0,snapOn=false;
+const net={ch:null,bc:null,send(m){try{if(this.bc)this.bc.postMessage(m);else if(this.ch)this.ch.send({type:"broadcast",event:"m",payload:m})}catch(e){}},close(){try{if(this.bc)this.bc.close();if(this.ch)this.ch.unsubscribe()}catch(e){}this.bc=this.ch=null;snapOn=false}};
+function nbp(){try{if(window.parent&&window.parent!==window&&window.parent.NB&&window.parent.NB.sb)return window.parent.NB.sb}catch(e){}return null}
+function loadSb(){return new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function getSb(){const p=nbp();if(p)return p;await loadSb();return window.supabase.createClient("https://xhlbeaqntiejtvecmpxc.supabase.co","sb_publishable_a25dHJnDL1KMOSbGMkUGwg_Av3WijQ3",{auth:{persistSession:false,autoRefreshToken:false}})}
+function ovEl(){let e=document.getElementById("dlOv");if(!e){e=document.createElement("div");e.id="dlOv";e.style.cssText="position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(12,6,34,.82);font-family:'Trebuchet MS',system-ui,sans-serif;text-align:center;color:#fff";const st=document.createElement("style");st.textContent="#dlOv .dlg2{max-width:90%;display:flex;flex-direction:column;gap:9px;align-items:center}#dlOv h1{margin:0;font:900 italic 26px Impact,system-ui;color:#ffd23f;text-shadow:2px 2px 0 #7a2bd0}#dlOv p{margin:0;font-size:14px;opacity:.9}#dlOv button{font:900 15px system-ui;padding:9px 18px;border-radius:12px;border:2px solid #ffd23f;background:#ffd23f;color:#1a0c3a;min-width:190px}#dlOv button.g{background:transparent;color:#ffd23f}#dlOv input{font:900 20px system-ui;text-align:center;width:110px;padding:7px;border-radius:10px;border:2px solid #ffd23f;background:#1a0c3a;color:#fff}";document.head.appendChild(st);document.body.appendChild(e)}return e}
+function menuHTML(h){const e=ovEl();e.innerHTML='<div class="dlg2">'+h+'</div>';e.style.display="flex";return e}
+function hideMenu(){const e=document.getElementById("dlOv");if(e)e.style.display="none";G.menu=false}
+function showMenu(){G.menu=true;const e=menuHTML('<h1>DUEL</h1><p>Seul contre l’ordinateur, ou à deux en ligne.</p><button id="dS">JOUER SEUL</button><button id="dC">CRÉER UNE SALLE</button><div><input id="dI" inputmode="numeric" maxlength="4" placeholder="Code"> <button id="dJ" style="min-width:120px">REJOINDRE</button></div>');
+ e.querySelector("#dS").onclick=()=>{G.mode=null;hideMenu()};
+ e.querySelector("#dC").onclick=()=>{const c=String(1000+Math.random()*9000|0);const e2=menuHTML('<h1>Code : '+c+'</h1><p id="dM">Donne ce code à ton ami. En attente…</p><button class="g" id="dB">Annuler</button>');e2.querySelector("#dB").onclick=()=>{net.close();showMenu()};connect(c,true,t=>{const m=document.getElementById("dM");if(m)m.textContent=t})};
+ e.querySelector("#dJ").onclick=()=>{const c=document.getElementById("dI").value.trim();if(c.length!==4)return;const e2=menuHTML('<h1>Salle '+c+'</h1><p id="dM">Connexion…</p><button class="g" id="dB">Annuler</button>');e2.querySelector("#dB").onclick=()=>{net.close();showMenu()};connect(c,false,t=>{const m=document.getElementById("dM");if(m)m.textContent=t})}}
+async function connect(code,host,say){
+ let tj=0;lastRx=performance.now();
+ const go=()=>{if(G.mode)return;clearInterval(tj);G.mode=host?"host":"guest";G.picked=false;G.gpick=null;hideMenu();snapOn=true;lastRx=performance.now();if(ready){G.phase="select";showSel()}else G.phase="load"};
+ const onm=m=>{lastRx=performance.now();
+  if(m.t==="join"&&host){net.send({t:"go"});go()}else if(m.t==="go"&&!host)go();
+  else if(m.t==="pick"&&host){G.gpick=m.i;tryStart()}
+  else if(m.t==="start"&&!host)guestStart(m);
+  else if(m.t==="s"&&!host)guestApply(m);
+  else if(m.t==="k"&&host){RK.left=m.l;RK.right=m.r;RK.up=m.u;RK.down=m.d}
+  else if(m.t==="b"&&host)startBtn(m.b)};
+ if(LOCAL){net.bc=new BroadcastChannel("duel-"+code);net.bc.onmessage=e=>onm(e.data);if(!host)tj=setInterval(()=>net.send({t:"join"}),400);return}
+ try{const sb=await getSb();net.ch=sb.channel("duo-"+GK+"-"+code,{config:{broadcast:{self:false}}});net.ch.on("broadcast",{event:"m"},p=>onm(p.payload||{})).subscribe(st=>{if(st==="SUBSCRIBED"&&!host){tj=setInterval(()=>net.send({t:"join"}),600)}else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")say("Connexion impossible.")})}catch(e){say("Connexion impossible.")}}
+function onlinePick(){if(G.picked)return;G.picked=true;G.mine=G.sel;try{PNM.sfx("coin")}catch(e){}if(G.mode==="guest")net.send({t:"pick",i:G.sel});else tryStart()}
+function tryStart(){if(G.mode!=="host"||!G.picked||G.gpick==null)return;G.pi=G.mine;G.ci=G.gpick===G.pi?(G.pi+1)%FIGHTERS.length:G.gpick;const th=Math.floor(Math.random()*THEMES.length);net.send({t:"start",pi:G.pi,ci:G.ci,th});beginOnline(th)}
+function beginOnline(th){P=mkF(G.pi,-14,1,true);C=mkF(G.ci,14,-1,true,0);P.en=C.en=30;G.rounds=[0,0];G.round=1;G.theme=th;setTheme(th);fighters.forEach(f=>{f.wrap.visible=false;f.sh.visible=false;f.cur=""});if(G.mode==="host")startRound();else{G.phase="intro";G.t=0;G.msg="";G.msgT=0}}
+function guestStart(m){if(G.mode!=="guest"||P)return;G.pi=m.pi;G.ci=m.ci;beginOnline(m.th)}
+function startBtn(b){if(G.phase!=="fight"||!C)return;if(b==="A")startMove(C,"punch");else if(b==="B")startMove(C,"kick");else if(b==="X")startMove(C,"special");else if(b==="Y")startDodge(C)}
+function onlineEnd(){if(G.rounds[0]>=2||G.rounds[1]>=2){G.phase="end";G.win=G.rounds[0]>=2?0:1;sendSnap();PN.score=0;PN.over(G.win===0?"VICTOIRE !":"DÉFAITE…")}else{G.round++;startRound()}}
+function pk(f){return[+f.x.toFixed(1),+f.y.toFixed(1),Math.round(f.hp),Math.round(f.en),f.st,f.face,f.dead?1:0,f.flash>0?1:0,f.wantBlock?1:0,f.moving||0]}
+function sendSnap(){if(!P||!C)return;net.send({t:"s",ph:G.phase,tm:+G.timer.toFixed(1),r:G.rounds,rd:G.round,msg:G.msg,mt:+G.msgT.toFixed(2),win:G.win,p:pk(P),c:pk(C),pj:proj.filter(q=>q.on).map(q=>[+q.x.toFixed(1),+q.y.toFixed(1),q.v,q.o===P?0:1]),cb:G.combo,ev:evs.splice(0)})}
+function setT(f,a){f.tx=a[0];f.ty=a[1];f.hp=a[2];f.en=a[3];f.st=a[4];f.face=a[5];f.dead=!!a[6];f.flash=a[7]?.1:0;f.wantBlock=!!a[8];f.moving=a[9];if(f.x===undefined||isNaN(f.x))f.x=a[0]}
+function guestApply(s){if(!P||!C)return;if(G.phase!==s.ph){G.t=0}G.phase=s.ph;G.timer=s.tm;G.rounds=s.r;G.round=s.rd;G.msg=s.msg;G.msgT=s.mt;G.combo=s.cb;setT(P,s.p);setT(C,s.c);
+ proj.forEach((q,i)=>{const d=s.pj[i];if(d){q.on=true;q.x=d[0];q.y=d[1];q.v=d[2];q.g.visible=true;const own=d[3]?C:P;q.a.material.color.set(own.F.def.col);q.b.material.color.set(own.F.def.col)}else{q.on=false;q.g.visible=false}});
+ (s.ev||[]).forEach(e=>{if(e[0]==="h"){burst(e[1],e[2],"#fff3a0",9,30);G.shake=e[4]?.35:.18;try{PNM.sfx(e[4]?"boom":"stomp")}catch(x){}msgFx(String(e[3]),e[1],26,"#ffe14a")}else{burst(e[1],10,"#7ad8ff",6,16);msgFx("BLOQUÉ",e[1],24,"#7ad8ff")}});
+ if(s.ph==="end"&&!G.over){G.over=1;PN.score=0;PN.over(s.win===1?"VICTOIRE !":"DÉFAITE…")}}
+function guestUpdate(dt){G.t+=dt;if(G.msgT>0)G.msgT-=dt;[P,C].forEach(f=>{if(f.tx!==undefined){f.x+=(f.tx-f.x)*Math.min(1,dt*18);f.y=f.ty}});updateFx(dt)}
+function netTick(dt){if(!G.mode||G.menu)return;const now=performance.now();
+ if(G.mode==="host"&&P&&C&&snapOn){snapT+=dt;if(snapT>.05){snapT=0;sendSnap()}}
+ if(G.mode==="guest"&&G.phase==="fight"){const k=PN.keys,sig=""+(k.left?1:0)+(k.right?1:0)+(k.up?1:0)+(k.down?1:0);if(sig!==kSig||now-kT>200){kSig=sig;kT=now;net.send({t:"k",l:k.left?1:0,r:k.right?1:0,u:k.up?1:0,d:k.down?1:0})}}
+ if(snapOn&&now-lastRx>9000&&G.phase!=="end"){snapOn=false;G.phase="end";PN.score=0;PN.over("Ton ami est parti")}}
 /* ---- PN ---- */
-function selectChange(d){if(G.phase!=="select")return;G.sel=(G.sel+d+FIGHTERS.length)%FIGHTERS.length;showSel();try{PNM.sfx("coin")}catch(e){}}
+function selectChange(d){if(G.phase!=="select"||G.menu||G.picked)return;G.sel=(G.sel+d+FIGHTERS.length)%FIGHTERS.length;showSel();try{PNM.sfx("coin")}catch(e){}}
 function showSel(){fighters.forEach((f,i)=>{f.wrap.visible=i===G.sel;f.sh.visible=i===G.sel;if(i===G.sel){f.wrap.position.set(0,0,0);f.sh.position.set(0,.12,1);f.rot=0;f.grp.rotation.y=.3;f.cur="";play(f,"Idle_A",1)}})}
 let selKeyPrev=0,t3=0;
 PN.init({title:"Duel",help:"<b>◀ ▶</b> bouger · <b>▲</b> sauter · <b>▼</b> parer<br><b>A</b> poing · <b>B</b> pied · <b>X</b> spécial · <b>Y</b> esquive",
- onStart(){PN.noWorldTint=true;G.opp=0;G.wins=0;G.theme=0;P=null;C=null;if(ready){G.phase="select";G.sel=Math.min(G.sel,FIGHTERS.length-1);setTheme(0);showSel()}else G.phase="load"},
+ onStart(){PN.noWorldTint=true;net.close();G.mode=null;G.over=0;G.win=undefined;G.picked=false;G.gpick=null;showMenu();G.opp=0;G.wins=0;G.theme=0;P=null;C=null;if(ready){G.phase="select";G.sel=Math.min(G.sel,FIGHTERS.length-1);setTheme(0);showSel()}else G.phase="load"},
  onAct(){btn("A")},onB(){btn("B")},onBtn(b){btn(b)},
  onUpdate(dt){if(!okInit)okInit=initGL();if(!okInit)return;
   if(G.phase==="load"&&ready){G.phase="select";showSel()}
   if(G.phase==="select"){const k=PN.keys,dir=(k.right?1:0)-(k.left?1:0);if(dir&&dir!==selKeyPrev)selectChange(dir);selKeyPrev=dir;if(fighters[G.sel]){fighters[G.sel].mix.update(dt);fighters[G.sel].grp.rotation.y=.3+Math.sin(performance.now()/900)*.5}}
-  update(Math.min(dt,.05));if(ready&&P&&C&&G.phase!=="select"&&G.phase!=="load"&&G.phase!=="end")camUpdate(dt);else if(ready){cam.position.set(0,11,58);cam.lookAt(0,9.5,0)}},
+  netTick(dt);update(Math.min(dt,.05));if(ready&&P&&C&&G.phase!=="select"&&G.phase!=="load"&&G.phase!=="end")camUpdate(dt);else if(ready){cam.position.set(0,11,58);cam.lookAt(0,9.5,0)}},
  onDraw(c,dt){if(okInit&&ren){if(P&&C&&G.phase!=="select"&&G.phase!=="load"){drawF(P,dt);drawF(C,dt)}
    try{ren.render(scene,cam)}catch(e){}}
   hud(c)}});
 function btn(b){
-  if(G.phase==="select"){if(b==="A"||b==="B"||b==="X"||b==="Y"){if(!ready)return;G.pi=G.sel;G.opp=0;startMatch()}return}
+  if(G.menu)return;
+  if(G.phase==="select"){if(b==="A"||b==="B"||b==="X"||b==="Y"){if(!ready)return;if(G.mode){onlinePick();return}G.pi=G.sel;G.opp=0;startMatch()}return}
+  if(G.mode==="guest"){if(G.phase==="fight")net.send({t:"b",b});return}
   if(G.phase!=="fight"||!P)return;
   if(b==="A")startMove(P,"punch");else if(b==="B")startMove(P,"kick");else if(b==="X")startMove(P,"special");else if(b==="Y")startDodge(P)}
 </script></body></html>
