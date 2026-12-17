@@ -42,12 +42,12 @@ ramps=[];
    for(let i=q.a;i<q.a+q.len;i+=3){const p=S[i%N],pit=box(10,.3,150,"#2a1230");pit.position.set(p.x,-.15,p.z);pit.rotation.y=-p.h;mainG.add(pit)}
    for(let j=0;j<16;j++){const p=spt(q.a+q.len*(.05+.9*j/16),(hs(j,21)-.5)*110),cl=new T.Mesh(new T.SphereGeometry(7+hs(j,22)*7,8,6),new T.MeshLambertMaterial({color:"#fff0e0",transparent:true,opacity:.85}));cl.scale.y=.45;cl.position.set(p.x,8+hs(j,23)*14,p.z);mainG.add(cl)}}
   else{const rp=box(30,1.4,RW,"#33b5ff");rp.position.set(-14,3.2,0);rp.rotation.z=.26;g0.add(rp);for(const sd of[-1,1]){const pl=box(1.4,14,1.4,"#2a6ad0");pl.position.set(2,7,sd*(RW/2+1));g0.add(pl)}const bm=box(2,2.4,RW+3,"#2a6ad0");bm.position.set(2,14,0);g0.add(bm)
-   for(let i=q.a;i<q.a+q.len;i+=2){const p=S[i%N];const w=box(7.5,34,96,"#2a9ad8",.38);w.material.depthWrite=false;w.position.set(p.x,-16.4,p.z);w.rotation.y=-p.h;mainG.add(w);const f=box(7.5,.5,110,"#e0bb74");f.position.set(p.x,-33.5,p.z);f.rotation.y=-p.h;mainG.add(f)}
+   for(let i=q.a;i<q.a+q.len;i+=2){const p=S[i%N];const w=box(7.5,34,96,"#2a9ad8",.12);w.material.depthWrite=false;w.position.set(p.x,-16.4,p.z);w.rotation.y=-p.h;mainG.add(w);const f=box(7.5,.5,110,"#f2dc9a");f.position.set(p.x,-33.5,p.z);f.rotation.y=-p.h;mainG.add(f)}
    for(let j=0;j<46;j++){const p=spt(q.a+q.len*hs(j,31),(hs(j,32)-.5)*70),bb=new T.Mesh(new T.SphereGeometry(.6+hs(j,33)*.9,6,5),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.55}));bb.position.set(p.x,-30*hs(j,34),p.z);mainG.add(bb);bubs.push({m:bb,s:hs(j,35)*3})}}
   mainG.add(g0);
   const e0=new T.Group();e0.position.set(e.x,0,e.z);e0.rotation.y=-e.h;{const lp_=box(12,.34,RW,q.type==="fly"?"#ffd23a":"#7fd0ff");lp_.position.set(0,.1,0);e0.add(lp_)}mainG.add(e0);
-  for(let j=0;j<13;j++){const u=.1+.8*j/13+(hs(j,41)-.5)*.04,l=(hs(j,42)-.5)*20,p=spt(q.a+q.len*u,l),al=q.type==="fly"?(16+hs(j,43)*44):-(4+hs(j,43)*15);
-   let m;if(q.type==="fly"){m=new T.Mesh(new T.CylinderGeometry(3.6,3.6,.7,16),new T.MeshBasicMaterial({color:j%3?"#ffd23a":"#ff5fd0"}));m.rotation.z=Math.PI/2;m.rotation.y=-p.h}else{m=new T.Mesh(new T.SphereGeometry(1.5,10,8),new T.MeshBasicMaterial({color:j%2?"#ffd0f0":"#fff"}))}
+  for(let j=0;j<13;j++){const u=.1+.8*j/13+(hs(j,41)-.5)*.04,l=(hs(j,42)-.5)*20,p=spt(q.a+q.len*u,l),al=q.type==="fly"?(10+hs(j,43)*20):-(5+hs(j,43)*11);
+   let m;if(q.type==="fly"){m=new T.Mesh(new T.CylinderGeometry(5,5,.9,16),new T.MeshBasicMaterial({color:j%3?"#ffd23a":"#ff5fd0"}));m.rotation.z=Math.PI/2;m.rotation.y=-p.h}else{m=new T.Mesh(new T.SphereGeometry(3.2,10,8),new T.MeshBasicMaterial({color:j%2?"#ff5fd0":"#ffee33"}))}
    m.position.set(p.x,al+1.3,p.z);mainG.add(m);items.push({m,x:p.x,y:al,z:p.z,got:0,ty:q.type})}});
  /* grands huits (loopings) : sur les lignes droites, à l'écart des rampes et pastilles */
  loops=[];{const rIdx=[],pIdx=[];for(let i=18;i<N;i+=Math.floor(N/7))pIdx.push(i);const bad=i=>rIdx.some(r=>Math.abs(r-i)<9)||pIdx.some(r=>Math.abs(r-i)<5)||inSec(i,16)||i<14||i>N-12;
@@ -77,9 +77,15 @@ function enterSec(c,sc){const sp_=S[c.idx%N],nx=-Math.sin(sp_.h),nz=Math.cos(sp_
 function corr(c,dt){const q=c.cor,s=q.s,k=PN.keys,fly=s.type==="fly";q.t+=dt;
  const a=S[Math.floor(q.fi)%N],b=S[(Math.floor(q.fi)+1)%N],d=Math.hypot(b.x-a.x,b.z-a.z)||3;q.v+=(70-q.v)*dt*.4;if(c.me&&!c.fin&&k.up&&!fly){q.v+=0}q.fi+=q.v*dt/d;
  const u=Math.min(1,(q.fi-s.a)/s.len);
- if(c.me&&!c.fin){q.l+=((k.right?1:0)-(k.left?1:0))*22*dt;q.al+=((k.up?1:0)-(k.down?1:0))*(fly?32:16)*dt}
+ if(c.me&&!c.fin){if(!window.__nx)q.l+=((k.right?1:0)-(k.left?1:0))*22*dt;q.al+=((k.up?1:0)-(k.down?1:0))*(fly?32:16)*dt}
  else{if(Math.random()<dt*.5)q.tl=(Math.random()-.5)*20;q.l+=(q.tl-q.l)*dt*1.2;if(Math.random()<dt*.4)q.ta=fly?16+Math.random()*40:4+Math.random()*14;q.al+=(q.ta-q.al)*dt}
- q.l=Math.max(-10,Math.min(10,q.l));q.al=fly?Math.max(6,Math.min(62,q.al)):Math.max(3,Math.min(26,q.al));
+ if(c.me&&!c.fin){const hx=Math.cos(c.h),hz=Math.sin(c.h),p0=spt(q.fi,0),nx_=-Math.sin(p0.h),nz_=Math.cos(p0.h);let cand=[];for(const it of items){if(it.got||it.ty!==s.type)continue;const dx=it.x-c.x,dz=it.z-c.z,dd=Math.hypot(dx,dz),ah=dx*hx+dz*hz;if(ah>6&&dd<70)cand.push({it,dd,ah,lt:(it.x-p0.x)*nx_+(it.z-p0.z)*nz_})}
+  cand.sort((a,b)=>a.ah-b.ah);window.__nx=cand[0]?cand[0].it:null;
+  const dir=(k.right?1:0)-(k.left?1:0);let tg=null;
+  if(dir){let bs=1e9;for(const o of cand){if(o.ah>55)continue;const side=(o.lt-q.l)*dir;if(side>1.5&&side<bs){bs=side;tg=o}}q.snap=tg?tg.it:null}else if(q.snap&&q.snap.got)q.snap=null;
+  const T_=q.snap&&!q.snap.got?cand.find(o=>o.it===q.snap)||null:(cand[0]||null);
+  if(T_){const ta_=fly?T_.it.y:-T_.it.y;q.l+=(T_.lt-q.l)*Math.min(1,dt*(dir?7:2.2));if(!(k.up||k.down))q.al+=(ta_-q.al)*Math.min(1,dt*(dir?6:2.2))}}
+ q.l=Math.max(-10,Math.min(10,q.l));q.al=fly?Math.max(6,Math.min(34,q.al)):Math.max(3,Math.min(20,q.al));
  const ev=Math.min(1,u/.14)*Math.min(1,(1-u)/.16);c.y=(fly?1:-1)*q.al*ev;
  const p=spt(q.fi,q.l);c.x=p.x;c.z=p.z;c.h=p.h;c.v=q.v;c.cr=((c.me?((k.right?1:0)-(k.left?1:0)):Math.sin(tm+c.k))*.4);
  nearest(c);
@@ -122,7 +128,7 @@ PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours 
    finishCheck(c)});
   for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){const A=cars[a],B=cars[b],dx=B.x-A.x,dz=B.z-A.z,dd=Math.hypot(dx,dz);if(dd<5&&dd>.01&&!A.cor&&!B.cor){const nx=dx/dd,nz=dz/dd,ps=(5-dd)/2;A.x-=nx*ps;A.z-=nz*ps;B.x+=nx*ps;B.z+=nz*ps;if(A.me||B.me){shake=.15;(A.me?A:B).v*=.96;if(tm-_bt>.4||tm<_bt){_bt=tm;try{PNM.sfx("bump")}catch(e){}}}}}
   if(state==="go"||state==="count"){mwd=(mwd||0)-dt;if(mwd<=0){mwd=1.5;try{if(window.PNM){const th=["neon","aventure","chasse"][Math.max(0,Math.min(2,Math.floor(me.tot/N)))];if(!PNM.timer||PNM.th!==th)PNM.start(th);else if(PNM.ctx&&PNM.ctx.state!=="running")PNM.ctx.resume()}}catch(e){}}}
-  updMis(dt);ammo=Math.min(3,ammo+dt/9);if(me.cor){items.forEach(it=>{if(it.got)return;if(Math.hypot(it.x-me.x,it.z-me.z)<5.5&&Math.abs(it.y-me.y)<6){it.got=1;it.m.visible=false;PN.score+=1;me.ch=Math.min(3,me.ch+.34);toast=it.ty==="fly"?"Anneau ! +1":"Perle ! +1";toastT=.8;try{PNM.sfx("gem")}catch(e){}}})}if(me.lapP===undefined)me.lapP=0;{const _l=Math.floor(me.tot/N);if(_l>me.lapP&&state==="go"){me.lapP=_l;try{PNM.sfx("lap")}catch(e){}}}
+  updMis(dt);ammo=Math.min(3,ammo+dt/9);if(me.cor){items.forEach(it=>{if(it.got)return;if(Math.hypot(it.x-me.x,it.z-me.z)<9&&Math.abs(it.y-me.y)<9){it.got=1;it.m.visible=false;PN.score+=1;me.ch=Math.min(3,me.ch+.34);toast=it.ty==="fly"?"Anneau ! +1":"Perle ! +1";toastT=.8;try{PNM.sfx("gem")}catch(e){}}})}if(me.lapP===undefined)me.lapP=0;{const _l=Math.floor(me.tot/N);if(_l>me.lapP&&state==="go"){me.lapP=_l;try{PNM.sfx("lap")}catch(e){}}}
   const ord=cars.slice().sort((p,q)=>q.tot-p.tot);place=ord.indexOf(me)+1;
   if(me.fin){me.v*=.995}},
  onDraw(c){c.clearRect(0,0,PN.W,PN.H);if(!ren&&document.getElementById("cv"))init3();
@@ -131,8 +137,8 @@ PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours 
   const now=performance.now();lastT=now;
   cars.forEach(q=>{const bob=Math.sin(tm*4+q.k)*.18+1.3+q.y;q.g.rotation.order="YXZ";q.g.position.set(q.x,bob,q.z);q.g.rotation.set(q.air?q.roll:(q.cor?(q.cr||0):(q.stun>0?Math.sin(tm*28)*.35:0)),-q.h+(q.stun>0?Math.sin(tm*20)*.4:0),q.pitch||0);const fl=(q.boost>0?5:2.2)+Math.random()*.8;q.f.scale.x=q.lp?.01:fl;q.f.position.set(q.x-Math.cos(q.h)*(2.6+fl/2),bob+.8,q.z-Math.sin(q.h)*(2.6+fl/2));q.f.rotation.y=-q.h;q.sh.position.set(q.x,.15,q.z);q.sh.visible=!q.cor;if(q.lp)q.sh.scale.setScalar(.01);q.sh.rotation.y=-q.h;if(!q.lp)q.sh.scale.setScalar(1/(1+q.y*.04))});
   const fx=Math.cos(me.h),fz=Math.sin(me.h);camH+=angd(me.h,camH)*Math.min(1,.07*60*(1/60+.001)*1.4+.04);const cx=Math.cos(camH),cz=Math.sin(camH);
-  const sx=shake>0?(Math.random()-.5)*.9:0;cam.position.set(me.x-cx*21+sx,10.5+me.y*.85,me.z-cz*21);cam.lookAt(me.x+cx*14,2+me.y*.6,me.z+cz*14);cam.fov=62+Math.min(20,me.v*.2+(me.boost>0?8:0));cam.updateProjectionMatrix();if(me.lp){const lp=me.lp,fx_=Math.cos(lp.h),fz_=Math.sin(lp.h),cxl=lp.x0+fx_*LK*.5,czl=lp.z0+fz_*LK*.5;cam.position.set(cxl-Math.sin(lp.h)*52-fx_*8,LR+3,czl+Math.cos(lp.h)*52-fz_*8);cam.lookAt(cxl,LR*.95,czl);cam.fov=48;cam.updateProjectionMatrix()}
-  {const sea=!!(me.cor&&me.cor.s.type==="sea");if(sea!==lastSea){lastSea=sea;if(GR)GR.visible=!sea;scene.background=new T.Color(sea?"#1f7fb0":"#f0b27a");scene.fog=sea?new T.Fog("#1f7fb0",12,190):null}bubs.forEach(b=>{b.m.position.y=-33+((tm*.12+b.s)%1)*33});items.forEach(it=>{if(!it.got&&it.ty==="sea")it.m.rotation.y=tm*2})}
+  const sx=shake>0?(Math.random()-.5)*.9:0;cam.position.set(me.x-cx*21+sx,10.5+me.y*.95,me.z-cz*21);cam.lookAt(me.x+cx*14,2+me.y*.95,me.z+cz*14);cam.fov=62+Math.min(20,me.v*.2+(me.boost>0?8:0));cam.updateProjectionMatrix();if(me.lp){const lp=me.lp,fx_=Math.cos(lp.h),fz_=Math.sin(lp.h),cxl=lp.x0+fx_*LK*.5,czl=lp.z0+fz_*LK*.5;cam.position.set(cxl-Math.sin(lp.h)*52-fx_*8,LR+3,czl+Math.cos(lp.h)*52-fz_*8);cam.lookAt(cxl,LR*.95,czl);cam.fov=48;cam.updateProjectionMatrix()}
+  {const sea=!!(me.cor&&me.cor.s.type==="sea");if(sea!==lastSea){lastSea=sea;if(GR)GR.visible=!sea;scene.background=new T.Color(sea?"#3aa8e0":"#f0b27a");scene.fog=sea?new T.Fog("#3aa8e0",40,380):null}bubs.forEach(b=>{b.m.position.y=-33+((tm*.12+b.s)%1)*33});items.forEach(it=>{if(!it.got&&it.ty==="sea")it.m.rotation.y=tm*2})}
   if(window.DBGCAM){cam.position.set(me.x,26,me.z+.01);cam.lookAt(me.x,0,me.z)}
   ren.render(scene,cam);
   if(me.boost>0||me.v>52){c.save();c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=2.5;for(let i=0;i<22;i++){const a=hs(i,Math.floor(tm*14))*6.2832,r0=120+hs(i,7+Math.floor(tm*14))*90,r1=r0+60+hs(i,3)*90;c.beginPath();c.moveTo(PN.W/2+Math.cos(a)*r0*1.5,PN.H/2+Math.sin(a)*r0);c.lineTo(PN.W/2+Math.cos(a)*r1*1.5,PN.H/2+Math.sin(a)*r1);c.stroke()}c.restore()}
@@ -141,6 +147,7 @@ PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours 
   const pt=place+"/4";c.textAlign="right";c.font="800 40px system-ui";c.strokeText(pt,PN.W-14,44);c.fillText(pt,PN.W-14,44);
   c.textAlign="left";c.font="800 24px system-ui";let ch="";for(let i=0;i<3;i++)ch+=i<Math.floor(me.ch)?"⚡":"▫️";c.strokeText(ch,14,PN.H-16);c.fillText(ch,14,PN.H-16);
   c.textAlign="right";c.font="800 24px system-ui";let am="";for(let i=0;i<3;i++)am+=i<Math.floor(ammo)?"🚀":"▫️";c.strokeText(am,PN.W-14,PN.H-16);c.fillText(am,PN.W-14,PN.H-16);
+  if(me.cor&&window.__nx&&!window.__nx.got){const it=window.__nx,dx=it.x-me.x,dz=it.z-me.z,fw=dx*Math.cos(me.h)+dz*Math.sin(me.h),lt=dx*Math.sin(me.h)-dz*Math.cos(me.h),dy=it.y-me.y;const W2=PN.W/2;c.save();c.font="800 30px system-ui";c.textAlign="center";c.fillStyle="#fff";c.strokeStyle="#000";c.lineWidth=4;let ar="";if(Math.abs(lt)>3)ar+=lt>0?"◀ ":" ▶";if(Math.abs(dy)>3)ar+=dy>0?"▲":"▼";if(!ar)ar="● tout droit";const tx=W2,ty=62;c.strokeText(ar+" "+(it.ty==="fly"?"anneau":"perle"),tx,ty);c.fillText(ar+" "+(it.ty==="fly"?"anneau":"perle"),tx,ty);c.restore()}
   c.textAlign="center";c.font="800 22px system-ui";const sp=Math.round(me.v*4.5)+" km/h";c.strokeText(sp,PN.W/2,PN.H-14);c.fillText(sp,PN.W/2,PN.H-14);
   /* mini-carte */
   const mx=PN.W-100,my=70,sc=.125;c.globalAlpha=.8;c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();for(let i=0;i<=N;i+=3){const p=S[i%N];const X=mx+(p.x-64)*sc*.62,Y=my+60+(p.z-160)*sc*.62;i?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke();c.globalAlpha=1;

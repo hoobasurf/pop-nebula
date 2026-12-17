@@ -210,11 +210,11 @@ const todayFR=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"
 const CART_MS=20*60e3,STICK_MS=10*60e3,CART_MAX=3,STICK_MAX=3,COLLECT_AT=500;
 const BAD=["merde","putain","connard","salope","nazi","hitler","pute","enculé","encule","fdp","ntm","pedo"];
 const NEB20=[
-["Océan Mystéria","Perles","Plongée · Exploration"],["Corsaires de Nebula","Pièces d’or","Pirates · Aventure"],["Turbo Circuit","Trophées","Course · Arcade"],["Atelier Robot","Engrenages","Robots · Réflexion"],
-["Soucoupes en Fuite","Petits aliens","Espace · Arcade"],["Gravité","Gemmes","Espace · Réflexe"],["Cascade de Gemmes","Gemmes taillées","Puzzle · Réflexion"],["Rembobine","Fantômes","Puzzle · Temps"],
-["Nova Héros","Graines","Nature · Aventure"],["Pyramide Perdue","Scarabées","Temple · Aventure"],["Citadelle","Blasons","Stratégie · Défense"],["Neige Sauvage","Flocons","Montagne · Réflexes"],
-["Désert Express","Fleurs du désert","Course · Désert"],["Manoir Nocturne","Fantômes","Mystère · Exploration"],["Île au Trésor","Cartes de l’île","Pirates · Chasse"],["Ville Néon","Enseignes néon","Ville · Arcade"],
-["Cieux Mécaniques","Horloges","Vol · Steampunk"],["Duel de Titans","Médailles","Combat · Duel"],["Verger Doré","Fruits dorés","Nature · Gestion"],["Quatuor Élémentaire","Gemmes","Puzzle · Aventure"],["Quête d’Aube","Gemmes d’aube","Aventure · Action"],["Ruée d’Astre","Étoiles","Course · Vitesse"],["Duo Obby 3D","Diamants","Coop · Parcours"]];
+["Deep Blue","Perles","Plongée · Exploration"],["Corsair","Pièces d’or","Pirates · Aventure"],["Turbo","Trophées","Course · Arcade"],["Robo Lab","Engrenages","Robots · Réflexion"],
+["UFO Rush","Petits aliens","Espace · Arcade"],["Gravity","Gemmes","Espace · Réflexe"],["Gem Fall","Gemmes taillées","Puzzle · Réflexion"],["Rewind","Fantômes","Puzzle · Temps"],
+["Nova","Graines","Nature · Aventure"],["Pyramid","Scarabées","Temple · Aventure"],["Citadel","Blasons","Stratégie · Défense"],["Snow Rush","Flocons","Montagne · Réflexes"],
+["Dune","Fleurs du désert","Course · Désert"],["Manor","Fantômes","Mystère · Exploration"],["Treasure","Cartes de l’île","Pirates · Chasse"],["Neon City","Enseignes néon","Ville · Arcade"],
+["Sky Gears","Horloges","Vol · Steampunk"],["Titan Duel","Médailles","Combat · Duel"],["Orchard","Fruits dorés","Nature · Gestion"],["Quartet","Gemmes","Puzzle · Aventure"],["Dawn Quest","Gemmes d’aube","Aventure · Action"],["Astro Run","Étoiles","Course · Vitesse"],["Duo Obby","Diamants","Coop · Parcours"]];
 const RAR=[0,1,2,3,1,2,0,3,1,2,4,1,0,3,2,4,3,5,2,5,5,4,4];
 /* catalogue : 20 vrais jeux */
 games.length=0;

@@ -416,7 +416,7 @@ function pcEndDrag(e){
   const s=pcDragState;if(!s||e.pointerId!==s.pid)return;
   if(!s.drag){
    const dx=e.clientX-s.x,dy=e.clientY-s.y;
-   const up=dy<-8&&Math.abs(dy)>Math.abs(dx)*.8;
+   const up=dy<-8&&Math.abs(dy)>Math.abs(dx)*.8&&!list.classList.contains("grid");
    const mouse=s.type==="mouse"&&Math.hypot(dx,dy)>6;
    if(up||mouse)pcStartDrag(e);
    else if(s.type!=="mouse"&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){const L=$("dockList");if(L){L.scrollLeft-=e.clientX-(s.lx==null?s.x:s.lx);s.scrolled=true}}
