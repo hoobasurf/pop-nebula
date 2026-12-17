@@ -4,7 +4,7 @@
 const GOB=["..gg..","gggggg","gkggkg","gggggg",".rrrr.","rrrrrr",".r..r.","gg..gg"],OGR=["..LLLL..",".LLLLLL.","LLkLLkLL","LLLLLLLL","nnnnnnnn","nnnnnnnn","nn.nn.nn","LL....LL"],ARC=["..yy..",".yyyy.","owwwwo",".oggo.","bbbbbb","b.bb.b",".b..b.","nn..nn"];
 const LY=[34,58,82];let lane,foes,arrows,cd,tF,inv;
 function reset(){ART.lives=3;lane=1;foes=[];arrows=[];cd=0;tF=1;inv=0}
-ART.init({title:"Citadelle",help:"<b>▲ ▼</b> = changer de couloir. <b>A</b> = tirer.<br>Arrête les gobelins (1 point) et les ogres, plus costauds (2 points), avant qu’ils touchent le mur !",
+ART.init({title:"Citadelle",help:"<b>▲ ▼</b> couloir · <b>A</b> tirer<br>Arrête les ennemis.",
 onStart:reset,onAct(){if(cd<=0){arrows.push({x:30,l:lane});cd=.32}},
 onUpdate(dt){const k=PN.keys;if(ART.edge("up",k.up))lane=Math.max(0,lane-1);if(ART.edge("down",k.down))lane=Math.min(2,lane+1);cd-=dt;
  tF-=dt;if(tF<=0){tF=Math.max(.55,1.5-PN.t/50);const og=Math.random()<.2+Math.min(.2,PN.t/200);foes.push({x:186,l:Math.random()*3|0,hp:og?3:1,og,v:(og?9:16)+Math.min(14,PN.t/8)+Math.random()*6})}

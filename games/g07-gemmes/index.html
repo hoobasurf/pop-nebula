@@ -14,7 +14,7 @@ function act(){if(st!=="idle")return;const x2=cx<C-1?cx+1:cx-1;sw(cx,cy,x2,cy);c
 const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}
 function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}
 function gemP(c,v,mk){if(mk)ART.glow(c,0,0,10,"rgba(255,255,255,A)",.9);ksp(c,["gem_red","gem_blue","gem_green","gem_yellow","gem_purple"][v],0,-.2,CS*.96,CS*.96)}
-ART.init({title:"Cascade de Gemmes",help:"<b>Croix</b> = déplacer le curseur. <b>A</b> = échanger la gemme avec sa voisine de droite.<br>Aligne 3 gemmes ou plus : 1 point (les cascades comptent) et +2 secondes.",
+ART.init({title:"Cascade de Gemmes",help:"Croix = curseur · <b>A</b> échanger<br>Aligne 3 gemmes.",
 onStart:reset,onAct:act,
 onUpdate(dt){const k=PN.keys;if(ART.edge("left",k.left))cx=Math.max(0,cx-1);if(ART.edge("right",k.right))cx=Math.min(C-1,cx+1);if(ART.edge("up",k.up))cy=Math.max(0,cy-1);if(ART.edge("down",k.down))cy=Math.min(RW-1,cy+1);
  tl-=dt;ART.top=Math.max(0,Math.ceil(tl))+" s";if(tl<=0){PN.over("Temps écoulé !");return}

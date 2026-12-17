@@ -33,7 +33,7 @@ function topAt(x){const c=cols[Math.floor(x/T)];return c?c.gy*T:null}
 function hurt(){if(inv>0)return;lives--;inv=1.5;hurtFlash=.25;p.vy=-110;kb=.25;if(lives<=0)PN.over("Explorateur épuisé !")}
 function jump(){jbuf=.16}
 function boom(x,y,c){for(let i=0;i<7;i++)parts.push({x,y,vx:PN.rand(-40,40),vy:PN.rand(-60,-10),t:.5,c})}
-PN.init({title:"Pyramide Perdue",help:"<b>◀ ▶</b> = avancer. <b>A</b> (ou ▲) = sauter.<br>Ramasse les <b>scarabes</b> et saute sur les scorpions : 1 point chacun. Évite les cactus et les trous !",
+PN.init({title:"Pyramide Perdue",help:"<b>◀ ▶</b> avancer · <b>A</b> sauter<br>Prends les scarabes.",
 onStart:reset,onAct:jump,
 onUpdate(dt){const k=PN.keys;if(k.up&&!upPrev)jump();upPrev=k.up;
  while(gc<(camX+BW)/T+40)chunk();

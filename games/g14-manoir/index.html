@@ -96,7 +96,7 @@ function finishSearch(){const s=pend;pend=null;if(!s)return;found[s.id]=1;
  if(s.item){giveItem(s.item);toast="Tu trouves : "+IT[s.item].e+" "+IT[s.item].n+" !";toastT=2.4;try{PNM.sfx("life")}catch(e){}if(window.G3)G3.pick(s.x,6,"#9dffb4")}
  else if(s.coin){PN.score+=1;toast="Une pièce !";toastT=1.2;try{PNM.sfx("coin")}catch(e){}if(window.G3)G3.pick(s.x,6,"#ffe45a")}
  else{toast="Rien ici…";toastT=1.2}}
-PN.init({title:"Village",help:"Promène-toi dans le village.<br><b>Croix</b> : se déplacer · <b>A</b> ou <b>B</b> : parler, fouiller, ouvrir.<br>Entre dans les <b>maisons</b> par leur porte, parle aux habitants et suis leurs <b>indices</b> pour trouver les objets… jusqu'au trésor de la tour !",
+PN.init({title:"Village",help:"Croix = bouger · <b>A</b> parler / ouvrir<br>Suis les indices jusqu'au trésor.",
  onStart(){PN.noWorldTint=true;PN.score=0;S=null;F={};inv=[];found={};won=false;dlg=null},
  onAct(){if(dlg){advance();return}interact()},onB(){if(dlg){advance();return}interact()},
  onUpdate(dt){PN.t=0;if(!S){if(window.G3&&G3.ready&&G3.ready()){enter("w",100,132);toast="Va parler à Léa !";toastT=4}return}

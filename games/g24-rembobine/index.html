@@ -46,7 +46,7 @@ function step(){const k=demo?DK:PN.keys;L.plates.forEach(q=>{if(pressed(q))q.h=4
   rec.push([p.x,p.y,p.f,p.on?(Math.abs(p.vx)>8?1:0):2]);tick++;
   const c=Math.floor(p.x/GT),r=Math.floor((p.y-3)/GT);if(r>=0&&r<ROWS&&gr[r][c]==="^"){die();return}
   if(Math.abs(p.x-(L.exit*GT+4))<7&&p.on){try{PNM.sfx("life")}catch(e){}if(LV<3){PN.score+=3;toast="Salle "+(LV+2)+" !";toastT=2;loadLevel(LV+1)}else{PN.score+=5;PN.over("Bravo, maître du temps !")}return 1}}
-PN.init({title:"Rembobine",help:"<b>◀ ▶</b> marcher · <b>A</b> sauter · <b>B</b> rembobiner<br>Ta version d'avant devient un <b>fantôme</b> qui refait tes gestes.<br>Pose-le sur une plaque : la porte reste ouverte !<br>Atteins le portail violet.",
+PN.init({title:"Rembobine",help:"<b>◀ ▶</b> marcher · <b>A</b> sauter · <b>B</b> rembobiner<br>Ton fantôme ouvre les portes.",
  onStart(){PN.noWorldTint=true},onAct(){if(demo){endDemo();return}jbuf=.14},onB(){if(demo){endDemo();return}if(L)rewind()},
  onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
   const k=PN.keys;if(k.up&&!upPrev)jbuf=.14;upPrev=k.up;deadT-=dt;if(demo)runDemo(dt);acc+=Math.min(dt,.05);

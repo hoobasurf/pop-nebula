@@ -6,7 +6,7 @@ let y,vy,items,tI,inv,dist;
 function reset(){ART.lives=3;y=GY;vy=0;items=[];tI=.8;inv=0;dist=0}
 const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}
 function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}
-ART.init({title:"Désert Express",help:"<b>A</b> ou <b>▲</b> = sauter par-dessus les caisses. <b>▼</b> = se baisser sous les vautours.<br>Ramasse les <b>gemmes rouges du désert</b> (1 point).",
+ART.init({title:"Désert Express",help:"<b>A</b> / <b>▲</b> sauter · <b>▼</b> se baisser<br>Prends les gemmes.",
 onStart:reset,onAct(){if(y>=GY)vy=-150},
 onUpdate(dt){const k=PN.keys,sp=62+Math.min(55,PN.t*.9);dist+=sp*dt;if(ART.edge("up",k.up)&&y>=GY)vy=-150;vy+=480*dt;y=Math.min(GY,y+vy*dt);if(y>=GY)vy=0;inv-=dt;
  const duck=k.down&&y>=GY,h=duck?7:12;

@@ -270,7 +270,7 @@ function order(){return FIGHTERS.map((f,i)=>i).filter(i=>i!==G.pi)}
 function selectChange(d){if(G.phase!=="select")return;G.sel=(G.sel+d+FIGHTERS.length)%FIGHTERS.length;showSel();try{PNM.sfx("coin")}catch(e){}}
 function showSel(){fighters.forEach((f,i)=>{f.wrap.visible=i===G.sel;f.sh.visible=i===G.sel;if(i===G.sel){f.wrap.position.set(0,0,0);f.sh.position.set(0,.12,1);f.rot=0;f.grp.rotation.y=.3;f.cur="";play(f,"Idle_A",1)}})}
 let selKeyPrev=0,t3=0;
-PN.init({title:"Duel",help:"Tournoi contre 4 adversaires, 2 manches gagnantes chacun.<br><b>◀ ▶</b> avancer / reculer · <b>▲</b> sauter · <b>▼</b> parer<br><b>A</b> poing · <b>B</b> pied · <b>X</b> spécial (barre jaune) · <b>Y</b> esquive<br>Enchaîne les coups pour faire des combos !",
+PN.init({title:"Duel",help:"<b>◀ ▶</b> bouger · <b>▲</b> sauter · <b>▼</b> parer<br><b>A</b> poing · <b>B</b> pied · <b>X</b> spécial · <b>Y</b> esquive",
  onStart(){PN.noWorldTint=true;G.opp=0;G.wins=0;G.theme=0;P=null;C=null;if(ready){G.phase="select";G.sel=Math.min(G.sel,FIGHTERS.length-1);setTheme(0);showSel()}else G.phase="load"},
  onAct(){btn("A")},onB(){btn("B")},onBtn(b){btn(b)},
  onUpdate(dt){if(!okInit)okInit=initGL();if(!okInit)return;

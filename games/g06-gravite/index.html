@@ -28,7 +28,7 @@ function loadLevel(n){LV=n;L=LEVELS[n];gr=L.g.map(r=>r.slice());L.gems.forEach(g
  p={x:cp0.x,y:96,vx:0,vy:0,on:true,f:1};camX=0;toast=L.hint;toastT=4;if(window.G3&&G3.rebuild)G3.rebuild()}
 function respawn(){p.x=cp0.x;p.y=cp0.y;p.vx=p.vy=0;gdir=1;shake=.3;deadT=.5;try{PNM.sfx("hit")}catch(e){}}
 function flip(){if(deadT>0)return;if(p.on||coy>0){gdir=-gdir;p.on=false;coy=0;p.vy=gdir*20;try{PNM.sfx("jump")}catch(e){}}}
-PN.init({title:"Gravité",help:"Un seul pouvoir : <b>retourner la gravité</b>.<br><b>◀ ▶</b> marcher · <b>A</b> ou <b>B</b> = retourner le monde<br>Marche au sol ou au plafond pour éviter les pièges.<br>Atteins le portail violet !",
+PN.init({title:"Gravité",help:"<b>◀ ▶</b> marcher · <b>A</b> retourner la gravité<br>Va au portail violet.",
  onStart(){PN.noWorldTint=true},onAct(){flip()},onB(){flip()},
  onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
   const k=PN.keys;if((k.up||k.down)&&!downPrev)flip();downPrev=k.up||k.down;

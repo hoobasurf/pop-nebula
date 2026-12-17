@@ -59,7 +59,7 @@ function usePower(){const h=HEROES[cur],pc=Math.floor(p.x/GT);let did=false;
  fx.push({k:"burst",x:p.x,y:p.y-6,col:h.col,t:0})}
 function sw(i){if(i===cur||i<0||i>3)return;cur=i;fx.push({k:"burst",x:p.x,y:p.y-6,col:HEROES[i].col,t:0});toast=HEROES[i].name+" : "+HEROES[i].pow;toastT=2.2;try{PNM.button()}catch(e){}}
 /* ---------- boucle de jeu ---------- */
-PN.init({map:{A:"A",B:"A",X:"A",Y:"B"},title:"Quatuor Élémentaire",help:"4 héros, 4 couleurs, 4 pouvoirs.<br><b>◀ ▶</b> courir · <b>A</b> ou <b>B</b> sauter · <b>Y</b> pouvoir<br><b>▼</b> (ou touche un portrait) = changer de héros.<br>Brûle, gèle, fais pousser, allume… et atteins le portail !",
+PN.init({map:{A:"A",B:"A",X:"A",Y:"B"},title:"Quatuor Élémentaire",help:"<b>◀ ▶</b> courir · <b>A</b> sauter · <b>Y</b> pouvoir<br><b>▼</b> changer de héros.",
  onStart(){PN.ownMusic=true;PN.noWorldTint=true;if(window.G3&&G3.ready&&G3.ready())loadLevel(0);else{LV=-1}},
  onAct(){jbuf=.14},onB(){usePower()},
  onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;

@@ -96,7 +96,7 @@ function gen(){genN++;const d=Math.min(1,(genN+Math.floor(LV/4)*20+(LV%4)*6)/30)
  genX+=w;gy=ny}
 function hurt(msg){if(inv>0)return;try{PNM.sfx("hit")}catch(e){}ART.hurt(msg);inv=1.4;ART.shake=.25}
 const PK='';
-ART.init({title:"Nova Héros",help:"<b>◀ ▶</b> = courir. <b>A</b> ou <b>▲</b> = sauter · <b>B</b> ou <b>F</b> = boule de feu 🔥<br>En avion : <b>◀ ▶ ▲ ▼</b> = piloter le dirigeable, <b>A</b>/<b>B</b> = canon.<br>Ramasse les <b>pièces</b>, <b>écrase</b> les blobs. Évite les piques et le vide !<br>"+PK+"<small>Décor : Quaternius (CC0)</small>",
+ART.init({title:"Nova Héros",help:"<b>◀ ▶</b> courir · <b>A</b> sauter · <b>B</b> feu 🔥<br>Prends les pièces."+PK+"<small>Décor : Quaternius (CC0)</small>",
 onStart(){reset();try{PNM.button();PNM.start(MUSN[LV%4])}catch(e){}},onAct(){if(mode==="fly")fireShip();else hero.jb=.14},onB(){if(mode==="fly"){fireShip();return}if(fcd>0||fbs.length>=3)return;fcd=.28;fbs.push({x:hero.x+face*9,y:hero.y-9,vx:face*170+hero.vx*.3,vy:-25,l:1.8});try{PNM.sfx("fire")}catch(e){}},
 onUpdate(dt){if(hstop>0){hstop-=dt;return}if(mode==="fly"){flyUpdate(dt);return}
  const k=PN.keys;ax=k.right-k.left;if(ax)face=ax;{const tv=ax*(88+Math.min(LV,8)*3),ac=(ax&&(hero.vx===0||Math.sign(hero.vx)===ax)?650:1100)*dt;hero.vx+=Math.max(-ac,Math.min(ac,tv-hero.vx));if(!ax&&Math.abs(hero.vx)<3)hero.vx=0}

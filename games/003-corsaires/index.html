@@ -37,7 +37,7 @@ function hurt(){if(inv>0)return;hp--;inv=1.2;shake=.3;puff(ship.x,ship.z,"#ffb04
 function broad(){if(fireC>0)return;fireC=.9;for(const s of[-1,1])for(let i=-1;i<=1;i++)fire(ship.x+Math.cos(ship.h+s*1.57)*2+Math.cos(ship.h)*i*2.5,ship.z+Math.sin(ship.h+s*1.57)*2+Math.sin(ship.h)*i*2.5,ship.h+s*1.57+i*.05,62,1);puff(ship.x,ship.z,"#eee",6,8,2.4)}
 function front(){if(fireA>0)return;fireA=.45;fire(ship.x+Math.cos(ship.h)*6,ship.z+Math.sin(ship.h)*6,ship.h,70,1);puff(ship.x+Math.cos(ship.h)*6,ship.z+Math.sin(ship.h)*6,"#eee",3,6,2.4)}
 function angd(a,b){let d=a-b;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d}
-PN.init({title:"Corsaires",help:"Coule tous les navires ennemis !<br><b>◀ ▶</b> tourner · <b>▲ ▼</b> vitesse<br><b>B</b> = bordée (canons des 2 côtés) · <b>A</b> = canon avant<br>Ramasse les <b>coffres</b> 🪙 et les <b>tonneaux</b> 🛢️ (réparent).",
+PN.init({title:"Corsaires",help:"<b>◀ ▶</b> tourner · <b>▲ ▼</b> vitesse<br><b>A</b> canon · <b>B</b> bordée",
  onStart(){PN.noWorldTint=true;reset()},onAct(){front()},onB(){broad()},
  onUpdate(dt){PN.t=0;if(!ready||!ship)return;tm+=dt;fireC-=dt;fireA-=dt;inv-=dt;shake=Math.max(0,shake-dt);toastT-=dt;const k=PN.keys;
   ship.h+=((k.right?1:0)-(k.left?1:0))*1.9*dt;const tv=k.up?30:k.down?9:18;ship.v+=(tv-ship.v)*Math.min(1,dt*2);

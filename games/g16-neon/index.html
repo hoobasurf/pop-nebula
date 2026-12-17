@@ -6,7 +6,7 @@ let trail,dir,nd,len,sign,tm,boost,wins;
 function newSign(){let x,y;do{x=Math.random()*GW|0;y=Math.random()*GH|0}while(trail.some(t=>t.x===x&&t.y===y));sign={x,y,c:Math.random()*4|0}}
 function reset(){ART.lives=3;trail=[{x:8,y:8}];dir=1;nd=1;len=6;tm=0;boost=0;newSign();wins=[];for(let i=0;i<40;i++)wins.push([i*5%GW*6,Math.random()*14|0,Math.random()])}
 const DV=[[0,-1],[1,0],[0,1],[-1,0]];
-ART.init({title:"Ville Néon",help:"<b>Croix</b> = tourner. <b>A</b> = turbo un instant.<br>Avale les <b>enseignes</b> (1 point, la traînée s’allonge). Murs et traînée = danger !",
+ART.init({title:"Ville Néon",help:"Croix = tourner · <b>A</b> turbo<br>Évite les murs et ta traînée.",
 onStart:reset,onAct(){boost=.6},
 onUpdate(dt){const k=PN.keys;if(ART.edge("up",k.up)&&dir!==2)nd=0;if(ART.edge("right",k.right)&&dir!==3)nd=1;if(ART.edge("down",k.down)&&dir!==0)nd=2;if(ART.edge("left",k.left)&&dir!==1)nd=3;
  boost-=dt;tm-=dt;const st=Math.max(.07,.15-PN.t/400)*(boost>0?.5:1);if(tm>0)return;tm=st;dir=nd;const h=trail[trail.length-1],nx=h.x+DV[dir][0],ny=h.y+DV[dir][1];

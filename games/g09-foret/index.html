@@ -8,7 +8,7 @@ function free(x,y,m){return trees.every(t=>Math.hypot(t.x-x,t.y-y)>t.r+m)}
 function reset(){ART.lives=3;trees=[];for(let i=0;i<11;i++){let x,y,n=0;do{x=PN.rand(14,166);y=PN.rand(24,104);n++}while(n<30&&(Math.hypot(x-90,y-60)<22||trees.some(t=>Math.hypot(t.x-x,t.y-y)<22)));trees.push({x,y,r:5,v:i%2})}
  p={x:90,y:60,f:1};wolves=[];seeds=[];inv=0;dash=0;cd=0;tW=3;wolves.push({x:20,y:20,d:0});for(let i=0;i<3;i++)newSeed()}
 function newSeed(){let x,y,n=0;do{x=PN.rand(12,168);y=PN.rand(18,104);n++}while(n<40&&(!free(x,y,6)||Math.hypot(x-p.x,y-p.y)<40));seeds.push({x,y})}
-ART.init({title:"Forêt des Brumes",help:"Le brouillard cache tout. <b>Croix</b> = bouger, <b>A</b> = foncer.<br>Trouve les <b>lucioles</b> (1 point). Les yeux rouges, ce sont les loups !",
+ART.init({title:"Forêt des Brumes",help:"Croix = bouger · <b>A</b> foncer<br>Trouve les lucioles, fuis les loups.",
 onStart:reset,onAct(){if(cd<=0){dash=.16;cd=1.2}},
 onUpdate(dt){const k=PN.keys,dx=k.right-k.left,dy=k.down-k.up;const sp=(dash>0?120:42);const n=Math.hypot(dx,dy)||1;moving=dx||dy;
  let nx=p.x+dx/n*sp*dt,ny=p.y+dy/n*sp*dt;nx=Math.max(6,Math.min(174,nx));ny=Math.max(14,Math.min(110,ny));if(free(nx,p.y,3))p.x=nx;if(free(p.x,ny,3))p.y=ny;if(dx)p.f=dx;

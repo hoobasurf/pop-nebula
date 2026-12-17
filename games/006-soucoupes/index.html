@@ -4,7 +4,7 @@ function pic(c,n,x,y,w,h,rot,fx){const m=LI(n);if(!(m.complete&&m.naturalWidth))
 /* Soucoupes en Fuite : tire sur les astéroïdes, récupère les cellules d'énergie */
 let u,rocks,cells,shots,lives,tR,tC,cool,inv;const L=PN.legend?1.35:1;
 function reset(){u={x:120,y:230,vx:0,vy:0};rocks=[];cells=[];shots=[];lives=3;tR=0;tC=2;cool=0;inv=0}
-PN.init({title:"Soucoupes en Fuite",help:"Croix = piloter la soucoupe.<br><b>A</b> = tirer. Détruis les astéroïdes et prends les <b>cellules</b> : 1 point chacun.",
+PN.init({title:"Soucoupes en Fuite",help:"Croix = piloter · <b>A</b> = tirer<br>Prends les cellules.",
 onStart:reset,onAct(){if(cool<=0){shots.push({x:u.x+30,y:u.y});cool=.18}},
 onUpdate(dt){const k=PN.keys;u.vx+=((k.right-k.left)*230-u.vx)*Math.min(1,dt*7);u.vy+=((k.down-k.up)*230-u.vy)*Math.min(1,dt*7);u.x=Math.max(40,Math.min(680,u.x+u.vx*dt));u.y=Math.max(30,Math.min(430,u.y+u.vy*dt));cool-=dt;inv-=dt;
  tR-=dt;if(tR<=0){tR=Math.max(.45,.95-PN.t/100)/L;rocks.push({x:760,y:PN.rand(30,430),v:PN.rand(120,200)*L,r:PN.rand(16,30),a:0,w:PN.rand(-2,2)})}

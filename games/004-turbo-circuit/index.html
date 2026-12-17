@@ -95,7 +95,7 @@ function nearest(c){let best=1e9,bi=c.idx;for(let d=-8;d<=30;d++){const i=(c.idx
 function angd(a,b){let d=a-b;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d}
 function resetRace(){ammo=3;mis=[];boom=[];state="count";cd=3.99;fin=0;toast="";toastT=0;shake=0;PN.score=0;if(ready&&ren)buildWorld()}
 function finishCheck(c){if(c.fin)return;if(c.tot>=LAPS*N){c.fin=++fin;if(c.me){const pts=[0,12,8,5,2][c.fin];PN.score+=pts;const msg=c.fin===1?"1ère place ! 🏆":c.fin+"e place";setTimeout(()=>PN.over(msg+" — Score : "+PN.score),1400);toast=msg;toastT=3}}}
-PN.init({title:"Turbo Circuit",help:"Course d'aéroglisseurs sur Mars : 3 tours contre 3 pilotes !<br><b>◀ ▶</b> te décale sur la piste (la direction est automatique) · <b>▼</b> frein<br><b>A</b> = turbo ⚡ (3 charges) · <b>B</b> = missile 🚀 (vise le pilote devant) · fonce (assez vite !) dans un <b>grand huit</b> pour faire le looping. · roule sur les <b>pastilles jaunes</b> pour en gagner.<br>Fonce dans les <b>grands huits</b> : looping garanti !",
+PN.init({title:"Turbo Circuit",help:"<b>◀ ▶</b> tourner · <b>▼</b> frein<br><b>A</b> turbo ⚡ · <b>B</b> missile 🚀<br>Grande rampe = vol ou plongée : suis la flèche !",
  onStart(){PN.noWorldTint=true;resetRace()},onAct(){turbo()},onB(){missile(me)},
  onUpdate(dt){PN.t=0;if(!ready||!ren||!cars.length)return;tm+=dt;toastT-=dt;shake=Math.max(0,shake-dt);
   if(state==="count"){const _p=Math.ceil(cd);cd-=dt;if(Math.ceil(cd)!==_p&&cd>0){try{PNM.sfx("beep")}catch(e){}}if(cd<=0){state="go";toast="GO !";toastT=1;try{PNM.sfx("go")}catch(e){}}else return}

@@ -59,7 +59,7 @@ function caught(){if(inv>0)return;hp--;inv=1.5;flash=.5;alert_=0;try{PNM.sfx("hi
  if(hp<=0){PN.over("Capturé… Score : "+PN.score);return}pos.x=L.start[0];pos.z=L.start[1];toast="Repéré ! Retour au départ";toastT=1.5}
 function reset(){hp=3;tm=0;lvI=0;inv=0;flash=0;dcd=0;ecd=0;dash=0;emp=0;PN.score=0;if(ren&&ready)buildLevel(0)}
 function seen(x,z,ang,half,range){const dx=pos.x-x,dz=pos.z-z,d=Math.hypot(dx,dz);if(d>range||d<.1)return false;let da=Math.atan2(dz,dx)-ang;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;if(Math.abs(da)>half&&d>7)return false;return los(x,z,pos.x,pos.z)}
-PN.init({title:"Atelier Robot",help:"Infiltre l'usine : ramasse tous les <b>cristaux</b> sans te faire voir, puis file à la <b>sortie rouge</b> !<br><b>◀ ▶ ▲ ▼</b> bouge · <b>A</b> = ruée rapide<br><b>B</b> = impulsion : étourdit les rovers proches 3 s.<br>Cache-toi derrière les caisses et machines.",
+PN.init({title:"Atelier Robot",help:"<b>◀ ▶ ▲ ▼</b> bouger · <b>A</b> ruée · <b>B</b> impulsion<br>Prends les cristaux, file à la sortie rouge.",
  onStart(){PN.noWorldTint=true;reset()},
  onAct(){if(dcd<=0){dash=.28;dcd=1.8;try{PNM.sfx("jump")}catch(e){}}},
  onB(){if(ecd<=0){ecd=7;emp=.6;ro.forEach(r=>{if(Math.hypot(r.x-pos.x,r.z-pos.z)<42)r.stun=3.2});tu.forEach(r=>{if(Math.hypot(r.x-pos.x,r.z-pos.z)<42)r.stun=3.2});try{PNM.sfx("life")}catch(e){}}},

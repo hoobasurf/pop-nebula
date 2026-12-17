@@ -7,7 +7,7 @@ function newChest(){let x,y;do{x=PN.rand(22,158);y=PN.rand(26,98)}while(Math.hyp
 function reset(){p={x:90,y:60,f:1};holes=[];tl=40;cd=0;shake=0;crabs=[{x:30,y:40,d:1},{x:140,y:80,d:-1}];newChest();ART.msg="Creuse avec A !"}
 const KP="../common/kenney/",KI={};function kpi(n){return KI[n]||(KI[n]=Object.assign(new Image(),{src:KP+n+".png"}))}
 function ksp(c,n,x,y,w,h,fx){const m=kpi(n);if(!(m.complete&&m.naturalWidth))return;if(fx){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(m,-w/2,-h/2,w,h);c.restore()}else c.drawImage(m,x-w/2,y-h/2,w,h)}
-ART.init({title:"Île au Trésor",help:"<b>Croix</b> = bouger. <b>A</b> = creuser.<br>« Brûlant » = tout proche ! Chaque <b>trésor</b> = 1 point et +8 secondes. Les coccinelles te volent du temps.",
+ART.init({title:"Île au Trésor",help:"Croix = bouger · <b>A</b> creuser<br>« Brûlant » = tout proche !",
 onStart:reset,onAct(){if(cd>0)return;cd=.4;const d=Math.hypot(chest.x-p.x,chest.y-p.y);
  if(d<11){PN.score++;tl+=8;ART.msg="Trésor trouvé !";holes.push({x:p.x,y:p.y,t:1});newChest()}else{holes.push({x:p.x,y:p.y});ART.msg=d<25?"Brûlant !":d<45?"Chaud":d<75?"Tiède":"Froid…"}},
 onUpdate(dt){const k=PN.keys,dx=k.right-k.left,dy=k.down-k.up,n=Math.hypot(dx,dy)||1;p.x=Math.max(14,Math.min(166,p.x+dx/n*46*dt));p.y=Math.max(20,Math.min(104,p.y+dy/n*46*dt));if(dx)p.f=dx;cd-=dt;shake-=dt;

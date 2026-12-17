@@ -29,7 +29,7 @@ function respawn(msg){p.x=cp0.x;p.y=cp0.y;p.vx=p.vy=0;oxy=Math.max(oxy,70);deadT
 function pulse(){if(pulseCD>0||deadT>0)return;pulseT=1.1;pulseCD=1.5;try{PNM.sfx("jump")}catch(e){}
  L.corals.forEach(k=>{if(k.lit)return;const dx=k.c*GT+4-p.x,dy=(k.r+.5)*GT-p.y;if(Math.hypot(dx,dy)<70){k.lit=true;PN.score+=1;G3.coral(k);try{PNM.sfx("coin")}catch(e){}
    L.gates.forEach(g=>{if(!g.open&&g.cor.every(i=>L.corals[i].lit)){g.open=true;G3.gate(g);toast="La porte s'ouvre !";toastT=2;try{PNM.sfx("life")}catch(e){}}})}})}
-PN.init({title:"Ocean Mysteria",help:"Tu plonges dans des grottes <b>sombres</b>.<br><b>◀ ▶ ▲ ▼</b> nager · <b>A</b> ou <b>B</b> = flash de lampe<br>Une porte rose est fermée ? Nage près des <b>2 coraux bleus</b> qui clignotent, puis appuie sur <b>A</b> : la porte s'ouvre, prends les <b>bulles d'air</b>, évite les oursins et rejoins la surface !",
+PN.init({title:"Ocean Mysteria",help:"<b>◀ ▶ ▲ ▼</b> nager · <b>A</b> lampe<br>Près des coraux bleus, <b>A</b> ouvre la porte.",
  onStart(){PN.noWorldTint=true;PN.score=0;LV=-1},onAct(){pulse()},onB(){pulse()},
  onUpdate(dt){PN.t=0;if(LV<0&&window.G3&&G3.ready&&G3.ready())loadLevel(0);if(LV<0||!L)return;
   const k=PN.keys,sp=46,ac=200;deadT-=dt;inv-=dt;pulseT-=dt;pulseCD-=dt;

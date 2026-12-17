@@ -21,7 +21,7 @@ function gen(){genN++;const d=Math.min(1,genN/30);let ny=gy+[-16,0,0,16,16][Math
  if(Math.random()<.12&&genN>4)items.push({x:x+w*.5,y:sy-10,t:0,k:"heart"});
  genX+=w;gy=ny}
 function hurt(msg){if(inv>0)return;ART.hurt(msg);inv=1.4;ART.shake=.25}
-ART.init({title:"Nova Héros",help:"<b>◀ ▶</b> = courir. <b>A</b> ou <b>▲</b> = sauter.<br>Ramasse les <b>pièces</b>, <b>écrase</b> les blobs. Évite les piques et le vide !<br><small>Dessins : Kenney.nl (CC0)</small>",
+ART.init({title:"Nova Héros",help:"<b>◀ ▶</b> courir · <b>A</b> sauter<br>Prends les pièces.",
 onStart(){reset()},onAct(){hero.jb=.14},
 onUpdate(dt){const k=PN.keys;ax=k.right-k.left;if(ax)face=ax;hero.vx=ax*58;if(k.up)hero.jb=Math.max(hero.jb,.05);
  hero.coy-=dt;hero.jb-=dt;inv-=dt;
