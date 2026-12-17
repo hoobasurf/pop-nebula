@@ -47,7 +47,9 @@ function build(){
   stoneMat=new T.MeshLambertMaterial({map:mkTex("block"),bumpMap:mkTex("block",1),bumpScale:2});
   topMat=new T.MeshLambertMaterial({map:mkTex("sand"),bumpMap:mkTex("sand",1),bumpScale:1});
   cactMat=new T.MeshLambertMaterial({color:"#2fa35c"});
-  {const c=document.createElement("canvas");c.width=4;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,"#58b8f0");gr.addColorStop(.45,"#9ad8f4");gr.addColorStop(.8,"#fbe3b0");gr.addColorStop(1,"#ffd6a0");g.fillStyle=gr;g.fillRect(0,0,4,256);const t=new T.CanvasTexture(c);if(T.SRGBColorSpace)t.colorSpace=T.SRGBColorSpace;scene.background=t}
+  window.PYSKY=[["#58b8f0","#9ad8f4","#fbe3b0","#ffd6a0","#f6dcb0"],["#7a5ad0","#e08ab0","#ffc39a","#ffe0a8","#ffd2a8"],["#241a5a","#4a3a9a","#9a6ac0","#e0a0c0","#b890c8"],["#2a9a8a","#6ad0b8","#d0f0c0","#f8f0b0","#d8eebc"],["#d8602a","#f0a040","#ffd080","#fff0b0","#ffd9a0"],["#0e1a4a","#243a8a","#5a78c8","#a8c0f0","#90a8e0"]];
+  window.pySky=function(lv){const P=PYSKY[((lv||1)-1)%PYSKY.length];const c=document.createElement("canvas");c.width=4;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,P[0]);gr.addColorStop(.45,P[1]);gr.addColorStop(.8,P[2]);gr.addColorStop(1,P[3]);g.fillStyle=gr;g.fillRect(0,0,4,256);const t=new T.CanvasTexture(c);if(T.SRGBColorSpace)t.colorSpace=T.SRGBColorSpace;scene.background=t;if(scene.fog)scene.fog.color.set(P[4]);window._pyLv=lv||1};
+  pySky(1);
   hillMats=["#ecc88a","#e3b772","#d9a65a"].map(c=>new T.MeshLambertMaterial({color:c}));
   hillMats.forEach((m,i)=>m.color.lerp(fogCol,[.5,.3,.12][i]));
   const P=300;[[-210,70,2],[-140,62,5],[-80,56,9]].forEach((o,i)=>{const z=o[0],seg=240,Wd=1100,g=new T.PlaneGeometry(Wd,260,seg,1),pos=g.attributes.position;
@@ -111,7 +113,7 @@ function cells(cx){ /* pyramides et dunes lointaines */
     for(let i=0;i<n;i++){const r=34+hs(c*5+i)*34,h=r*.95,py=new T.Mesh(new T.ConeGeometry(r,h,4),new T.MeshLambertMaterial({color:i?"#d7a45a":"#e6b86c"}));py.rotation.y=Math.PI/4;py.position.set(c*260+30+i*120+hs(c+i)*120,-100+h/2-8,-130-i*40-hs(c*2+i)*40);py.castShadow=false;g.add(py)}
     scene.add(g);cellMap.set(c,g)}}
 
-N.frame=function(){
+N.frame=function(){try{if(window.PN&&PN.lv&&window._pyLv!==PN.lv&&window.pySky&&scene)pySky(PN.lv)}catch(e){}
   try{
     if(!ren){canvas2d=document.getElementById("cv");if(!canvas2d||typeof cols==="undefined"||!cols)return false;wrap=canvas2d.parentNode;
       cvs=document.createElement("canvas");cvs.width=720;cvs.height=460;cvs.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:block;z-index:0";

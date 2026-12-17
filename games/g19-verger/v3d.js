@@ -85,10 +85,10 @@ N.rebuild=function(){
   /* cibles */
   L.tgs.forEach(q=>{const g=new T.Group(),pole=new T.Mesh(new T.CylinderGeometry(.5,.6,q.h+8,6),lamb("#7a5430"));pole.position.y=-(q.h+8)/2;
     const disc=new T.Group();[["#ffffff",4.6],["#e8222f",3.4],["#ffffff",2.2],["#e8222f",1.1]].forEach((r,i)=>{const d=new T.Mesh(new T.CylinderGeometry(r[1],r[1],.6+i*.15,20),lamb(r[0]));d.rotation.x=Math.PI/2;disc.add(d)});
-    g.add(disc);g.userData={disc,pole,q};if(!q.mov){g.add(pole)}else{const rope=new T.Mesh(new T.CylinderGeometry(.15,.15,40,4),lamb("#5a3a1c"));rope.position.y=20+0;g.add(rope)}
+    disc.scale.setScalar(1.5);g.add(disc);g.userData={disc,pole,q};if(!q.mov){g.add(pole)}else{const rope=new T.Mesh(new T.CylinderGeometry(.15,.15,40,4),lamb("#5a3a1c"));rope.position.y=20+0;g.add(rope)}
     g.position.set(q.x,-tgY(q),1);dyn.add(g);tgM.push(g)});
   /* portes, ponts, plateformes */
-  L.obs.forEach((o,i)=>{if(o.type==="gate"){const g=new T.Group();for(let k=0;k<4;k++){const pl=box(3.4,30,3,"#a8743c");pl.position.set(1.5,15,-5+k*3.3);g.add(pl)}const bar=box(3.2,2.4,14,"#6a4424");bar.position.set(1.5,8,0);g.add(bar);const bar2=bar.clone();bar2.position.y=22;g.add(bar2);g.position.set(o.x,-G,0);dyn.add(g);g.userData={o};gateM.push(g)}
+  L.obs.forEach((o,i)=>{if(o.type==="gate"){const g=new T.Group();for(let k=0;k<4;k++){const pl=box(3.4,78,3,"#a8743c");pl.position.set(1.5,39,-5+k*3.3);g.add(pl)}const bar=box(3.2,2.4,14,"#6a4424");bar.position.set(1.5,20,0);g.add(bar);const bar2=bar.clone();bar2.position.y=58;g.add(bar2);g.position.set(o.x,-G,0);dyn.add(g);g.userData={o};gateM.push(g)}
     else{const g=new T.Group(),w=o.x1-o.x0;const n=Math.floor(w/3.2);for(let k=0;k<n;k++){const pl=box(3,1.2,22,k%2?"#b8844c":"#a8743c");pl.position.set(-w/2+1.6+k*(w/n)+.3,0,0);g.add(pl)}
       const rl=box(w,.8,.8,"#6a4424");rl.position.set(0,5,10);g.add(rl);const rl2=rl.clone();rl2.position.z=-10;g.add(rl2);for(let k=0;k<=3;k++){const po=box(.9,5.5,.9,"#6a4424");po.position.set(-w/2+.6+k*(w-1.2)/3,2.5,10);g.add(po);const p2=po.clone();p2.position.z=-10;g.add(p2)}
       g.position.set((o.x0+o.x1)/2,-G,0);g.userData={o};dyn.add(g);platM.push(g)}});
@@ -122,7 +122,7 @@ N.frame=function(){
     hero.mix.timeScale=hero.cur==="Idle_A"?.6:1;hero.mix.update(dt);
     /* décor animé */
     tgM.forEach(g=>{const q=g.userData.q;g.position.y=-tgY(q);g.userData.disc.rotation.y=q.hit?g.userData.disc.rotation.y+dt*9:Math.sin(tnow*2)*.25;g.userData.disc.children.forEach((d,i)=>{if(q.hit)d.material.color.set(i%2?"#4cc260":"#d8ffd8")})});
-    gateM.forEach(g=>{const o=g.userData.o;g.position.y=-G+30*o.open*(o.open>0?1:0);g.visible=o.open<.98});
+    gateM.forEach(g=>{const o=g.userData.o;g.position.y=-G+78*o.open*(o.open>0?1:0);g.visible=o.open<.98});
     platM.forEach(g=>{const o=g.userData.o,e=o.open*o.open*(3-2*o.open);g.visible=o.open>0;g.position.y=-(o.type==="bridge"?G:G+34*(1-e))+.2;if(o.type==="bridge"){g.scale.x=.4+.6*e}else g.scale.x=1});
     starM.forEach(q=>{if(q.mesh){q.mesh.visible=!q.got;q.mesh.rotation.y+=dt*2.6;q.mesh.position.y=-q.y+Math.sin(tnow*2.4+q.x)*.8}});
     /* pommes lancées */
