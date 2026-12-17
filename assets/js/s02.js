@@ -1012,7 +1012,7 @@ async function adminClaim(){const c=prompt("Code admin Nebula");if(!c)return;try
 window.nbAdminClaim=function(){location.href="admin.html"};
 window.nbBack=function(){
  if(NB.cur==="trades"&&(NB.sub||NB.srv)){if(NB.sub)NB.sub=null;else NB.srv=null;return renderServers()}
- const prev=NB.hist.pop()||"home";NB._back=true;go(prev)};
+ NB.hist.length=0;document.body.classList.remove("nb-plus");var _pl=$("nbPlus");if(_pl)_pl.classList.remove("open");go("home")};
 setInterval(()=>{const v=$("trades");if(NB.srv&&NB.srv.ch&&NB.tab==="serv"&&v&&v.classList.contains("active")&&!document.hidden&&!document.activeElement?.matches?.(".sv-feed *"))loadMsgs()},5000);
 
 /* ---------- doubles, amis, échanges ---------- */
