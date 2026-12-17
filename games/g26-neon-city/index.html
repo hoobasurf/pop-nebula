@@ -1,5 +1,5 @@
 <!doctype html><html translate="no" lang="fr"><head><meta name="color-scheme" content="only light"><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>City Rush</title><link rel="stylesheet" href="../common/pn.css"></head><body>
-<script src="../common/three-min.js"></script><script src="../common/pn.js?v=12"></script><script src="../common/music.js?v=4"></script>
+<script src="../common/three-min.js"></script><script src="../common/pn.js?v=12"></script><script src="../common/music.js?v=5"></script>
 <script>
 "use strict";
 /* CITY RUSH — ville de nuit à conduire : livraisons, orbes, trafic. Tout est dessiné en code (aucune image). */
@@ -33,21 +33,32 @@ const IE={x0:LIM+260,x1:LIM+560,z0:-150,z1:150},BNZ=LIM+220,IN={x0:-110,x1:110,z
 function onLand(x,z){if(Math.abs(x)<=LIM&&Math.abs(z)<=LIM)return true;if(x>LIM-2&&x<LIM+262&&Math.abs(z)<11)return true;if(x>=IE.x0&&x<=IE.x1&&z>=IE.z0&&z<=IE.z1)return true;if(z<-LIM+2&&z>-BNZ-2&&Math.abs(x)<11)return true;if(x>=IN.x0&&x<=IN.x1&&z>=IN.z0&&z<=IN.z1)return true;return false}
 let boatG,heliG,planeG;
 let E=null;
-function engInit(){if(E||!PNM.ctx)return;const c=PNM.ctx,out=c.createGain();out.gain.value=0;out.connect(PNM.master);const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=600;lp.connect(out);
- const o1=c.createOscillator(),o2=c.createOscillator();o1.type="sawtooth";o2.type="square";o1.frequency.value=40;o2.frequency.value=20;const g1=c.createGain(),g2=c.createGain();g1.gain.value=.5;g2.gain.value=.5;o1.connect(g1);o2.connect(g2);g1.connect(lp);g2.connect(lp);o1.start();o2.start();
+function engInit(){if(E||!PNM.ctx)return;const c=PNM.ctx,out=c.createGain();out.gain.value=0;out.connect(PNM.master);
+ const N=26,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)im[n]=(1/Math.pow(n,1.1))*(n%2?1:.75);const pw=c.createPeriodicWave(re,im);
+ const sh=c.createWaveShaper(),cv=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;cv[i]=Math.tanh(x*2.4)}sh.curve=cv;
+ const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=700;lp.Q.value=2.2;sh.connect(lp);lp.connect(out);
+ const mk=(det,gv)=>{const o=c.createOscillator();o.setPeriodicWave(pw);o.frequency.value=40;o.detune.value=det;const g=c.createGain();g.gain.value=gv;o.connect(g);g.connect(sh);o.start();return o};
+ const o1=mk(0,.55),o2=mk(9,.45);
  const nb=c.createBufferSource();nb.buffer=PNM.nb;nb.loop=true;const ng=c.createGain();ng.gain.value=0;const nf=c.createBiquadFilter();nf.type="bandpass";nf.frequency.value=800;nf.Q.value=.7;nb.connect(nf);nf.connect(ng);ng.connect(out);nb.start();
  const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=14;lg.gain.value=0;lfo.connect(lg);lg.connect(ng.gain);lfo.start();
- E={c,out,o1,o2,lp,ng,nf,lfo,lg}}
+ E={c,out,o1,o2,lp,ng,nf,lfo,lg,rpm:1000,gear:0}}
+const GM=[0,17,31,47,66,100];
 function engUpdate(){if(!E||!car)return;const t=E.c.currentTime,v=car.v||0,k=PN.keys,V=G.veh,gas=k.up?1:0;let vol=0,f=40,cut=500,nz=0,nfq=800,lf=14,lgn=0;
- if(V===3){vol=0}else if(V===2){vol=.05+Math.min(.1,v/300);f=90+v*3;cut=1200;nz=.02}
- else if(V<2){const r=Math.min(1,v/(VEH[V].top));vol=.10+.10*gas+.06*r;f=34+r*70+gas*10;cut=420+r*1500+gas*400;nz=.01+r*.03;nfq=500+r*900}
- else if(V===4){const r=Math.min(1,v/46);vol=.12+.1*gas;f=28+r*40;cut=380+r*600;nz=.05+r*.1;nfq=400+r*500}
- else if(V===5){vol=.16;f=46+(G.alt>1?8:0);cut=420;nz=.18;nfq=260;lgn=.14;lf=13+Math.min(4,v/12)}
- else{const r=Math.min(1,v/105);vol=.14+.08*r;f=55+r*120;cut=700+r*1800;nz=.04+r*.12;nfq=900+r*1500}
- if(G.over||G.menu||!PN.running)vol=0;E.out.gain.setTargetAtTime(vol*.8,t,.08);E.o1.frequency.setTargetAtTime(f,t,.07);E.o2.frequency.setTargetAtTime(f/2,t,.07);E.lp.frequency.setTargetAtTime(cut,t,.1);E.ng.gain.setTargetAtTime(nz,t,.1);E.nf.frequency.setTargetAtTime(nfq,t,.1);E.lfo.frequency.setTargetAtTime(lf,t,.1);E.lg.gain.setTargetAtTime(lgn,t,.1)}
+ if(V<2){let g=1;while(g<5&&v>GM[g])g++;const lo=GM[g-1],hi=GM[g],fr=Math.max(0,Math.min(1,(v-lo)/(hi-lo)));const rpm=950+fr*3900+gas*350+(g===1?fr*700:0);E.rpm+=(rpm-E.rpm)*.35;
+  f=E.rpm/60*2.2;vol=.17+.1*gas+.05*Math.min(1,v/60);cut=450+E.rpm*.55+gas*350;nz=.012+Math.min(.04,v/1800);nfq=600+v*14}
+ else if(V===2){vol=.06+Math.min(.07,v/400);f=70+v*3.2;cut=900+v*20;nz=.015}
+ else if(V===3){vol=0}
+ else if(V===4){const r=Math.min(1,v/46);vol=.13+.1*gas;f=30+r*45;cut=380+r*700;nz=.07+r*.12;nfq=400+r*500}
+ else if(V===5){vol=.15;f=44+(G.alt>1?8:0);cut=420;nz=.18;nfq=260;lgn=.14;lf=13+Math.min(4,v/12)}
+ else{const r=Math.min(1,v/105);vol=.15+.08*r;f=50+r*110;cut=650+r*1700;nz=.05+r*.12;nfq=900+r*1500}
+ if(G.over||G.menu||!PN.running)vol=0;
+ E.out.gain.setTargetAtTime(vol*.8,t,.06);E.o1.frequency.setTargetAtTime(f,t,.04);E.o2.frequency.setTargetAtTime(f,t,.04);E.lp.frequency.setTargetAtTime(cut,t,.06);E.ng.gain.setTargetAtTime(nz,t,.1);E.nf.frequency.setTargetAtTime(nfq,t,.1);E.lfo.frequency.setTargetAtTime(lf,t,.1);E.lg.gain.setTargetAtTime(lgn,t,.1)}
 const SEQ=[[0,"c_coupe"],[0,"c_fenyr"],[0,"c_italia"],[1,"taxi"],[0,"c_kamaro"],[2],[0,"c_lamb"],[4],[0,"c_jeep"],[5],[0,"c_police"],[0,"c_rally"],[6],[0,"c_van"],[0,"c_ghini"],[3]];let seqI=0;
-function cycleVeh(){if(car.v>30){say("Ralentis pour changer !",1.4);return}seqI=(seqI+1)%SEQ.length;const q=SEQ[seqI];G.veh=q[0];if(q[1])setCarModel(q[1]);G.alt=0;G.altT=0;
- if(G.veh===4){car.x=LIM+70;car.z=90;car.a=Math.PI/2;camYaw=car.a}else if(G.veh===6){car.x=LIM+300;car.z=70;car.a=Math.PI/2;camYaw=car.a}else if(!onLand(car.x,car.z)){car.x=LIM-40;car.z=40;car.a=-Math.PI/2;camYaw=car.a}car.vx=car.vz=0;car.v=0;car.steer=0;G.z=0;G.vy=0;say(VEH[G.veh].n,1.2);try{PNM.sfx("coin")}catch(e){}}
+function cycleVeh(){if(car.v>30&&G.veh<4){say("Ralentis pour changer !",1.4);return}const land=onLand(car.x,car.z),al=G.alt||0;
+ for(let n=0;n<SEQ.length;n++){seqI=(seqI+1)%SEQ.length;const q=SEQ[seqI],ve=q[0];if(ve===4&&land)continue;if(ve<4&&!land)continue;if(ve<4&&al>6&&false)continue;
+  G.veh=ve;if(q[1])setCarModel(q[1]);car.vx=car.vz=0;car.v=0;car.steer=0;G.z=0;G.vy=0;
+  if(ve===6){G.alt=Math.max(al,45);G.altT=G.alt;car.v=70;car.vx=Math.sin(car.a)*70;car.vz=Math.cos(car.a)*70}else if(ve===5){G.altT=G.alt=al}else{G.alt=0;G.altT=0;try{collideB()}catch(e){}}
+  say(VEH[G.veh].n,1.2);try{PNM.sfx("coin")}catch(e){}return}}
 function nearParked(){let bi=-1,bd=15;parked.forEach((p,i)=>{const d=Math.hypot(p.x-car.x,p.z-car.z);if(d<bd){bd=d;bi=i}});return bi}
 function enterVeh(){const i=nearParked();if(i<0){say("Va près d'un véhicule, puis B",1.6);return}const p=parked.splice(i,1)[0];scene.remove(p.g);G.veh=p.kind==="sc"?2:p.kind==="taxi"?1:0;if(G.veh!==2)setCarModel(p.name);car.x=p.x;car.z=p.z;car.a=p.a;car.vx=car.vz=0;car.v=0;car.steer=0;G.z=0;G.vy=0;say(VEH[G.veh].n,1.4);try{PNM.sfx("coin")}catch(e){}}
 function mkWinTex(){const c=document.createElement("canvas");c.width=64;c.height=128;const x=c.getContext("2d");x.fillStyle="#0c0a1c";x.fillRect(0,0,64,128);
@@ -266,7 +277,7 @@ async function connect(code,host,say){
  if(LOCAL){net.bc=new BroadcastChannel("ncity-"+code);net.bc.onmessage=e=>onm(e.data);if(!host)tj=setInterval(()=>net.send({t:"join"}),400);return}
  try{const sb=await getSb();net.ch=sb.channel("duo-"+GK+"-"+code,{config:{broadcast:{self:false}}});net.ch.on("broadcast",{event:"m"},p=>onm(p.payload||{})).subscribe(st=>{if(st==="SUBSCRIBED"&&!host){tj=setInterval(()=>net.send({t:"join"}),600)}else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")say("Connexion impossible.")})}catch(e){say("Connexion impossible.")}}
 PN.init({title:"City Rush",help:"<b>À deux</b> : crée une salle et donne le code à ton ami.<br><b>▲</b> gaz · <b>▼</b> frein / marche arrière · <b>◀ ▶</b> tourner<br><b>B</b> : descendre du véhicule, ou monter dans un véhicule garé (voiture, taxi, trottinette).<br><b>A</b> : nitro, saut + tricks (trottinette) ou courir (à pied).<br>Ville libre : colis, clients en taxi, tricks, balade. Attention aux piétons !",
- onStart(){PN.noWorldTint=true;net.close();G.mode=null;G.lost=false;G.seed=0;G.menu=true;G.pending=false;try{PNM.button();PN.ownMusic=true;PNM.init();if(!PNM.timer)PNM.timer=setInterval(function(){},60000);if(PNM.ctx&&PNM.ctx.state!=="running")PNM.ctx.resume();engInit()}catch(e){}showMenu()},
+ onStart(){PN.noWorldTint=true;net.close();G.mode=null;G.lost=false;G.seed=0;G.menu=true;G.pending=false;try{PNM.button();PN.ownMusic=true;PNM.init();try{PNM.start("rockcity")}catch(e){}if(PNM.ctx&&PNM.ctx.state!=="running")PNM.ctx.resume();engInit()}catch(e){}showMenu()},
  onAct(){btn("A")},onB(){btn("B")},onBtn(b){btn(b)},
  onUpdate(dt){if(!okInit&&TEXOK){okInit=initGL();if(okInit&&G.pending){G.pending=false;resetGame()}}if(!okInit||!car)return;dt=Math.min(dt,.05);update(dt);placeScene(dt);engUpdate()},
  onDraw(c,dt){if(okInit&&ren&&car){try{ren.render(scene,cam)}catch(e){}hud(c)}else{c.fillStyle="#120a2e";c.fillRect(0,0,720,460);c.fillStyle="#fff";c.font="900 24px system-ui";c.textAlign="center";c.fillText("Chargement…",360,230)}}});

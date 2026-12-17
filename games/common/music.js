@@ -21,6 +21,7 @@ const ST={
  neon:{bpm:126,sc:"hmin",root:55,lead:"saw",arp:"chip",pad:1,bass:"saw",drums:"four",dens:.66,lo:7,hi:15,prog:[[0,5,6,0],[3,4,5,0],[0,6,5,4]]},
  ocean:{bpm:92,sc:"lyd",root:62,lead:"harp",arp:"harp",pad:1,bass:"sine",drums:"waltz",dens:.55,lo:7,hi:15,prog:[[0,1,4,0],[3,1,0,4],[0,5,1,4]],steps:12},
  chasse:{bpm:164,sc:"hmin",root:57,lead:"chip",arp:"chip",pad:0,bass:"tri",drums:"march",dens:.74,lo:7,hi:15,prog:[[0,0,5,6],[0,3,4,0],[5,6,0,0]]},
+ rockcity:{bpm:124,sc:"min",root:52,lead:"saw",arp:"pluck",pad:0,bass:"saw",drums:"rock",dens:.5,lo:5,hi:13,prog:[[0,6,5,6],[0,3,6,4],[0,5,3,6]]},
  ciel:{bpm:110,sc:"lyd",root:65,lead:"bell",arp:"pluck",pad:1,bass:"sine",drums:"half",dens:.55,lo:8,hi:16,prog:[[0,1,4,5],[3,4,0,1],[0,4,5,1]]}
 };
 const ALIAS={jour:"plaine",couchant:"foret",nuit:"mystere"};
