@@ -283,7 +283,7 @@ if(window.matchMedia){
 if(window.ResizeObserver&&$("pcStage"))new ResizeObserver(()=>pcLayout()).observe($("pcStage"));
 
 /* --- cartouche insérée / écran --- */
-function pcCartSrc(id){return "assets/carts/cart-"+String(id).padStart(3,"0")+".png"}
+function pcCartSrc(id){return "assets/carts/cart-"+String(id).padStart(3,"0")+".svg"}
 function pcRefreshScreenCore(){
  const screen=$("pcScreen"),stage=$("pcStage");if(!screen)return;
  const g=games.find(x=>x.id===pcInserted);
