@@ -33,7 +33,8 @@ function build(view,cls,title,sub,tiles,decoK){
  v.insertBefore(h,v.firstChild);
  h.querySelectorAll(".hb-t").forEach(function(b){b.onclick=function(){tiles[+b.dataset.i].f(tiles[+b.dataset.i])}});
 }
-function closeAll(){
+function backSalon(){var sa=$("nbSalon"),tr=$("trades");if(window.__keepSalon||!sa||!tr||sa.parentNode===tr)return;sa.removeAttribute("data-k");tr.insertBefore(sa,$("nbFriends"))}
+function closeAll(){backSalon();
  document.querySelectorAll(".view.nb-w").forEach(function(v){v.classList.remove("nb-w");v.removeAttribute("data-w");v.querySelectorAll(":scope>[data-keep]").forEach(function(e){e.removeAttribute("data-keep")})});
  document.body.classList.remove("nb-win");
 }
@@ -62,7 +63,6 @@ build("boxes","h-boxes","BOÎTES","1 boîte = 1 surprise",[
 function tab(k,label){return function(){NB.tab=k;NB.srv=null;NB.sub=null;go("trades");openWin("trades","#nbServ,#nbSalon,#nbFriends,#nbMkt,#nbRank",label,"t-"+k)}}
 build("trades","h-trades","CERCLE","Amis, serveurs, marché",[
  {n:"SERVEURS",ic:"chat",a:"#27c3c0",b:"#0a6f66",f:tab("serv","SERVEURS")},
- {n:"VITRINE",ic:"screen",a:"#b45cff",b:"#5a2bb0",f:tab("salon","VITRINE")},
  {n:"AMIS",ic:"friends",a:"#ff9a3c",b:"#d9442b",f:tab("amis","AMIS")},
  {n:"MARCHÉ",ic:"coins",a:"#ffd35a",b:"#b8791a",f:tab("mkt","MARCHÉ")},
  {n:"CLASSEMENT",ic:"cup",a:"#ff4f8b",b:"#8d1f6a",wide:1,f:tab("rank","CLASSEMENT")}
@@ -81,7 +81,7 @@ build("trades","h-trades","CERCLE","Amis, serveurs, marché",[
  function w(k,l){return function(){openWin("profile","[data-k="+k+"]",l,"p-"+k)}}
  build("profile","h-profile","MON QG","Ton compte et ta console",[
   {n:"MON COMPTE",ic:"user",a:"#b45cff",b:"#5a2bb0",f:w("acc","MON QG")},
-  {n:"MA VITRINE",ic:"frame",a:"#27c3c0",b:"#1a6fd0",f:w("cus","MON QG")},
+  {n:"MA CONSOLE",ic:"frame",a:"#27c3c0",b:"#1a6fd0",f:function(){NB.tab="salon";NB.srv=null;NB.sub=null;go("trades");go("profile");var sa=$("nbSalon"),pr=$("profile");if(sa&&pr){pr.appendChild(sa);sa.setAttribute("data-k","cus");sa.style.display=""}window.__keepSalon=true;openWin("profile","[data-k=cus]","MON QG","p-cus");window.__keepSalon=false}},
   {n:"AMBASSADEUR",ic:"crown",a:"#ffd35a",b:"#b8791a",f:w("amb","MON QG")},
   {n:"RÉGLAGES",ic:"gear",a:"#8e8aa6",b:"#3b3560",f:w("set","MON QG")},
   {n:"RÈGLES",ic:"scroll",a:"#ff9a3c",b:"#d9442b",f:w("rul","MON QG")},
