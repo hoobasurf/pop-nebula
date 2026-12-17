@@ -324,7 +324,9 @@ function pcBoot(){
  pcTone(523,.45,.18,"sine",.14);pcTone(659,.58,.18,"sine",.14);pcTone(784,.71,.3,"sine",.16);
  setTimeout(()=>o.remove(),1500);
 }
-function insertCartridge(id){
+const PC_PRE={22:{base:"games/course/m/",files:["Bush_1_A.glb", "Bush_1_D.glb", "Bush_2_A.glb", "Bush_3_A.glb", "Bush_4_A.glb", "Grass_1_A.glb", "Grass_2_A.glb", "Rock_1_A.glb", "Rock_1_H.glb", "Rock_2_A.glb", "Rock_3_A.glb", "Rock_3_H.glb", "Tree_1_A.glb", "Tree_1_B.glb", "Tree_1_C.glb", "Tree_2_A.glb", "Tree_2_B.glb", "Tree_2_C.glb", "Tree_3_A.glb", "Tree_3_B.glb", "Tree_4_A.glb", "Tree_4_B.glb", "Tree_Bare_1_A.glb", "Tree_Bare_2_A.glb", "arrow.glb", "barrel.glb", "character-oozi.glb", "crate.glb", "fence-straight.glb", "flag.glb", "flowers-tall.glb", "flowers.glb", "hedge.glb", "mushrooms.glb", "n_cactus_short.glb", "n_cactus_tall.glb", "n_campfire_logs.glb", "n_campfire_stones.glb", "n_flower_purpleA.glb", "n_flower_redA.glb", "n_flower_yellowA.glb", "n_grass_large.glb", "n_log.glb", "n_log_large.glb", "n_plant_bushLarge.glb", "n_rock_tallA.glb", "n_rock_tallB.glb", "n_statue_obelisk.glb", "n_stone_largeA.glb", "n_tent_detailedClosed.glb", "n_tent_smallClosed.glb", "n_tree_default.glb", "n_tree_fat.glb", "n_tree_oak.glb", "n_tree_palm.glb", "n_tree_palmBend.glb", "n_tree_palmDetailedTall.glb", "n_tree_palmTall.glb", "n_tree_pineRoundA.glb", "n_tree_pineTallA.glb", "n_tree_thin.glb", "plant.glb", "rocks.glb", "spring.glb", "star.glb", "stones.glb", "tree-pine-snow.glb", "tree-pine.glb", "tree-snow.glb", "tree.glb"]}},pcPreDone={};
+function pcPrefetch(id){const d=PC_PRE[id];if(!d||pcPreDone[id])return;pcPreDone[id]=1;let i=0;const next=()=>{if(i>=d.files.length)return;const u=d.base+d.files[i++];fetch(u,{cache:"force-cache"}).then(r=>r.arrayBuffer()).catch(()=>{}).then(next)};next();next();next()}
+function insertCartridge(id){try{pcPrefetch(id)}catch(e){}
  const g=games.find(x=>x.id===id);
  if(!g||!qty(id))return toast("Cette cartouche n’est pas dans ton album.");
  stopMiniGame();
@@ -475,9 +477,9 @@ function pcToggleMode(){
   const R=r.width/2,dx=e.clientX-ox,dy=e.clientY-oy;
   const dist=Math.hypot(dx,dy),max=R*.42,k=dist>max?max/dist:1;
   knob.style.transform=`translate(-50%,-50%) translate(${dx*k}px,${dy*k}px)`;
-  const nx=dist?dx/dist:0,ny=dist?dy/dist:0,moved=dist>R*.28;
-  pcSetDir("left",moved&&nx<-.5);pcSetDir("right",moved&&nx>.5);
-  pcSetDir("up",dist>R*.5&&ny<-.82);pcSetDir("down",moved&&ny>.7);
+  const nx=dist?dx/dist:0,ny=dist?dy/dist:0,moved=dist>R*.2;
+  pcSetDir("left",moved&&nx<-.4);pcSetDir("right",moved&&nx>.4);
+  pcSetDir("up",moved&&ny<-.55);pcSetDir("down",moved&&ny>.55);
  }
  zone.addEventListener("pointerdown",e=>{
   if(pid!==null)return;e.preventDefault();pid=e.pointerId;
@@ -498,7 +500,7 @@ function launchGame(id){ // appelé depuis l’album : ouvre la console et insè
 }
 window.NB_GAMES={1:"002-ocean-mysteria",2:"003-corsaires",3:"004-turbo-circuit",4:"005-atelier-robot",5:"006-soucoupes",10:"010-pyramide-perdue",6:"g06-gravite",9:"g21-nova3d",12:"g12-neige",15:"g15-tresor",19:"g19-verger",7:"g07-gemmes",8:"g24-rembobine",11:"g11-citadelle",13:"g13-express",14:"g14-manoir",16:"g16-neon",18:"g18-duel",20:"g20-quatuor",21:"aventure",22:"course",23:"g23-coop-obby"};
 function realGame(id){return !!(window.NB_GAMES&&window.NB_GAMES[id])}
-function pcGamePost(msg){const f=$("pcGame");if(f&&f.contentWindow)try{f.contentWindow.postMessage(msg,"*")}catch(e){}}
+function pcGamePost(msg){const f=$("pcGame");if(f&&f.contentWindow){try{const w=f.contentWindow;if(w.PNM&&w.PNM.ensure)w.PNM.ensure()}catch(e){}try{f.contentWindow.postMessage(msg,"*")}catch(e){}}}
 function startGame(id){
  const g=games.find(x=>x.id===id);
  if(!g||!qty(id))return toast("Cette cartouche n’est pas dans ton album.");

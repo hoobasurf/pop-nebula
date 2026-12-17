@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff;font-family:sy
 <div class="btn" id="bp">POUSSER</div>
 <div class="btn" id="bj">SAUT</div>
 <div id="ov"><div class="dlg"></div></div>
-<script src="../common/three-min.js"></script>
+<script src="../common/three-min.js"></script><script src="../common/music.js?v=4"></script>
 <script>
 "use strict";
 const Q=new URLSearchParams(location.search),TEST=Q.has("test"),LOCAL=Q.get("local");
@@ -199,7 +199,7 @@ async function connect(code,host,say){
  function go(){if(started)return;clearInterval(tj);beginGame()}
 }
 function ensureOp(){if(!theirs){theirs=makeAvatar(role?"#ff9a3d":"#2fd6c6","#3a5bd9","Ami",role?"character-ooli":"character-oodi")}}
-function beginGame(){started=true;over=false;winT=0;ME.cp=0;ME.falls=0;respawn();ME.falls=0;simT=0;tStart=gtime();$("ov").classList.add("hide");if(!mine)mine=makeAvatar(role?"#2fd6c6":"#ff9a3d","#3a5bd9","Toi",role?"character-oodi":"character-ooli");camYaw=0;setInterval(()=>{if(started&&!over)net.send({t:"p",x:+ME.x.toFixed(2),y:+ME.y.toFixed(2),z:+ME.z.toFixed(2),ry:+ME.ry.toFixed(2),sp:+ME.sp.toFixed(1),pu:ME.pushT>0?1:0,ar:ME.g?0:1})},80)}
+function beginGame(){try{PNM.button();PNM.start("plaine")}catch(e){}started=true;over=false;winT=0;ME.cp=0;ME.falls=0;respawn();ME.falls=0;simT=0;tStart=gtime();$("ov").classList.add("hide");if(!mine)mine=makeAvatar(role?"#2fd6c6":"#ff9a3d","#3a5bd9","Toi",role?"character-oodi":"character-ooli");camYaw=0;setInterval(()=>{if(started&&!over)net.send({t:"p",x:+ME.x.toFixed(2),y:+ME.y.toFixed(2),z:+ME.z.toFixed(2),ry:+ME.ry.toFixed(2),sp:+ME.sp.toFixed(1),pu:ME.pushT>0?1:0,ar:ME.g?0:1})},80)}
 function startSolo(){solo=true;role=0;SECTIONS[1][1]="Pont fermé ! Marche sur la plaque rouge : le pont s’ouvre quelques secondes. Cours !";SECTIONS[2][1]="Trop large ! Marche sur la plaque violette avant le vide : le pont s’ouvre.";SECTIONS[3][1]="Tu es passé ! Continue.";beginGame()}
 function finish(win,remote){if(over)return;over=true;$("prog").style.display="none";const tt=Math.round(gtime()-tStart);if(!remote)net.send({t:"win"});
  const score=Math.max(5,10-Math.floor(ME.falls/3));
@@ -211,7 +211,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTime
 const KM={ArrowUp:"up",KeyW:"up",KeyZ:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",KeyQ:"left",ArrowRight:"right",KeyD:"right",Numpad8:"up",Numpad2:"down",Numpad5:"down",Numpad4:"left",Numpad6:"right"};
 addEventListener("keydown",e=>{if(e.code==="Space"){key.jump=1;e.preventDefault()}else if(/^(KeyE|KeyF|KeyX|KeyR|KeyL|ControlLeft|ControlRight|AltLeft|AltRight|ShiftLeft|ShiftRight)$/.test(e.code)){key.push=1;e.preventDefault()}else if(e.code==="KeyK"||e.code==="Numpad0"){key.jump=1;e.preventDefault()}else if(e.code==="Comma")camYaw-=.15;else if(e.code==="Period")camYaw+=.15;else if(KM[e.code])key[KM[e.code]]=1});
 addEventListener("keyup",e=>{if(KM[e.code])key[KM[e.code]]=0});
-addEventListener("message",e=>{const d=e.data;if(!d)return;if(d.t==="dir")key[d.dir]=d.down?1:0;else if(d.t==="act"){if(d.btn==="B"||d.btn==="X")key.push=1;else key.jump=1}});
+addEventListener("message",e=>{const d=e.data;if(!d)return;try{PNM.ensure()}catch(x){}if(d.t==="dir")key[d.dir]=d.down?1:0;else if(d.t==="act"){if(d.btn==="B"||d.btn==="X")key.push=1;else key.jump=1}});
 const jsE=$("js"),jk=$("jk");
 jsE.addEventListener("pointerdown",e=>{joy.id=e.pointerId;jsE.setPointerCapture(e.pointerId);jmove(e)});
 jsE.addEventListener("pointermove",e=>{if(e.pointerId===joy.id)jmove(e)});

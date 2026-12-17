@@ -1,5 +1,5 @@
 <!doctype html><html translate="no" lang="fr"><head><meta name="color-scheme" content="only light"><style id="cslight">:root{color-scheme:only light}</style><meta name="google" content="notranslate"><style id="nosel">*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}canvas,img{-webkit-user-drag:none}</style><script>(function(){var ok=function(t){return t&&t.closest&&t.closest("input,textarea,[contenteditable]")};["selectstart","contextmenu","dragstart","copy","cut"].forEach(function(e){document.addEventListener(e,function(ev){if(!ok(ev.target))ev.preventDefault()},true)});document.addEventListener("gesturestart",function(e){e.preventDefault()},true)})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PoP Nebula</title><link rel="stylesheet" href="../common/pn.css"></head><body>
-<script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="../common/pn.js?v=3"></script><script src="../common/music.js?v=3"></script>
+<script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="../common/pn.js?v=4"></script><script src="../common/music.js?v=4"></script>
 <script>
 "use strict";
 /* REMBOBINE — B rembobine le temps : ta version d'avant devient un fantôme qui rejoue ses gestes. Tiens les plaques avec ton fantôme ! */
@@ -33,7 +33,7 @@ function runDemo(dt){const k=PN.keys;if(k.left||k.right||k.up||k.down){endDemo()
  else if(demoPh===2){if(demoT>.8)DK.right=1;if(p.x>(L.doors[0].c+2)*GT)demoPh=3,demoT=0}
  else if(demoPh===3){if(demoT>1.4)endDemo()}}
 function step(){const k=demo?DK:PN.keys;L.plates.forEach(q=>{if(pressed(q))q.h=4;else if(q.h>0)q.h-=DT});if(tick>=45&&ghosts.length<L.max&&L.plates.some(q=>plateOn(q,p.x,p.y))){toast="Appuie sur B : ton fantôme restera sur la plaque !";toastT=.4}
-  const tx=(k.right-k.left)*66;if(tx)p.f=tx>0?1:-1;p.vx+=(tx-p.vx)*Math.min(1,DT*14);
+  const tx=(k.right-k.left)*72;if(tx)p.f=tx>0?1:-1;p.vx+=(tx-p.vx)*Math.min(1,DT*14);
   const hw=2.6;let nx=p.x+p.vx*DT;const top=p.y-HH,bot=p.y-.5;
   if(p.vx>0){const c=Math.floor((nx+hw)/GT);for(let r=Math.floor(top/GT);r<=Math.floor(bot/GT);r++)if(solid(c,r)){nx=c*GT-hw-.01;p.vx=0;break}}
   else if(p.vx<0){const c=Math.floor((nx-hw)/GT);for(let r=Math.floor(top/GT);r<=Math.floor(bot/GT);r++)if(solid(c,r)){nx=(c+1)*GT+hw+.01;p.vx=0;break}}
@@ -42,7 +42,7 @@ function step(){const k=demo?DK:PN.keys;L.plates.forEach(q=>{if(pressed(q))q.h=4
   if(p.vy>=0){const r=Math.floor(ny/GT);if(r>=0&&r<ROWS&&(solid(c0,r)||solid(c1,r))){ny=r*GT;p.vy=0;p.on=true}}
   else{const r=Math.floor((ny-HH)/GT);if(r>=0&&(solid(c0,r)||solid(c1,r))){ny=(r+1)*GT+HH;p.vy=0}}
   p.y=ny;if(p.on)coy=.1;else coy-=DT;jbuf-=DT;
-  if(jbuf>0&&coy>0){p.vy=-214;p.on=false;coy=0;jbuf=0;try{PNM.sfx("jump")}catch(e){}}
+  if(jbuf>0&&coy>0){p.vy=-232;p.on=false;coy=0;jbuf=0;try{PNM.sfx("jump")}catch(e){}}
   rec.push([p.x,p.y,p.f,p.on?(Math.abs(p.vx)>8?1:0):2]);tick++;
   const c=Math.floor(p.x/GT),r=Math.floor((p.y-3)/GT);if(r>=0&&r<ROWS&&gr[r][c]==="^"){die();return}
   if(Math.abs(p.x-(L.exit*GT+4))<7&&p.on){try{PNM.sfx("life")}catch(e){}if(LV<3){PN.score+=3;toast="Salle "+(LV+2)+" !";toastT=2;loadLevel(LV+1)}else{PN.score+=5;PN.over("Bravo, maître du temps !")}return 1}}

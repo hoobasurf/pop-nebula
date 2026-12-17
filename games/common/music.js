@@ -110,3 +110,4 @@ M.engine=function(v,on){const c=M.ctx;if(!c||M.muted||c.state!=="running"){if(M.
 ["pointerdown","touchstart","touchend","click","keydown"].forEach(e=>document.addEventListener(e,()=>{if(M.ctx&&M.ctx.state!=="running")M.ensure();else if(!M.ctx&&M.want)M.ensure()},true));
 setInterval(()=>{const b=document.getElementById("pnmBtn");if(b&&!M.muted){const ok=M.ctx&&M.ctx.state==="running";b.textContent=ok?"🔊":"👆🔊"}},500);
 window.PNM=M;})();
+;try{setInterval(function(){var M=window.PNM;if(M&&M.ctx&&M.ctx.state!=="running"&&!document.hidden){try{M.ctx.resume()}catch(e){}}},600)}catch(e){}
