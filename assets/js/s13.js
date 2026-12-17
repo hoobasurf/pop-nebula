@@ -11,7 +11,7 @@ function render(){
  var g=document.getElementById("cpGrid"),h="";
  var ids=window.NB_GAMES?Object.keys(window.NB_GAMES).map(Number).sort(function(a,b){return a-b}):[];for(var q=0;q<ids.length;q++){var i=ids[q];var c=own[i];h+='<button type="button" class="cp-t'+(c?"":" off")+'" data-id="'+i+'" aria-label="'+((names[i-1]&&names[i-1][0])||("Cartouche "+i))+'"><img src="assets/carts/cart-'+pad(i)+(c&&c.gold?"-or":"")+'.svg" alt=""><b>'+i+'</b></button>'}
  h+='<button type="button" class="cp-t cp-more" id="cpMore">DÉTAILS<br>& FORGE</button>';
- g.innerHTML=h;
+ g.innerHTML=h;g.style.gridTemplateRows="repeat("+Math.max(6,Math.ceil(g.children.length/4))+",1fr)";
  document.getElementById("cpCount").textContent=Object.keys(own).length+"/"+N;
  g.querySelectorAll("[data-id]").forEach(function(b){b.onclick=function(){var id=+b.dataset.id;if(window.nbOpenItem)nbOpenItem("cart",id,own[id]?{view:1}:undefined)}});
  document.getElementById("cpMore").onclick=function(){document.body.classList.add("nb-det");window.scrollTo(0,0)};
