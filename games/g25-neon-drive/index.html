@@ -158,7 +158,7 @@ async function connect(code,host,say){
  if(LOCAL){net.bc=new BroadcastChannel("ndrive-"+code);net.bc.onmessage=e=>onm(e.data);if(!host)tj=setInterval(()=>net.send({t:"join"}),400);return}
  try{const sb=await getSb();net.ch=sb.channel("duo-"+GK+"-"+code,{config:{broadcast:{self:false}}});net.ch.on("broadcast",{event:"m"},p=>onm(p.payload||{})).subscribe(st=>{if(st==="SUBSCRIBED"&&!host){tj=setInterval(()=>net.send({t:"join"}),600)}else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")say("Connexion impossible.")})}catch(e){say("Connexion impossible.")}}
 PN.init({title:"Neon Drive",help:"<b>À deux</b> : crée une salle et donne le code à ton ami.<br><b>▲</b> gaz · <b>▼</b> frein / marche arrière · <b>◀ ▶</b> tourner<br><b>A</b> nitro · <b>B</b> dérapage<br>Récupère le colis (cyan) puis livre-le (rose). Chaque livraison rajoute du temps !",
- onStart(){PN.noWorldTint=true;net.close();G.mode=null;G.lost=false;G.seed=0;G.menu=true;G.pending=false;try{PNM.button();PNM.start("neon")}catch(e){}showMenu()},
+ onStart(){PN.ownMusic=true;PN.noWorldTint=true;net.close();G.mode=null;G.lost=false;G.seed=0;G.menu=true;G.pending=false;try{PNM.button();PNM.start("neon")}catch(e){}showMenu()},
  onAct(){btn("A")},onB(){btn("B")},onBtn(b){btn(b)},
  onUpdate(dt){if(!okInit){okInit=initGL();if(okInit&&G.pending){G.pending=false;resetGame()}}if(!okInit||!car)return;dt=Math.min(dt,.05);update(dt);placeScene(dt)},
  onDraw(c,dt){if(okInit&&ren&&car){try{ren.render(scene,cam)}catch(e){}hud(c)}else{c.fillStyle="#120a2e";c.fillRect(0,0,720,460);c.fillStyle="#fff";c.font="900 24px system-ui";c.textAlign="center";c.fillText("Chargement…",360,230)}}});
