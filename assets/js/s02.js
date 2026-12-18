@@ -516,9 +516,12 @@ function tickTimers(){const s=NB.S;if(!s)return;const dt=Math.floor((Date.now()-
  if(t2){if(s.next_sticker_in==null)t2.textContent="Stock plein";else{const r=s.next_sticker_in-dt;t2.textContent=r>0?"Prochaine boîte dans "+fmt(r):"Une boîte est prête…";if(r<=0)reload=true}}
  if(reload&&!NB.busy){NB.busy=1;NB.refresh().finally(()=>NB.busy=0)}}
 setInterval(tickTimers,1000);
+function guestBoxes(add){try{var n=+localStorage.getItem("nbGuestBox")||0;if(add){n+=add;localStorage.setItem("nbGuestBox",String(n))}return n}catch(e){return 0}}
 async function openStickerBox(){
- if(NB.busy)return;NB.busy=1;
- try{const r=await B().claim("sticker");const o=$("nbReveal");
+ if(NB.busy)return;
+ if(!NB.online&&NB.sb&&guestBoxes()>=1){toast("Tu as ouvert ta boîte d’essai : crée ton compte gratuit pour en ouvrir d’autres !");if(window.nbWantLogin)window.nbWantLogin();return}
+ NB.busy=1;
+ try{const r=await B().claim("sticker");if(!NB.online&&NB.sb)guestBoxes(1);const o=$("nbReveal");
   o.innerHTML=`${PACK_SVG}<p class="nb-msg" id="nbRmsg">Ça secoue…</p><div class="nb-rcards" id="nbRc"></div><button class="btn gold" type="button" id="nbRok" style="display:none">Super !</button>`;o.classList.add("open");document.body.classList.add("nb-lock");
   try{pcTone(180,0,.08,"square",.15);pcTone(120,.12,.1,"square",.15)}catch(e){}
   setTimeout(()=>{$("nbRc").innerHTML=r.got.map((g,i)=>`<div class="nb-rc"><div style="--d:${i*.18}s">${stickerEl(g.id)}</div><small style="color:${TCOL[TIER(g.id)]}">${TN[TIER(g.id)]}</small><small>${g.new?"NOUVEAU":"Double gardé"}</small></div>`).join("");
@@ -532,9 +535,11 @@ async function openStickerBox(){
 /* ---------- cartouche : on remplace le tirage local par le tirage serveur/local ---------- */
 const _anim=window.__openPackAnim;
 window.openPack=async function(){
- if(boxOpeningLock||NB.busy)return;NB.busy=1;let r;
+ if(boxOpeningLock||NB.busy)return;
+ if(!NB.online&&NB.sb&&guestBoxes()>=1){toast("Tu as ouvert ta boîte d’essai : crée ton compte gratuit pour en ouvrir d’autres !");if(window.nbWantLogin)window.nbWantLogin();return}
+ NB.busy=1;let r;
  try{r=await B().claim("cart")}catch(e){NB.busy=0;return toast(e.message)}
- NB.busy=0;const g=games.find(x=>x.id===r.got[0].id);window.__nbDraw=g;window.__nbDraw.__new=r.got[0].new;window.__nbDust=r.dust;
+ NB.busy=0;if(!NB.online&&NB.sb){guestBoxes(1);setTimeout(()=>toast("Crée ton compte gratuit pour ouvrir d’autres boîtes et garder tes cartouches !"),5200)}const g=games.find(x=>x.id===r.got[0].id);window.__nbDraw=g;window.__nbDraw.__new=r.got[0].new;window.__nbDust=r.dust;
  _anim(g);if(r.dust)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent="Doublon ! +"+r.dust+" ✦ de poussière d’étoiles"},3600);else if(r.got[0].up)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent=r.got[0].up==="plat"?"💎 PLATINE DIAMANT !!! Cartouche ultra rare":"★ CARTOUCHE OR ! Bonus rare de boîte"},3600);else if(r.got[0].kind==="cart"&&!r.got[0].new)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent="Doublon ! Il rejoint tes doubles : échange-le, vends-le ou recycle-le."},3600);await NB.refresh();
 };
 /* ---------- scores ---------- */
@@ -731,7 +736,7 @@ function renderHomeCon(force){
  el.querySelectorAll("[data-face]").forEach(b=>b.onclick=()=>{D.face=b.dataset.face;D.list=D.lists[D.face];D.sel=null;commitSoon();renderHomeCon(true)});
  el.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{D.cat=b.dataset.cat;renderHomeCon(true)});
  $("hcClear").onclick=async()=>{if(!D.list.length||!await nbAsk("Retirer tous les stickers de cette face ?"))return;D.list.length=0;D.sel=null;redraw()};
- $("hcDone").onclick=endDeco;
+ $("hcDone").onclick=async()=>{await endDeco();if(!NB.online&&NB.sb){toast("Crée ton compte gratuit pour sauvegarder ta console !");if(window.nbWantLogin)window.nbWantLogin()}};
 }
 /* ---------- salon : présenter sa console + discuter ---------- */
 const ago=iso=>{const s=Math.max(0,(Date.now()-new Date(iso))/1000);return s<60?"à l’instant":s<3600?Math.floor(s/60)+" min":s<86400?Math.floor(s/3600)+" h":Math.floor(s/86400)+" j"};

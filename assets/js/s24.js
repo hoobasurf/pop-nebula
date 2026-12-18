@@ -36,4 +36,13 @@ if(NB.online){wanted=false;close();return}
  if(NB.sb&&NB.user&&!NB.pseudo){open("pseudo");return}
  if(wanted&&NB.sb)open("login");else close()
 },400);
+window.nbWantLogin=function(){wanted=true};
+/* message personnel pour Neela (une seule fois) */
+setInterval(function(){
+ try{if(typeof NB==="undefined"||!NB.online||!NB.user||NB.user.id!=="aa77171c-5b01-455e-b19d-04346b553292")return;
+ if(localStorage.getItem("nbMsgNeela1")||document.getElementById("nbMsgN"))return;
+ var o=document.createElement("div");o.id="nbMsgN";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(40,10,80,.72);display:flex;align-items:center;justify-content:center;padding:22px";
+ o.innerHTML='<div style="background:linear-gradient(160deg,#fff7fd,#efe4ff);border:3px solid #fff;border-radius:22px;padding:26px 22px;max-width:340px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4);font-family:inherit"><div style="font-size:44px">🦄🌈</div><h2 style="margin:8px 0 10px;color:#6b2fb3;font-size:22px">Pour Neela</h2><p style="color:#4a2a7a;font-size:17px;line-height:1.45;margin:0 0 18px;font-weight:700">Voilà, mon cœur, ton jeu est dans ton application. Tu peux jouer avec.<br>Je t’aime fort. 💜</p><button type="button" id="nbMsgNok" style="background:linear-gradient(#ffd34d,#ff9f1a);border:3px solid #fff;border-radius:16px;padding:11px 28px;font-size:18px;font-weight:900;color:#5a2a00;cursor:pointer">Merci ❤</button></div>';
+ document.body.appendChild(o);document.getElementById("nbMsgNok").onclick=function(){try{localStorage.setItem("nbMsgNeela1","1")}catch(e){}o.remove()}}catch(e){}
+},1500);
 })()
