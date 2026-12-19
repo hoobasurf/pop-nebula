@@ -237,7 +237,7 @@ function pcLayout(){
 function pcUpdateHint(){
  const t=$("pcHintText"),chip=$("pcChip");if(!t)return;
  const g=games.find(x=>x.id===pcInserted);
- t.textContent=g?g.name+" est insérée — tourne ton téléphone pour jouer":"Tourne ton téléphone pour ouvrir la console";
+ t.textContent=g?g.name+" est insérée — tourne ton téléphone pour jouer (rotation verrouillée ? déverrouille-la)":"1. Glisse une cartouche vers la console — 2. Tourne ton téléphone (rotation verrouillée ? déverrouille-la)";
  if(chip)chip.textContent=g?"Cartouche insérée : "+g.name:"";
 }
 function syncConsoleOrientation(initial){
@@ -755,3 +755,25 @@ renderShop();updateUI();renderAlbum();renderDock();selectBoxVisualOnly();
 drawAllHandArt();
 requestAnimationFrame(()=>drawAllHandArt(document.getElementById("boxes")));
 new MutationObserver(()=>drawAllHandArt()).observe(document.getElementById("app"),{childList:true,subtree:true});
+
+/* ===== Aide premier lancement (parcours nouveau joueur) ===== */
+(function(){
+ function played(){try{return localStorage.getItem("nbPlayed")==="1"}catch(e){return false}}
+ try{
+  if(typeof startGame==="function"){const _s=startGame;window.startGame=startGame=function(id){try{localStorage.setItem("nbPlayed","1")}catch(e){}const t=document.getElementById("nbFirstTip");if(t)t.remove();return _s.apply(this,arguments)}}
+ }catch(e){}
+ function tick(){
+  const b=document.getElementById("hrPlay");let d=document.getElementById("nbFirstTip");
+  if(played()){if(d)d.remove();return}
+  const vis=!!(b&&b.offsetParent)&&!document.querySelector("#console.console-fullscreen");
+  if(!d){
+   d=document.createElement("div");d.id="nbFirstTip";
+   d.style.cssText="position:fixed;left:14px;right:14px;top:300px;z-index:60;padding:7px 10px;border-radius:14px;background:rgba(18,7,38,.95);border:2px solid #ffd35a;color:#fff;font:700 12px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none";
+   d.innerHTML="Pour jouer : <b>1.</b> touche JOUER · <b>2.</b> glisse une cartouche vers la console · <b>3.</b> tourne ton téléphone en paysage<br><span style=\"font-weight:600;color:#d7c1ff\">iPhone : si rien ne bouge, désactive le verrouillage de rotation (Centre de contrôle).</span>";
+   document.body.appendChild(d);
+  }
+  const am=document.getElementById("hrAm");if(am&&am.offsetParent){d.style.top=Math.round(am.getBoundingClientRect().bottom+8)+"px"}
+  d.style.display=vis?"block":"none";
+ }
+ setTimeout(tick,1500);setInterval(tick,1500);
+})();
