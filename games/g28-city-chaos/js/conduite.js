@@ -65,7 +65,7 @@ function update(dt){
  if(!G.chaos&&!G.ms&&dm<11){if(G.phase===0){G.phase=1;G.fareT=0;G.d0=Math.hypot(G.tx-car.x,G.tz-car.z);say(G.veh===1?"Client à bord ! Dépose-le":"Colis récupéré ! Livre-le",1.8);try{PNM.sfx("coin")}catch(e){}newTarget()}
   else{G.deliv++;G.combo=Math.min(5,G.combo+1);G.comboT=14;const gain=G.veh===1?Math.round(30+G.d0*.3+Math.max(0,40-G.fareT)*2+G.combo*10):100+G.combo*20;G.score+=gain;if(!G.free)G.t+=20+G.combo*2;G.nitro=Math.min(100,G.nitro+25);say((G.veh===1?"COURSE ! +":"LIVRÉ ! +")+gain+(G.veh===1?" €":""),2);try{PNM.sfx("life")}catch(e){}G.phase=0;PN.score=Math.floor(G.score);newTarget()}}
  /* orbes */
- orbs.forEach(o=>{if(!o.userData.on)return;o.rotation.y+=dt*3;if(Math.abs(o.position.x-car.x)<CH.reach()&&Math.abs(o.position.z-car.z)<CH.reach()){o.userData.on=false;o.visible=false;G.score+=10;G.nitro=Math.min(100,G.nitro+6);if(!G.chaos)PN.score=Math.floor(G.score);try{PNM.sfx("coin")}catch(e){}}});
+ orbs.forEach(o=>{if(!o.userData.on)return;o.rotation.y+=dt*3;if(Math.abs(o.position.x-car.x)<CH.reach()&&Math.abs(o.position.z-car.z)<CH.reach()){o.userData.on=false;o.visible=false;G.score+=G.chaos?2:10;G.nitro=Math.min(100,G.nitro+6);if(!G.chaos)PN.score=Math.floor(G.score);try{PNM.sfx("coin")}catch(e){}}});
  if(orbs.every(o=>!o.userData.on))spawnOrbs();
  /* trafic */
  traffic.forEach((t,ti)=>{if(G.chaos&&ti>15){t.x=t.z=9999;return}t.s+=t.dir*t.v*dt;const lim=NR*CELL+30;if(Math.abs(t.s)>lim)t.dir*=-1;
