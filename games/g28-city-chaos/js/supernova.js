@@ -5,7 +5,7 @@ const DAYS=7,GOAL=5000,DAY=864e5,o={GOAL,DAYS},ld=k=>{try{return JSON.parse(loca
 let d=ld("cc_ultime");const save=()=>{try{localStorage.setItem("cc_ultime",JSON.stringify(d))}catch(e){}};
 /* essai de 7 jours, puis 7 jours de pause avant une nouvelle chance */
 o.state=()=>{const n=Date.now();if(d.won)return{won:true};if(!d.t0)return{fresh:true,left:DAYS,sum:0};let e=(n-d.t0)/DAY;if(e>=DAYS*2){d={};save();return{fresh:true,left:DAYS,sum:0}}
- if(e>=DAYS&&PN.consoleMode){d={};save();return{fresh:true,left:DAYS,sum:0}} /* dans PoP, qui a la cartouche garde toujours l'accès */
+ if(e>=DAYS&&(PN.consoleMode||/[?&]pop=1/.test(location.search))){d={};save();return{fresh:true,left:DAYS,sum:0}} /* dans PoP, qui a la cartouche garde toujours l'accès */
  if(e>=DAYS)return{lock:true,wait:Math.ceil(DAYS*2-e),sum:d.sum||0};return{left:Math.ceil(DAYS-e),sum:d.sum||0}};
 o.begin=()=>{if(!d.won&&!d.t0){d={t0:Date.now(),sum:0};save()}};
 o.gain=v=>{if(d.won)return false;if(!d.t0)return false;d.sum=(d.sum||0)+v;const w=d.sum>=GOAL;if(w)d.won=Date.now();save();return w};
@@ -14,7 +14,9 @@ o.bar=()=>{const s=o.state();if(s.won)return '<div class="snB"><b class="w">★ 
 const SH="M12 2 H104 Q114 2 114 12 V128 Q114 138 104 138 H90 V112 H26 V138 H12 Q2 138 2 128 V12 Q2 2 12 2Z",
  MASK='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 140"><path d="'+SH+'"/></svg>')+'")';
 const scr=(x,y,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><circle r="5.6" fill="#000" opacity=".45"/><circle r="4.8" fill="url(#uG)" stroke="#2a0608" stroke-width=".8"/><path d="M0 -3.2 L.9 -.9 L3.2 0 L.9 .9 L0 3.2 L-.9 .9 L-3.2 0 L-.9 -.9Z" fill="#2a0608"/></g>';
-o.card=()=>'<div class="sn"><div class="sn-rays"></div><div class="sn-halo"></div><div class="sn-3d"><div class="sn-face"><svg viewBox="0 0 116 140"><defs>'
+/* dans la console PoP : une simple image, la vraie 3D est dans la collection */
+o.lite=()=>window.PN&&PN.consoleMode||(typeof C3!=='undefined'&&C3.fail);
+const card=()=>'<div class="sn"><div class="sn-rays"></div><div class="sn-halo"></div><div class="sn-3d"><div class="sn-face"><svg viewBox="0 0 116 140"><defs>'
  +'<linearGradient id="uG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#ffc83a"/><stop offset=".55" stop-color="#ff5a1f"/><stop offset=".8" stop-color="#ffd95a"/><stop offset="1" stop-color="#8a1a08"/></linearGradient>'
  +'<linearGradient id="uB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a1428"/><stop offset=".35" stop-color="#3a0814"/><stop offset=".62" stop-color="#1a040c"/><stop offset="1" stop-color="#5a0c18"/></linearGradient>'
  +'<linearGradient id="uP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a2a06"/><stop offset=".35" stop-color="#fff2b0"/><stop offset=".7" stop-color="#ff9a2a"/><stop offset="1" stop-color="#6a1204"/></linearGradient><clipPath id="uW"><rect x="11" y="16" width="94" height="71" rx="4"/></clipPath></defs>'
@@ -29,6 +31,7 @@ o.card=()=>'<div class="sn"><div class="sn-rays"></div><div class="sn-halo"></di
  +'<img class="sn-o sn-plane" src="img/avion.webp" alt=""><img class="sn-o sn-heli" src="img/helico.webp" alt=""><img class="sn-o sn-car" src="img/voiture.webp" alt=""><img class="sn-o sn-chest" src="img/coffre.webp" alt="">'
  +[[88,50,0,20],[78,46,.8,15],[97,56,1.5,14],[70,38,2.1,12]].map(p=>'<em class="sn-coin" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[3]*.36+'%;animation-delay:-'+p[2]+'s"></em>').join("")
  +'<b class="sn-fire" role="img" aria-label="Ultime"></b>'+[[12,14,0],[50,10,1.3],[95,48,2.2],[30,90,1.8]].map(p=>'<s class="sn-st" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:-'+p[2]+'s"></s>').join("")+'</div></div>';
+o.card=()=>o.lite()?'<div class="sn sn-lite"><img src="../../assets/carts/cart-025.svg" alt="Ultime" style="width:100%;display:block"></div>':card();
 const css=document.createElement("style");css.textContent=`
 .snM{display:flex;flex-direction:column;align-items:center;gap:10px}.snL{width:min(62vw,250px)}.snR{display:flex;flex-direction:column;gap:9px;align-items:center}.snM h1{display:none}
 @media(orientation:landscape){.snM{flex-direction:row;gap:7vw}.snL{width:min(30vw,58vh)}.snM h1{display:block}}
@@ -60,7 +63,7 @@ const css=document.createElement("style");css.textContent=`
 @media(max-height:460px){.snM{flex-direction:row;gap:9vw}.snL{flex:none;width:min(27vw,56vh);margin-left:3vw}.snR{gap:min(9px,1.6vh)}.snM h1{display:none}#dlOv .snR button{padding:min(9px,1.9vh) 14px;font-size:min(17px,5vh);min-width:min(190px,40vw);border-width:1.5px}.snB{gap:min(5px,1vh);font-size:min(13px,4vh)}.snB b{font-size:min(14px,4.4vh)}.snB i{width:min(220px,40vw);height:min(10px,2.6vh)}}
 body.chaos #nbp,body.chaos #nbi,body.chaos.con #pnhB{display:none!important}`;document.head.appendChild(css);
 /* la carte suit le doigt, et se balance toute seule sinon */
-o.live=root=>{const c=root.querySelector(".sn");if(!c)return;if(window.THREE&&typeof C3!=="undefined")C3.mount(c);const fire=c.querySelector(".sn-fire");let tx=null,ty=0,x=0,y=0;const mv=e=>{const r=c.getBoundingClientRect();tx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2));ty=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2))};
+o.live=root=>{const c=root.querySelector(".sn");if(!c||c.classList.contains("sn-lite"))return;if(window.THREE&&typeof C3!=="undefined")C3.mount(c);const fire=c.querySelector(".sn-fire");let tx=null,ty=0,x=0,y=0;const mv=e=>{const r=c.getBoundingClientRect();tx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2));ty=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2))};
  c.addEventListener("pointerdown",mv);c.addEventListener("pointermove",mv);["pointerup","pointerleave","pointercancel"].forEach(n=>c.addEventListener(n,()=>tx=null));
  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,f=()=>{if(c.classList.contains('on3d'))return;if(!c.isConnected||!c.offsetParent&&root.id!=="snW")return;const t=performance.now()/1000,gx=tx==null?(calm?0:Math.sin(t*1.1)*.6):tx,gy=tx==null?(calm?0:Math.cos(t*.8)*.35):ty;x+=(gx-x)*.12;y+=(gy-y)*.12;c.style.setProperty("--x",x.toFixed(3));c.style.setProperty("--y",y.toFixed(3));if(!calm){const k=(t*13|0)%12;fire.style.backgroundPosition=(k%4)/3*100+'% '+(k>>2)/2*100+'%'}requestAnimationFrame(f)};requestAnimationFrame(f)};
 o.reveal=()=>{const w=document.createElement("div");w.id="snW";w.innerHTML=o.card()+'<h2>ELLE EST À TOI !</h2><button>JE LA PRENDS</button>';w.querySelector("button").onclick=()=>w.remove();document.body.appendChild(w);o.live(w);try{PNM.sfx("life");setTimeout(()=>PNM.sfx("go"),400)}catch(e){}};

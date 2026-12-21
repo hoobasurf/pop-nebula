@@ -68,7 +68,7 @@ function update(dt){
  orbs.forEach(o=>{if(!o.userData.on)return;o.rotation.y+=dt*3;if(Math.abs(o.position.x-car.x)<CH.reach()&&Math.abs(o.position.z-car.z)<CH.reach()){o.userData.on=false;o.visible=false;G.score+=10;G.nitro=Math.min(100,G.nitro+6);if(!G.chaos)PN.score=Math.floor(G.score);try{PNM.sfx("coin")}catch(e){}}});
  if(orbs.every(o=>!o.userData.on))spawnOrbs();
  /* trafic */
- traffic.forEach((t,ti)=>{if(G.chaos&&ti%2){t.x=t.z=9999;return}t.s+=t.dir*t.v*dt;const lim=NR*CELL+30;if(Math.abs(t.s)>lim)t.dir*=-1;
+ traffic.forEach((t,ti)=>{if(G.chaos&&ti>15){t.x=t.z=9999;return}t.s+=t.dir*t.v*dt;const lim=NR*CELL+30;if(Math.abs(t.s)>lim)t.dir*=-1;
   const prev=t.s-t.dir*t.v*dt;if(Math.floor((t.s+CELL/2)/CELL)!==Math.floor((prev+CELL/2)/CELL)&&Math.random()<.4&&RS.has(Math.round(t.s/CELL))){const nr=Math.round(t.s/CELL),old=t.r;t.r=Math.max(-NR,Math.min(NR,nr));t.s=old*CELL;t.axis^=1}
   if(Math.hypot(t.x-car.x,t.z-car.z)>(mobile?280:350))respawnTraffic(t);placeTraffic(t);{const ia=Math.round(t.x/CELL),ib=Math.round(t.z/CELL);if(rbAt(ia,ib)){const ax=ia*CELL,az=ib*CELL;let dx=t.x-ax,dz=t.z-az,d=Math.hypot(dx,dz);if(d<13){if(d<.1){dx=1;d=1}t.x=ax+dx/d*13;t.z=az+dz/d*13;t.g.position.set(t.x,0,t.z)}}}if(t.hit>0)t.hit-=dt;
   const dx=car.x-t.x,dz=car.z-t.z,d=Math.hypot(dx,dz);const RR=G.veh===3?3.4:6.2;if(G.chaos&&CH.traf(t,d))return;if((G.veh<3||(G.veh===3&&(G.z||0)<3))&&d<RR&&d>0){const nx=dx/d,nz=dz/d;car.x=t.x+nx*RR;car.z=t.z+nz*RR;car.vx=car.vx*.55+nx*10;car.vz=car.vz*.55+nz*10;if(t.hit<=0){t.hit=.8;shake=.3;G.t=Math.max(0,G.t-.7);G.combo=0;try{PNM.sfx("stomp")}catch(e){}}}});

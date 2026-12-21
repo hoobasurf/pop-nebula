@@ -27,7 +27,7 @@ function init(){cv=document.createElement("canvas");cv.className="sn-cv";ren=new
   c.scale.setScalar(.56);c.rotation.order="YXZ";c.rotation.set(.3,-.55,-.18);c.position.set(5.3,2,3);g.add(c);fly.push({q:c,y:2,r:-.18,p:4.2});
   [[3.3,3.6,2.4,.42],[4.2,.2,3.4,.5],[6.3,-.4,2.6,.36],[2.5,1.4,2.2,.32],[6.6,4.1,2,.34]].forEach((q,i)=>{const e=new T.Group(),d=new T.Mesh(new T.CylinderGeometry(q[3],q[3],.13,22),au),r=new T.Mesh(new T.CylinderGeometry(q[3]*.68,q[3]*.68,.17,22),new T.MeshLambertMaterial({color:"#ffe88a",emissive:"#7a4a00"}));d.rotation.x=r.rotation.x=Math.PI/2;e.add(d,r);e.position.set(q[0],q[1],q[2]);g.add(e);coins.push({e,y:q[1],i})})}}
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
-function frame(now){if(!sn||!sn.isConnected||!sn.offsetWidth){run=false;return}requestAnimationFrame(frame);const t=now/1000,dt=Math.min(.05,t-t0||.016);t0=t;
+function frame(now){if(!ren||!sn||!sn.isConnected||!sn.offsetWidth){run=false;return}requestAnimationFrame(frame);const t=now/1000,dt=Math.min(.05,t-t0||.016);t0=t;
  if(ready>=need&&!o.fail)sn.classList.add("on3d");const px=Math.round(sn.offsetWidth*1.75*Math.min(2,devicePixelRatio||1));if(cv.width!==px)ren.setSize(px,px,false);
  const c=t%11,ia=o.calm?-.35:Math.sin(t*.95)*.5+(c>7.6?ease((c-7.6)/2.6)*Math.PI*2:0),ix=o.calm?.08:Math.sin(t*.7)*.12;
  if(drag)free=0;else{free+=dt;ay+=vy;ax+=vx;vy*=.95;vx*=.9;ax*=.985;if(free>2.2){const T2=Math.PI*2,d=ia-ay,w=Math.atan2(Math.sin(d),Math.cos(d));ay+=w*Math.min(1,dt*(free>4?14:3));ax+=(ix-ax)*Math.min(1,dt*3)}}
@@ -39,4 +39,6 @@ o.mount=el=>{if(!T||o.fail)return;try{o.calm=matchMedia("(prefers-reduced-motion
  sn=el;el.appendChild(cv);const dn=e=>{drag=[e.clientX,e.clientY];vy=vx=0;try{el.setPointerCapture(e.pointerId)}catch(q){}},mv=e=>{if(!drag)return;vy=(e.clientX-drag[0])*.011;vx=(e.clientY-drag[1])*.008;ay+=vy;ax+=vx;drag=[e.clientX,e.clientY]},up=()=>{drag=null};
  el.addEventListener("pointerdown",dn);el.addEventListener("pointermove",mv);["pointerup","pointercancel","lostpointercapture"].forEach(n=>el.addEventListener(n,up));if(!run){run=true;requestAnimationFrame(frame)}};
 o.pose=(a,x)=>{ay=a;ax=x||0;vy=vx=0;free=-99;g.rotation.set(ax,ay,0)};
+/* rend toute la mémoire de la carte avant de charger la ville */
+o.free=()=>{if(!ren)return;run=false;sn=null;try{sc.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});ren.dispose();ren.forceContextLoss()}catch(e){}cv.remove();cv.width=cv.height=1;ren=sc=cam=g=cv=rotor=null;fl=[];fly=[];coins=[];ready=0;need=1;o.fail=true};
 return o})();

@@ -29,7 +29,7 @@ async function connect(code,host,say){
 PN.init({title:"City Chaos",get lvScore(){return 1e9},help:"<b>Mode chaos</b> : ça roule tout seul, <b>◀ ▶</b> tourner, <b>▼</b> freiner, <b>A</b> nitro, <b>B</b> pouvoir.<br><b>▲</b> changer de véhicule en roulant (voitures, hélico, avion). En vol : <b>A</b> monter, <b>▼</b> descendre, <b>B</b> bombe (lâche quand le viseur est vert).<br>Attrape le coffre et garde-le !<br><b>Ville libre</b> :<br><b>▲</b> gaz · <b>▼</b> frein / marche arrière · <b>◀ ▶</b> tourner<br><b>B</b> : descendre du véhicule, ou monter dans un véhicule garé (voiture, taxi, trottinette).<br><b>A</b> : nitro, saut + tricks (trottinette) ou courir (à pied).<br>Ville libre : colis, clients en taxi, tricks, balade. Attention aux piétons !",
  onStart(){PN.noWorldTint=true;const skip=G.skip;G.skip=false;if(!skip){net.close();G.mode=null;G.ai=false;G.lost=false;G.seed=0;G.menu=true;G.pending=false}try{PNM.button();PN.ownMusic=true;PNM.init();try{PNM.start("rockcity")}catch(e){}if(PNM.ctx&&PNM.ctx.state!=="running")PNM.ctx.resume();engInit()}catch(e){}if(skip)startRunSoon();else if(CH.again){CH.again=false;CH.want=true;hideMenu();startRunSoon()}else showMenu()},
  onAct(){btn("A")},onB(){btn("B")},onBtn(b){btn(b)},
- onUpdate(dt){if(!okInit&&TEXOK){okInit=initGL();if(okInit&&G.pending){G.pending=false;resetGame()}}if(!okInit||!car)return;dt=Math.min(dt,.05);update(dt);placeScene(dt);updSky(dt);engUpdate()},
+ onUpdate(dt){if(!okInit&&TEXOK&&G.pending){if(typeof C3!=="undefined")C3.free();okInit=initGL();if(okInit&&G.pending){G.pending=false;resetGame()}}if(!okInit||!car)return;dt=Math.min(dt,.05);update(dt);placeScene(dt);updSky(dt);engUpdate()},
  onDraw(c,dt){if(okInit&&ren&&car){try{ren.render(scene,cam)}catch(e){}if(G.chaos){PG.post();CH.hud(c)}else hud(c)}else{c.fillStyle="#120a2e";c.fillRect(0,0,720,460);c.fillStyle="#fff";c.font="900 24px system-ui";c.textAlign="center";c.fillText("Chargement…",360,230)}}});
 function btn(b){if(!car||G.over)return;if(G.chaos){CH.btn(b);return}
  if(b==="B"||b==="X"){
@@ -41,3 +41,4 @@ function btn(b){if(!car||G.over)return;if(G.chaos){CH.btn(b);return}
  else if((b==="A"||b==="Y")&&G.veh===2){if(G.z<=0){G.vy=15;G.z=.01;try{PNM.sfx("jump")}catch(e){}}}
  else if(b==="A"||b==="Y"){const ct=G.veh===3?12:30;if(G.nitro>=ct&&G.boostT<=0){G.nitro-=ct;G.boostT=G.veh===3?1.4:1.4;try{PNM.sfx("fire")}catch(e){}}}
  else if(b==="B"||b==="X"){cycleVeh()}}
+if(/[?&]pop=1/.test(location.search)){const a=document.createElement("a");a.id="ret";a.href="../../index.html";a.textContent="‹ PoP";document.body.appendChild(a)}

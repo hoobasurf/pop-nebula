@@ -504,6 +504,7 @@ function pcGamePost(msg){const f=$("pcGame");if(f&&f.contentWindow){try{const w=
 function startGame(id){
  const g=games.find(x=>x.id===id);
  if(!g||!qty(id))return toast("Cette cartouche n’est pas dans ton album.");
+ if(id===25){if(window.nbTrack)nbTrack("play");location.href="games/g28-city-chaos/index.html?pop=1";return} /* gros jeu : sa propre page, sinon l’iPhone manque de mémoire */
  if(!pcOpen)return toast("Tourne ton téléphone à l’horizontale pour jouer.");
  stopMiniGame();
  if(window.nbTrack)nbTrack("play");

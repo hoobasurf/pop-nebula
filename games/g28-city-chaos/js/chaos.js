@@ -2,7 +2,7 @@
 /* MODE CHAOS : coffre à voler, courses, pouvoirs, monde qui part en vrille */
 const CH=(()=>{
 const R=Math.random,rnd=(a,b)=>a+R()*(b-a),sfx=n=>{try{PNM.sfx(n)}catch(e){}},angd=(a,b)=>{const d=a-b;return Math.atan2(Math.sin(d),Math.cos(d))};
-const DUR=180,AR=13,o={y:0,vy:0,live:false,want:false,again:false,pw:{turbo:0,magnet:0,giant:0,freeze:0},bots:[],roll:0};
+const DUR=180,AR=8,o={y:0,vy:0,live:false,want:false,again:false,pw:{turbo:0,magnet:0,giant:0,freeze:0},bots:[],roll:0};
 /* ---- objets 3D ---- */
 let chest,cBeam,boxes=[],rain=[],ice=[],pIce;
 const NM=[["Zigzag","#ff3f5a","c_kamaro"],["Turbine","#ffb23a","c_ghini"],["Mamba","#7dff6a","c_rally"],["Klaxon","#c08bff","c_jeep"]];
@@ -134,13 +134,13 @@ o.update=dt=>{o.t+=dt;G.t=Math.max(.01,DUR-o.t);if(o.t>=DUR){end();return true}
  PG.update(dt);const ku=PN.keys.up&&!PN.consoleMode?1:0;if(ku&&!upWas&&o.stun<=0&&PG.fall<=0)setVeh(gi+1);upWas=ku;
  const moon=o.ev==="moon"&&o.evOn,gh=gH(car.x,car.z,o.y);if(fly()){o.y=G.alt||0;o.vy=0}else if(o.y>gh+.05||o.vy>0){o.vy-=(moon?10:38)*dt;o.y+=o.vy*dt;if(o.y<=gh&&o.vy<=0){o.y=gh;if(o.vy<-18){shake=.3;sfx("stomp")}o.vy=0}}else{o.y=gh;o.vy=0;if(moon)o.vy=13}
  /* hors de la ville : demi-tour automatique, annoncé (pas de mur invisible) */
- if(Math.max(Math.abs(car.x),Math.abs(car.z))>NR*CELL+25){const d=angd(Math.atan2(-car.x,-car.z),car.a);if(Math.abs(d)>.25)car.a+=Math.sign(d)*Math.min(Math.abs(d),3.4*dt);if(!o.back){o.back=true;toast("Demi-tour ! Le chaos est en ville","#ffd24d")}}else if(Math.max(Math.abs(car.x),Math.abs(car.z))<NR*CELL-10)o.back=false;
+ if(Math.max(Math.abs(car.x),Math.abs(car.z))>(AR+3)*CELL){const d=angd(Math.atan2(-car.x,-car.z),car.a);if(Math.abs(d)>.25)car.a+=Math.sign(d)*Math.min(Math.abs(d),3.4*dt);if(!o.back){o.back=true;toast("Demi-tour ! Le chaos est en ville","#ffd24d")}}else if(Math.max(Math.abs(car.x),Math.abs(car.z))<(AR+2)*CELL)o.back=false;
  updEv(dt);if(auth()){updBots(dt);updObj(dt);if(G.mode==='host')sendHost(dt)}else followBots(dt);touch();if(o.obj&&o.obj.own==='me')G.score+=5*dt;
  boxes.forEach(b=>{if(!b.m.visible){b.t-=dt;if(b.t<=0)putBox(b);return}const d=Math.hypot(b.m.position.x-car.x,b.m.position.z-car.z);if(d>330)putBox(b);else if(d<(o.pw.magnet>0?16:7)&&o.y<8){b.m.visible=false;b.t=5;if(!o.item){const k=Object.keys(POW);o.item=k[R()*k.length|0];toast(POW[o.item][0]+" : appuie sur B",POW[o.item][1])}else{G.nitro=Math.min(100,G.nitro+40);toast("+ NITRO","#7ff4ff")}sfx("gem")}});
  if(o.obj){G.tx=o.obj.x;G.tz=o.obj.z}
  return false};
 const rank=()=>[{n:"TOI",me:1,sc:G.score,col:"#00f0ff"},...(G.mode?[{n:"AMI",sc:G.otherSc||0,col:"#ff9a3d"}]:[]),...o.bots.map(b=>({n:b.n,sc:b.sc,col:b.col}))].sort((a,b)=>b.sc-a.sc);
-function end(){G.over=true;document.body.classList.remove('chaos');if(G.mode)net.send({t:"d",s:Math.floor(G.score)});const r=rank(),p=r.findIndex(q=>q.me),me=Math.floor(G.score);const bank=MZ.gain(me),won=SN.gain(me);PN.score=me;PN.over(p===0?"VICTOIRE !":p===1?"2e ! Si près…":(p+1)+"e place");
+function end(){G.over=true;document.body.classList.remove('chaos');if(G.mode)net.send({t:"d",s:Math.floor(G.score)});const r=rank(),p=r.findIndex(q=>q.me),me=Math.floor(G.score);const bank=MZ.gain(me),won=SN.gain(me);try{const k="nbScore25";localStorage.setItem(k,String(Math.max(me,+localStorage.getItem(k)||0)))}catch(e){}PN.score=me;PN.over(p===0?"VICTOIRE !":p===1?"2e ! Si près…":(p+1)+"e place");
  const $=i=>document.getElementById(i);$("ovP").innerHTML=r.map((q,i)=>'<span style="color:'+q.col+';font-weight:900">'+(i+1)+". "+q.n+" · "+Math.floor(q.sc)+"</span>").join("<br>")+"<br><b>+"+me+" €</b> pour tes maisons (total "+bank+" €)";$("ovB").textContent=G.mode?"MENU":"REVANCHE";o.again=!G.mode;if(won)SN.reveal();
  let m=$("ovM");if(!m){m=document.createElement("button");m.id="ovM";m.style.marginLeft="8px";$("ovB").after(m)}m.textContent="MENU";m.style.display=G.mode?"none":"";m.onclick=()=>{o.again=false;$("ov").classList.add("hide");showMenu()}}
 /* affichage 3D */
