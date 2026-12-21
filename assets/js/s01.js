@@ -214,7 +214,7 @@ const $=id=>document.getElementById(id);
 function persist(){localStorage.setItem("popNebulaState",JSON.stringify(state));updateUI()}
 function qty(id){return state.inventory[id]||(window.__demoId===id?1:0)||(id===25&&nbTrial()?1:0)}
 /* Ultimate Race : offerte à l’essai 7 jours à tout le monde (7 jours de pause si raté, puis nouvelle chance) */
-function nbTrial(){if(state.inventory[25])return null;let d={};try{d=JSON.parse(localStorage.getItem("cc_ultime"))||{}}catch(e){}if(d.won)return{won:1,txt:"À TOI"};if(!d.t0)return{left:7,txt:"7 JOURS"};const e=(Date.now()-d.t0)/864e5;if(e>=14)return{left:7,txt:"7 JOURS"};if(e>=7)return null;const l=Math.ceil(7-e);return{left:l,txt:l+" JOUR"+(l>1?"S":"")}}
+function nbTrial(){if(state.inventory[25])return null;const V=window.__ult;if(V&&window.NB&&NB.online){if(V.own||V.locked)return null;return{left:V.left,txt:V.left+" JOUR"+(V.left>1?"S":""),sum:V.loot}}let d={};try{d=JSON.parse(localStorage.getItem("cc_ultime"))||{}}catch(e){}if(d.won)return{won:1,txt:"À TOI"};if(!d.t0)return{left:7,txt:"7 JOURS"};const e=(Date.now()-d.t0)/864e5;if(e>=14)return{left:7,txt:"7 JOURS"};if(e>=7)return null;const l=Math.ceil(7-e);return{left:l,txt:l+" JOUR"+(l>1?"S":"")}}
 window.nbTrial=nbTrial;
 function total(){return Object.values(state.inventory).reduce((a,b)=>a+b,0)}
 function ownedUnique(){return Object.values(state.inventory).filter(x=>x>0).length}

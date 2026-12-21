@@ -294,7 +294,7 @@ const B=()=>NB.online?O:L;
 try{var _r=new URLSearchParams(location.search).get("ref");if(_r)localStorage.setItem("nbRef",_r.slice(0,40))}catch(e){}
 NB.refresh=async function(){
  try{NB.S=await B().load()}catch(e){NB.S=L.load();NB.msg=e.message}
- NB.loadedAt=Date.now();
+ NB.loadedAt=Date.now();if(NB.online&&!(NB.S.carts||[]).some(c=>c.game_id===25)){try{window.__ult=await O.rpc("nebula_ultime_play",{p_action:"state",p_loot:0})}catch(e){}}else window.__ult=null;
  const inv={};(NB.S.carts||[]).forEach(c=>inv[c.game_id]=c.qty||1);state.inventory=inv;state.packs=99;persist();
  NB.renderAll();
 };
@@ -554,7 +554,7 @@ async function reportScore(game,pts){
 }
 window.addEventListener("message",ev=>{const d=ev.data;if(d&&d.t==="over"&&typeof activeGame==="number")reportScore(activeGame,(Number(d.score)||0)*100)});
 /* score d’Ultime, joué sur sa propre page : compté au retour dans PoP */
-(function(){const go=()=>{let n=0;const iv=setInterval(()=>{let v=0;try{v=+localStorage.getItem("nbScore25")||0}catch(e){}if(!v||++n>30){clearInterval(iv);return}if(!NB.S||!NB.S.player)return;clearInterval(iv);try{localStorage.removeItem("nbScore25")}catch(e){}reportScore(25,v*100)},1000)};go();window.addEventListener("pageshow",e=>{if(e.persisted)go()})})();
+(function(){const go=()=>{let n=0;const iv=setInterval(()=>{let v=0;try{v=+localStorage.getItem("nbScore25")||0}catch(e){}if(!v||++n>30){clearInterval(iv);return}if(!NB.S||!NB.S.player)return;clearInterval(iv);if(!state.inventory[25]){try{localStorage.removeItem("nbScore25")}catch(e){}NB.refresh();return}try{localStorage.removeItem("nbScore25")}catch(e){}reportScore(25,v*100)},1000)};go();window.addEventListener("pageshow",e=>{if(e.persisted)go()})})();
 const _stop=window.stopMiniGame;
 window.stopMiniGame=function(){const g=activeGame;if(g&&!realGame(g)&&typeof score==="number"&&score>0){const p=score*100;setTimeout(()=>reportScore(g,p),0)}return _stop()};
 

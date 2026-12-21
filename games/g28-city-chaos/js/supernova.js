@@ -4,13 +4,22 @@ const SN=(()=>{
 const DAYS=7,GOAL=5000,DAY=864e5,o={GOAL,DAYS},ld=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
 let d=ld("cc_ultime");const save=()=>{try{localStorage.setItem("cc_ultime",JSON.stringify(d))}catch(e){}};
 /* essai de 7 jours, puis 7 jours de pause avant une nouvelle chance */
-const Q=location.search;o.state=()=>{const n=Date.now();if(/[?&]own=1/.test(Q))return{won:true};if(d.won)return{won:true};if(!d.t0)return{fresh:true,left:DAYS,sum:0};let e=(n-d.t0)/DAY;if(e>=DAYS*2){d={};save();return{fresh:true,left:DAYS,sum:0}}
+const Q=location.search;
+/* ---- compte PoP : même session que la console, 7 jours et butin comptés par le serveur ---- */
+let sb=null,srv=null,ready=false,busy=false;const PK="cc_pend",pend=v=>{try{localStorage.setItem(PK,String(Math.floor(v)))}catch(e){}},pv=()=>{try{const v=localStorage.getItem(PK);return v==null?null:+v}catch(e){return null}};
+const play=async(a,l)=>{const r=await sb.rpc("nebula_ultime_play",{p_action:a,p_loot:l||0});if(r.error)throw new Error(r.error.message);srv=r.data;try{localStorage.setItem("cc_ultime_srv",JSON.stringify({...srv,at:Date.now()}))}catch(e){}return srv};
+const flush=async()=>{const v=pv();if(v==null||busy||!sb)return;busy=true;for(let k=0;k<4;k++){try{const r=await play("finish",v);localStorage.removeItem(PK);busy=false;if(r.just_won)o.reveal();o.redraw();return}catch(e){await new Promise(q=>setTimeout(q,3000*(k+1)))}}busy=false};
+o.redraw=()=>{const b=document.querySelector("#dlOv .snB");if(b&&b.offsetParent){const s=o.state(),k=document.getElementById("dK");if(!!s.lock===!!k)showMenu();else b.outerHTML=o.bar()}};
+o.connect=async()=>{let has=false;try{has=!!localStorage.getItem("sb-xhlbeaqntiejtvecmpxc-auth-token")}catch(e){}if(!has){ready=true;o.redraw();return}
+ try{if(!window.supabase)await new Promise((y,n)=>{const s=document.createElement("script");s.src="../../assets/supabase.js";s.onload=y;s.onerror=n;document.head.appendChild(s)});const c=window.supabase.createClient("https://xhlbeaqntiejtvecmpxc.supabase.co","sb_publishable_a25dHJnDL1KMOSbGMkUGwg_Av3WijQ3",{auth:{persistSession:true,autoRefreshToken:true}});const q=await c.auth.getSession();if(q.data.session){sb=c;if(pv()!=null)await flush();else await play("state")}}catch(e){sb=null}ready=true;o.redraw()};
+o.state=()=>{const n=Date.now();if(/[?&]own=1/.test(Q))return{won:true};if(srv){if(srv.own)return{won:true};if(srv.locked)return{lock:true,wait:srv.wait,sum:srv.loot};return{fresh:!srv.started,left:srv.left,sum:srv.loot}}if(d.won)return{won:true};if(!d.t0)return{fresh:true,left:DAYS,sum:0};let e=(n-d.t0)/DAY;if(e>=DAYS*2){d={};save();return{fresh:true,left:DAYS,sum:0}}
  if(e>=DAYS&&window.PN&&PN.consoleMode){d={};save();return{fresh:true,left:DAYS,sum:0}} /* dans PoP, qui a la cartouche garde toujours l'accès */
  if(e>=DAYS)return{lock:true,wait:Math.ceil(DAYS*2-e),sum:d.sum||0};return{left:Math.ceil(DAYS-e),sum:d.sum||0}};
-o.begin=()=>{if(!d.won&&!d.t0){d={t0:Date.now(),sum:0};save()}};
-o.gain=v=>{if(d.won)return false;if(!d.t0)return false;d.sum=(d.sum||0)+v;const w=d.sum>=GOAL;if(w)d.won=Date.now();save();return w};
+o.begin=()=>{if(sb){if(srv&&srv.own)return;const go=n=>play('start').catch(()=>{if(n)setTimeout(()=>go(n-1),2500)});flush().then(()=>go(2));return}if(!d.won&&!d.t0){d={t0:Date.now(),sum:0};save()}};
+o.gain=v=>{if(sb){if(!/[?&]own=1/.test(Q)&&!(srv&&srv.own)){pend(v);flush()}return false}if(d.won)return false;if(!d.t0)return false;d.sum=(d.sum||0)+v;const w=d.sum>=GOAL;if(w)d.won=Date.now();save();return w};
+o.guest=()=>!sb&&ready;
 o.bar=()=>{const s=o.state();if(s.won)return '<div class="snB"><b class="w">★ ELLE EST À TOI ★</b></div>';if(s.lock)return '<div class="snB"><b>Essai terminé</b><span>'+Math.floor(s.sum)+' / '+GOAL+' € · nouvelle chance dans '+s.wait+' j</span></div>';
- return '<div class="snB"><b>'+(s.fresh?'7 JOURS POUR LA GAGNER':'ENCORE '+s.left+' JOUR'+(s.left>1?'S':'')+' POUR LA GAGNER')+'</b><i><u style="width:'+Math.min(100,s.sum/GOAL*100)+'%"></u></i><span>'+Math.floor(s.sum)+' / '+GOAL+' € de butin</span></div>'};
+ return '<div class="snB"><b>'+(s.fresh?'7 JOURS POUR LA GAGNER':'ENCORE '+s.left+' JOUR'+(s.left>1?'S':'')+' POUR LA GAGNER')+'</b><i><u style="width:'+Math.min(100,s.sum/GOAL*100)+'%"></u></i><span>'+Math.floor(s.sum)+' / '+GOAL+' € de butin</span>'+(o.guest()?'<span style="color:#7ff4ff">Crée un compte dans PoP pour la garder pour toujours</span>':'')+'</div>'};
 const SH="M12 2 H104 Q114 2 114 12 V128 Q114 138 104 138 H90 V112 H26 V138 H12 Q2 138 2 128 V12 Q2 2 12 2Z",
  MASK='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 140"><path d="'+SH+'"/></svg>')+'")';
 const scr=(x,y,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><circle r="5.6" fill="#000" opacity=".45"/><circle r="4.8" fill="url(#uG)" stroke="#2a0608" stroke-width=".8"/><path d="M0 -3.2 L.9 -.9 L3.2 0 L.9 .9 L0 3.2 L-.9 .9 L-3.2 0 L-.9 -.9Z" fill="#2a0608"/></g>';
@@ -67,4 +76,5 @@ o.live=root=>{const c=root.querySelector(".sn");if(!c||c.classList.contains("sn-
  c.addEventListener("pointerdown",mv);c.addEventListener("pointermove",mv);["pointerup","pointerleave","pointercancel"].forEach(n=>c.addEventListener(n,()=>tx=null));
  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,f=()=>{if(c.classList.contains('on3d'))return;if(!c.isConnected||!c.offsetParent&&root.id!=="snW")return;const t=performance.now()/1000,gx=tx==null?(calm?0:Math.sin(t*1.1)*.6):tx,gy=tx==null?(calm?0:Math.cos(t*.8)*.35):ty;x+=(gx-x)*.12;y+=(gy-y)*.12;c.style.setProperty("--x",x.toFixed(3));c.style.setProperty("--y",y.toFixed(3));if(!calm){const k=(t*13|0)%12;fire.style.backgroundPosition=(k%4)/3*100+'% '+(k>>2)/2*100+'%'}requestAnimationFrame(f)};requestAnimationFrame(f)};
 o.reveal=()=>{const w=document.createElement("div");w.id="snW";w.innerHTML=o.card()+'<h2>ELLE EST À TOI !</h2><button>JE LA PRENDS</button>';w.querySelector("button").onclick=()=>w.remove();document.body.appendChild(w);o.live(w);try{PNM.sfx("life");setTimeout(()=>PNM.sfx("go"),400)}catch(e){}};
+if(window.PN)setTimeout(()=>o.connect(),50);
 return o})();
