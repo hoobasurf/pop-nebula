@@ -4,8 +4,8 @@ const SN=(()=>{
 const DAYS=7,GOAL=5000,DAY=864e5,o={GOAL,DAYS},ld=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
 let d=ld("cc_ultime");const save=()=>{try{localStorage.setItem("cc_ultime",JSON.stringify(d))}catch(e){}};
 /* essai de 7 jours, puis 7 jours de pause avant une nouvelle chance */
-o.state=()=>{const n=Date.now();if(d.won)return{won:true};if(!d.t0)return{fresh:true,left:DAYS,sum:0};let e=(n-d.t0)/DAY;if(e>=DAYS*2){d={};save();return{fresh:true,left:DAYS,sum:0}}
- if(e>=DAYS&&(PN.consoleMode||/[?&]pop=1/.test(location.search))){d={};save();return{fresh:true,left:DAYS,sum:0}} /* dans PoP, qui a la cartouche garde toujours l'accès */
+const Q=location.search;o.state=()=>{const n=Date.now();if(/[?&]own=1/.test(Q))return{won:true};if(d.won)return{won:true};if(!d.t0)return{fresh:true,left:DAYS,sum:0};let e=(n-d.t0)/DAY;if(e>=DAYS*2){d={};save();return{fresh:true,left:DAYS,sum:0}}
+ if(e>=DAYS&&window.PN&&PN.consoleMode){d={};save();return{fresh:true,left:DAYS,sum:0}} /* dans PoP, qui a la cartouche garde toujours l'accès */
  if(e>=DAYS)return{lock:true,wait:Math.ceil(DAYS*2-e),sum:d.sum||0};return{left:Math.ceil(DAYS-e),sum:d.sum||0}};
 o.begin=()=>{if(!d.won&&!d.t0){d={t0:Date.now(),sum:0};save()}};
 o.gain=v=>{if(d.won)return false;if(!d.t0)return false;d.sum=(d.sum||0)+v;const w=d.sum>=GOAL;if(w)d.won=Date.now();save();return w};

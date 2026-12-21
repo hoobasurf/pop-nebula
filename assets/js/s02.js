@@ -214,7 +214,7 @@ const NEB20=[
 ["UFO Rush","Petits aliens","Espace · Arcade"],["Gravity","Gemmes","Espace · Réflexe"],["Gem Fall","Gemmes taillées","Puzzle · Réflexion"],["Rewind","Fantômes","Puzzle · Temps"],
 ["Nova","Graines","Nature · Aventure"],["Pyramid","Scarabées","Temple · Aventure"],["Citadel","Blasons","Stratégie · Défense"],["Snow Rush","Flocons","Montagne · Réflexes"],
 ["Dune","Fleurs du désert","Course · Désert"],["Manor","Fantômes","Mystère · Exploration"],["Treasure","Cartes de l’île","Pirates · Chasse"],["Neon City","Enseignes néon","Ville · Arcade"],
-["Sky Gears","Horloges","Vol · Steampunk"],["Titan Duel","Médailles","Combat · Duel"],["Orchard","Fruits dorés","Nature · Gestion"],["Quartet","Gemmes","Puzzle · Aventure"],["Dawn Quest","Gemmes d’aube","Aventure · Action"],["Astro Run","Étoiles","Course · Vitesse"],["Duo Obby","Diamants","Coop · Parcours"],["Neon Drive","Orbes","Course · Ville"],["Ultime","Taxi","Course · Chaos"],["Licornia","Diamants","Monde enchanté"]];
+["Sky Gears","Horloges","Vol · Steampunk"],["Titan Duel","Médailles","Combat · Duel"],["Orchard","Fruits dorés","Nature · Gestion"],["Quartet","Gemmes","Puzzle · Aventure"],["Dawn Quest","Gemmes d’aube","Aventure · Action"],["Astro Run","Étoiles","Course · Vitesse"],["Duo Obby","Diamants","Coop · Parcours"],["Neon Drive","Orbes","Course · Ville"],["Ultimate Race","Coffres","Course · Chaos"],["Licornia","Diamants","Monde enchanté"]];
 const RAR=[0,1,2,3,1,2,0,3,1,2,4,1,0,3,2,4,3,5,2,5,5,4,4,3,4,4];
 /* catalogue : 20 vrais jeux */
 games.length=0;
@@ -443,6 +443,7 @@ function openCart3D(id,vo){vo=vo||{};const g=games.find(x=>x.id===id);if(!g)retu
  const pl=$("c3P");if(pl)pl.onclick=()=>{close();if(id===pcInserted)startGame(id);else{try{go("console")}catch(e){}insertCartridge(id)}}
  if(own&&!vo.view){const sb=document.createElement("button");sb.type="button";sb.className="btn ghost";sb.style.cssText="margin-top:10px";sb.textContent="📤 Partager ma cartouche";ov.querySelector(".nbc3-in").appendChild(sb);
   sb.onclick=async()=>{sb.disabled=true;try{await shareCart(id,g,r,gold)}catch(e){if(e&&e.name!=="AbortError")toast("Partage impossible")}sb.disabled=false}}}
+const _oc3=openCart3D;openCart3D=function(id,vo){const t=id===25&&window.nbTrial&&nbTrial();_oc3(id,id===25?undefined:vo);if(id===25&&!t&&!qty(25)){const o=$("nbC3");if(o){const h=o.querySelector("h2"),x=o.querySelector(".nbc3-in > .smalltxt");if(h)h.textContent="Ultimate Race";if(x)x.textContent="Tes 7 jours d’essai sont finis. Une nouvelle chance arrive 7 jours après."}}if(!t)return;const ov=$("nbC3");if(!ov)return;["c3X2","c3A","c3R","c3Fg","c3Fp"].forEach(k=>{const b=ov.querySelector("#"+k);if(b)b.remove()});ov.querySelectorAll(".nbc3-b .smalltxt,.nbc3-b .btn.ghost").forEach(b=>b.remove());const d=ov.querySelector(".nbc3-d");if(d)d.textContent=t.won?"Gagnée ! Elle est à toi.":"À l’essai pour tout le monde. Ramasse 5 000 € de butin en 7 jours et elle est à toi.";const p=ov.querySelector("#c3P");if(p){p.textContent=t.won?"JOUER":"JOUER · ENCORE "+t.txt;p.onclick=()=>{ov.remove();startGame(25)}}};
 window.openCart3D=openCart3D;
 async function shareCart(id,g,r,gold){
  const img=new Image();img.src=cartSrc(id,gold);await img.decode();
@@ -591,11 +592,12 @@ function openItem(kind,id,vo){
  $("itvX").onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
  const bb=$("itvBuy");if(bb)bb.onclick=async()=>{try{await B().buy(kind,id);if(kind==="skin")await B().equip(layout(S().player.sticker_slots),id,layoutB(S().player.sticker_back));toast("Acheté !");close();await NB.refresh()}catch(e){toast(e.message)}};
  const qb=$("itvEq");if(qb)qb.onclick=async()=>{try{await B().equip(layout(S().player.sticker_slots),eq?0:id,layoutB(S().player.sticker_back));close();await NB.refresh()}catch(e){toast(e.message)}}}
+const _oi=openItem;openItem=function(k,id){if(k==="cart"&&id===25)return openCart3D(25);return _oi.apply(this,arguments)};
 window.nbOpenItem=openItem;
 function renderShopN(){
  const el=$("nbShop");if(!el)return;const s=S();
  const miss=[];for(let i=0;i<330;i++)if(!owned("sticker",i))miss.push(i);
- const mc=NEB20.map((g,i)=>i+1).filter(id=>!cartOwned(id)&&![18,21,23].includes(id));
+ const mc=NEB20.map((g,i)=>i+1).filter(id=>!cartOwned(id)&&![18,21,23,25].includes(id));
  el.innerHTML=`<div class="nb-panel"><div class="row between"><div><h2>Poussière d’étoiles</h2><span class="smalltxt">Recycle tes doubles en poussière, puis rachète les stickers qui te manquent.</span></div><span class="nb-dust">${s.player.star_dust}</span></div></div>
  <div class="nb-panel"><h2>🎨 Skins de console</h2><span class="smalltxt">Néon, glitch, arc-en-ciel… débloque-les avec ta poussière puis équipe-les.</span><div class="nb-skins">${SKINS.map(k=>{const own=hasItem(s,"skin",k.id),on=s.player.console_skin===k.id;return `<div class="nb-sk ${on?"on":""}"><div class="nb-skp${skO(k.id)}"${skV(k.id)} data-view="skin:${k.id}"><img src="assets/console-open.svg" alt="" draggable="false"></div><b data-view="skin:${k.id}">${esc(k.n)}</b>${own?`<button class="btn small ${on?"":"gold"}" data-eq="${k.id}" type="button">${on?"Équipé ✓":"Équiper"}</button>`:`<button class="btn small" data-buy="skin:${k.id}" type="button">${k.p} ✦</button>`}</div>`}).join("")}</div></div>
  <div class="nb-panel"><h2>Cartouches manquantes</h2><span class="smalltxt">120 ✦ pièce · les cartouches Or ne s’achètent pas</span><div class="nb-sgrid">${mc.length?mc.map(id=>`<button class="nb-sbtn" data-buy="cart:${id}" type="button" title="${esc(NEB20[id-1][0])}"><img src="${cartSrc(id)}" alt="" style="width:100%"><small>120</small></button>`).join(""):'<p class="smalltxt">Tu les as toutes !</p>'}</div></div>

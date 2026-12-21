@@ -212,7 +212,10 @@ if(TEST_UNLIMITED_BOXES) state.packs=5;
 state.selectedBox=state.selectedBox||"vintage";state.pendingOpening=null;localStorage.setItem("popNebulaState",JSON.stringify(state));
 const $=id=>document.getElementById(id);
 function persist(){localStorage.setItem("popNebulaState",JSON.stringify(state));updateUI()}
-function qty(id){return state.inventory[id]||(window.__demoId===id?1:0)}
+function qty(id){return state.inventory[id]||(window.__demoId===id?1:0)||(id===25&&nbTrial()?1:0)}
+/* Ultimate Race : offerte à l’essai 7 jours à tout le monde (7 jours de pause si raté, puis nouvelle chance) */
+function nbTrial(){if(state.inventory[25])return null;let d={};try{d=JSON.parse(localStorage.getItem("cc_ultime"))||{}}catch(e){}if(d.won)return{won:1,txt:"À TOI"};if(!d.t0)return{left:7,txt:"7 JOURS"};const e=(Date.now()-d.t0)/864e5;if(e>=14)return{left:7,txt:"7 JOURS"};if(e>=7)return null;const l=Math.ceil(7-e);return{left:l,txt:l+" JOUR"+(l>1?"S":"")}}
+window.nbTrial=nbTrial;
 function total(){return Object.values(state.inventory).reduce((a,b)=>a+b,0)}
 function ownedUnique(){return Object.values(state.inventory).filter(x=>x>0).length}
 function cartUrl(id,gold){return "assets/carts/cart-"+String(id).padStart(3,"0")+(gold?"-or":"")+".svg"}
@@ -349,10 +352,10 @@ function pcIdleTap(){toast(pcInserted?"Touche « Lancer la partie » sur l’éc
 /* --- dock + glisser-déposer (souris et tactile) --- */
 function renderDock(){
  const _mx=window.NB_GAMES?Math.max(...Object.keys(window.NB_GAMES).map(Number)):23;
- const owned=games.filter(g=>qty(g.id)>0&&g.id<=_mx);
+ const owned=games.filter(g=>qty(g.id)>0&&g.id<=_mx).sort((a,b)=>(b.id===25)-(a.id===25)),_tr=nbTrial();
  $("dockCount").textContent=owned.length+" CARTOUCHE"+(owned.length>1?"S":"");
- $("dockList").innerHTML=owned.length?owned.map(g=>{const n=String(g.id).padStart(3,"0");return `<div class="pc-cart${g.id===pcInserted?" inserted":""}" data-id="${g.id}" role="button" tabindex="0" aria-label="Insérer ${g.name}"><b class="pc-qty">×${qty(g.id)}</b><img src="${cartUrl(g.id,isGold(g.id))}" alt="" draggable="false"><span>${g.name}</span></div>`}).join(""):`<div class="pc-empty">Aucune cartouche pour le moment. Ouvre une boîte ou récupère des jeux dans le shop.</div>`;
- $("tradeOffer").innerHTML=owned.map(g=>`<option value="${g.id}">${g.name} (×${qty(g.id)})</option>`).join("");
+ $("dockList").innerHTML=owned.length?owned.map(g=>{const n=String(g.id).padStart(3,"0");return `<div class="pc-cart${g.id===pcInserted?" inserted":""}" data-id="${g.id}" role="button" tabindex="0" aria-label="Insérer ${g.name}"><b class="pc-qty">${g.id===25&&_tr?_tr.txt:"×"+qty(g.id)}</b><img src="${cartUrl(g.id,isGold(g.id))}" alt="" draggable="false"><span>${g.name}</span></div>`}).join(""):`<div class="pc-empty">Aucune cartouche pour le moment. Ouvre une boîte ou récupère des jeux dans le shop.</div>`;
+ $("tradeOffer").innerHTML=owned.filter(g=>state.inventory[g.id]>0).map(g=>`<option value="${g.id}">${g.name} (×${qty(g.id)})</option>`).join("");
  $("tradeWant").innerHTML=games.map(g=>`<option value="${g.id}">${g.name}</option>`).join("");
 }
 function pcMoveGhost(e){
@@ -504,7 +507,7 @@ function pcGamePost(msg){const f=$("pcGame");if(f&&f.contentWindow){try{const w=
 function startGame(id){
  const g=games.find(x=>x.id===id);
  if(!g||!qty(id))return toast("Cette cartouche n’est pas dans ton album.");
- if(id===25){if(window.nbTrack)nbTrack("play");location.href="games/g28-city-chaos/index.html?pop=1";return} /* gros jeu : sa propre page, sinon l’iPhone manque de mémoire */
+ if(id===25){if(window.nbTrack)nbTrack("play");location.href="games/g28-city-chaos/index.html?pop=1"+(state.inventory[25]?"&own=1":"");return} /* gros jeu : sa propre page, sinon l’iPhone manque de mémoire */
  if(!pcOpen)return toast("Tourne ton téléphone à l’horizontale pour jouer.");
  stopMiniGame();
  if(window.nbTrack)nbTrack("play");
