@@ -30,7 +30,7 @@ PN.init({title:"City Chaos",get lvScore(){return 1e9},help:"<b>Mode chaos</b> : 
  onStart(){PN.noWorldTint=true;const skip=G.skip;G.skip=false;if(!skip){net.close();G.mode=null;G.ai=false;G.lost=false;G.seed=0;G.menu=true;G.pending=false}try{PNM.button();PN.ownMusic=true;PNM.init();try{PNM.start("rockcity")}catch(e){}if(PNM.ctx&&PNM.ctx.state!=="running")PNM.ctx.resume();engInit()}catch(e){}if(skip)startRunSoon();else if(CH.again){CH.again=false;CH.want=true;hideMenu();startRunSoon()}else showMenu()},
  onAct(){btn("A")},onB(){btn("B")},onBtn(b){btn(b)},
  onUpdate(dt){if(!okInit&&TEXOK&&G.pending){if(typeof C3!=="undefined")C3.free();okInit=initGL();if(okInit&&G.pending){G.pending=false;resetGame()}}if(!okInit||!car)return;dt=Math.min(dt,.05);update(dt);placeScene(dt);updSky(dt);engUpdate()},
- onDraw(c,dt){if(okInit&&ren&&car){try{ren.render(scene,cam)}catch(e){}if(G.chaos){PG.post();CH.hud(c)}else hud(c)}else{c.fillStyle="#120a2e";c.fillRect(0,0,720,460);c.fillStyle="#fff";c.font="900 24px system-ui";c.textAlign="center";c.fillText("Chargement…",360,230)}}});
+ onDraw(c,dt){if(okInit&&ren&&car){try{ren.render(scene,cam)}catch(e){}if(G.chaos){PG.post();try{CH.hud(c)}catch(e){PN.err=String(e);c.restore()}}else hud(c)}else{c.fillStyle="#120a2e";c.fillRect(0,0,720,460);c.fillStyle="#fff";c.font="900 24px system-ui";c.textAlign="center";c.fillText("Chargement…",360,230)}}});
 function btn(b){if(!car||G.over)return;if(G.chaos){CH.btn(b);return}
  if(b==="B"||b==="X"){
   if(G.veh===3&&G.ride&&G.ride.w<=0&&!G.lift){const t=G.ride,al=t.al,sg=Math.random()<.5?-1:1;if(al)car.z=t.L.r*CELL+sg*5.2;else car.x=t.L.r*CELL+sg*5.2;G.ride=null;G.vy=5;G.z+=.6;G.chute=true;say("Saut du métro ! Le parachute s'ouvre",2);try{PNM.sfx("jump")}catch(e){}return}
@@ -41,4 +41,4 @@ function btn(b){if(!car||G.over)return;if(G.chaos){CH.btn(b);return}
  else if((b==="A"||b==="Y")&&G.veh===2){if(G.z<=0){G.vy=15;G.z=.01;try{PNM.sfx("jump")}catch(e){}}}
  else if(b==="A"||b==="Y"){const ct=G.veh===3?12:30;if(G.nitro>=ct&&G.boostT<=0){G.nitro-=ct;G.boostT=G.veh===3?1.4:1.4;try{PNM.sfx("fire")}catch(e){}}}
  else if(b==="B"||b==="X"){cycleVeh()}}
-if(/[?&]pop=1/.test(location.search)){const a=document.createElement("a");a.id="ret";a.href="../../index.html";a.textContent="‹ PoP";document.body.appendChild(a)}
+if(/[?&]pop=1/.test(location.search)){const a=document.createElement("a");a.id="ret";a.href="../../index.html";a.textContent="‹ PoP";a.onclick=e=>{if(document.referrer.indexOf(location.origin)===0&&history.length>1){e.preventDefault();const u=a.href;history.back();setTimeout(()=>{location.href=u},1200)}};document.body.appendChild(a)}
