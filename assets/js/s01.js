@@ -214,7 +214,10 @@ const $=id=>document.getElementById(id);
 function persist(){localStorage.setItem("popNebulaState",JSON.stringify(state));updateUI()}
 function qty(id){return state.inventory[id]||(window.__demoId===id?1:0)||(id===25&&nbTrial()?1:0)}
 /* Ultimate Race : offerte à l’essai 7 jours à tout le monde (7 jours de pause si raté, puis nouvelle chance) */
-function nbTrial(){if(state.inventory[25])return null;const V=window.__ult;if(V&&window.NB&&NB.online){if(V.own||V.locked)return null;return{left:V.left,txt:V.left+" JOUR"+(V.left>1?"S":""),sum:V.loot}}let d={};try{d=JSON.parse(localStorage.getItem("cc_ultime"))||{}}catch(e){}if(d.won)return{won:1,txt:"À TOI"};if(!d.t0)return{left:7,txt:"7 JOURS"};const e=(Date.now()-d.t0)/864e5;if(e>=14)return{left:7,txt:"7 JOURS"};if(e>=7)return null;const l=Math.ceil(7-e);return{left:l,txt:l+" JOUR"+(l>1?"S":"")}}
+/* trouvée dans une boîte ? (sans compte : la boîte d’essai déjà ouverte avant compte aussi) */
+function nbFound(){if(window.NB&&NB.online)return !!(window.__ult&&window.__ult.found);try{const d=JSON.parse(localStorage.getItem('cc_ultime'))||{};return !!(d.t0||d.won||localStorage.getItem('cc_found')||+localStorage.getItem('nbGuestBox')>0)}catch(e){return false}}
+window.nbFound=nbFound;
+function nbTrial(){if(state.inventory[25]||!nbFound())return null;const V=window.__ult;if(V&&window.NB&&NB.online){if(V.own||V.locked)return null;return{left:V.left,txt:V.left+" JOUR"+(V.left>1?"S":""),sum:V.loot}}let d={};try{d=JSON.parse(localStorage.getItem("cc_ultime"))||{}}catch(e){}if(d.won)return{won:1,txt:"À TOI"};if(!d.t0)return{left:7,txt:"7 JOURS"};const e=(Date.now()-d.t0)/864e5;if(e>=14)return{left:7,txt:"7 JOURS"};if(e>=7)return null;const l=Math.ceil(7-e);return{left:l,txt:l+" JOUR"+(l>1?"S":"")}}
 window.nbTrial=nbTrial;
 function total(){return Object.values(state.inventory).reduce((a,b)=>a+b,0)}
 function ownedUnique(){return Object.values(state.inventory).filter(x=>x>0).length}
@@ -636,7 +639,7 @@ function commitBoxOpening(){
  if(!state.pendingOpening||state.pendingOpening.committed)return false;
  const g=games.find(x=>x.id===Number(state.pendingOpening.gameId));
  if(!g)return false;
- state.inventory[g.id]=(state.inventory[g.id]||0)+1;
+ if(!window.__nbTrialDraw)state.inventory[g.id]=(state.inventory[g.id]||0)+1;
  state.pendingOpening.committed=true;
  state.pendingOpening=null;
  persist();renderAlbum();renderDock();
