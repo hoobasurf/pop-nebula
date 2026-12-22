@@ -4,4 +4,5 @@
 <style>html,body{margin:0;height:100%;background:#1a040c;color:#ffe9b0;font:800 18px system-ui;display:grid;place-items:center}a{color:#ffd24d}</style></head><body><a id="go" href="games/g28-city-chaos/index.html?pop=1&src=lien">Ultimate Race…</a>
 <script>/* lien en bio : ouvre directement le jeu */
 var s=/tiktok|musical_ly|bytedance|bytelocale/i.test(navigator.userAgent)||/tiktok/i.test(document.referrer)?"tiktok":/instagram/i.test(navigator.userAgent)?"instagram":/snapchat/i.test(navigator.userAgent)?"snapchat":"lien";
+var d=(new URLSearchParams(location.search).get("de")||"").replace(/[^a-z0-9]/gi,"").slice(0,16);if(d)s=d;/* ?de=discord : pour savoir d’où viennent les joueurs */
 location.replace("/games/g28-city-chaos/index.html?pop=1&src="+s)</script></body></html>
