@@ -1,14 +1,15 @@
 "use strict";
 /* RADIO : petit vinyle qui tourne, vieux transistor qui s'ouvre. Une station = une musique du jeu (th) ou un MP3 (src:"son/nom.mp3") */
 const RAD=(()=>{const ST=[
- {n:"FUNKY 70",f:87.6,g:"Funk · Joth",c:"#ff9a2a",src:"son/funk.mp3"},
- {n:"ROCK CITY",f:88.4,g:"Rock",c:"#ff5a3a",th:"rockcity"},
- {n:"NÉON FM",f:91.2,g:"Électro",c:"#ff3fd0",th:"neon"},
- {n:"TURBO FM",f:94.7,g:"Arcade",c:"#ffd24d",th:"aventure"},
- {n:"CAVALE",f:97.9,g:"Poursuite",c:"#ff8a2a",th:"chasse"},
- {n:"BULLE FM",f:101.3,g:"Chill",c:"#7ff4ff",th:"ciel"},
- {n:"MINUIT",f:104.6,g:"Nuit",c:"#a06bff",th:"mystere"},
- {n:"RADIO COUPÉE",f:107.5,g:"Moteur seul",c:"#8a8296",off:1}];
+ {n:"FUNKY 70",f:87.9,g:"Funk",c:"#ff9a2a",src:"son/funk.mp3"},
+ {n:"HOUSE PARTY",f:90.3,g:"House",c:"#ff3fd0",src:"son/house.mp3"},
+ {n:"DISCO CHAT",f:92.8,g:"Disco",c:"#ffd24d",src:"son/disco.mp3"},
+ {n:"MIDNIGHT 80",f:95.2,g:"Synthwave",c:"#a06bff",src:"son/synthwave.mp3"},
+ {n:"VOLTAGE",f:97.6,g:"Électro",c:"#7ff4ff",src:"son/electro.mp3"},
+ {n:"ROCK CITY",f:100.1,g:"Rock",c:"#ff5a3a",src:"son/rock.mp3"},
+ {n:"GARAGE 102",f:102.4,g:"Rock et jazz",c:"#8dff6a",src:"son/jazzrock.mp3"},
+ {n:"CAVALE",f:104.9,g:"Course",c:"#ff8a2a",src:"son/course.mp3"},
+ {n:"RADIO COUPÉE",f:107.3,g:"Moteur seul",c:"#8a8296",off:1}];
 let i=0,tm=0;try{const v=+localStorage.getItem("cc_radio2");if(v>=0&&v<ST.length)i=v|0}catch(e){}
 const o={ST,get i(){return i},get on(){return !!sn}};if(!window.PNM)return o;
 const _start=PNM.start,_stop=PNM.stop;
@@ -16,7 +17,7 @@ const quiet=()=>{if(PNM.timer){clearInterval(PNM.timer);PNM.timer=null;PNM.th=nu
 /* un seul morceau en mémoire à la fois (iPhone) ; il passe par le même volume que le reste */
 let sn=null,bu=null,bk="";const cut=()=>{if(sn){try{sn.stop()}catch(e){}sn.disconnect();sn=null}};
 const play=()=>{cut();const c=PNM.ctx,g=c.createGain();sn=c.createBufferSource();sn.buffer=bu;sn.loop=true;g.gain.value=.5;sn.connect(g);g.connect(PNM.master);sn.start()};
-const tune=()=>{const s=ST[i];cut();if(s.src){quiet();if(bk===s.src&&bu)return play();bu=null;bk=s.src;SONS.buf(s.src,b=>{if(ST[i].src!==s.src||bk!==s.src)return;bu=b;if(on)play()})}else{bu=null;bk="";if(s.off)quiet();else _start(s.th)}};
+const tune=()=>{const s=ST[i];cut();if(s.src){quiet();if(bk===s.src&&bu)return play();bu=null;bk=s.src;SONS.buf(s.src,b=>{if(ST[i].src!==s.src||bk!==s.src)return;bu=b;if(on)play()},()=>{/* pas de réseau : musique du jeu */bk="";if(on&&ST[i].src===s.src)_start("rockcity")})}else{bu=null;bk="";if(s.off)quiet();else _start(s.th)}};
 let on=false;/* le jeu demande « sa » musique : c'est la station choisie qui joue */
 PNM.start=()=>{PNM.want=ST[i].th||"rockcity";on=true;tune()};PNM.stop=()=>{on=false;cut();_stop()};
 /* grésillement entre deux stations */

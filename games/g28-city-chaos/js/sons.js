@@ -1,7 +1,7 @@
 "use strict";
 /* VRAIS BRUITAGES : un moteur par voiture, hélico (près du sol / en vol), avion. Tant qu'ils ne sont pas chargés, le moteur de synthèse prend le relais */
 const SONS=(()=>{const o={ok:{}},B={},V={},synth=engUpdate;let ask=false,out=null;
-o.buf=(u,cb)=>{const c=PNM.ctx;fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>c.decodeAudioData(a,cb,()=>{})).catch(()=>{})};
+o.buf=(u,cb,ko)=>{const c=PNM.ctx;fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>c.decodeAudioData(a,cb,()=>ko&&ko())).catch(()=>ko&&ko())};
 const load=()=>{if(ask||!PNM.ctx)return;ask=true;const c=PNM.ctx;out=c.createGain();out.gain.value=0;out.connect(PNM.master);
  ["moteur0","moteur1","moteur2","moteur3","moteur4","moteur5","helico","helico-loin","avion"].forEach(n=>o.buf("son/"+n+".wav",b=>{B[n]=b;o.ok[n]=true}))};
 const voice=n=>{if(V[n])return V[n];if(!B[n])return null;const c=PNM.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=B[n];s.loop=true;f.type="lowpass";f.frequency.value=1200;g.gain.value=0;s.connect(f);f.connect(g);g.connect(out);s.start();return V[n]={s,f,g}};
