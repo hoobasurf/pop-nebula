@@ -10,7 +10,7 @@ const st=document.createElement("style");st.textContent=`
 #dfM{font:900 15px system-ui;color:#ffd24d;text-align:center}
 @media(max-height:480px){#dfH{top:8px;left:30%}#dfB{margin-top:6px}#dfB b{font-size:14px;margin-bottom:4px}#ov .dlg #dfB button{padding:8px;font-size:15px}}`;document.head.appendChild(st);
 /* envoi : fenêtre de partage du téléphone, sinon lien copié */
-const link=s=>"https://pop-nebula.pages.dev/race?d="+s;
+const DE=(new URLSearchParams(location.search).get("src")||"").replace(/-defi$/,"").replace(/[^a-z0-9]/gi,"").slice(0,14),link=s=>"https://pop-nebula.pages.dev/race?d="+s+(DE&&!/^(lien|defi|tiktok|instagram|snapchat)$/.test(DE)?"&de="+DE:"");/* le défi garde le nom de celui qui a amené le joueur */
 const share=async(s,b)=>{const text="J’ai fait "+s+" à Ultimate Race, bats-moi 😈",url=link(s);
  if(TOUCH&&navigator.share){try{await navigator.share({text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
  try{await navigator.clipboard.writeText(text+" "+url);b.textContent="COPIÉ ! COLLE-LE À TON POTE"}
