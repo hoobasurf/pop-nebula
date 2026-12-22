@@ -18,7 +18,7 @@ function upd(){
 setInterval(upd,500);setTimeout(upd,50);
 $("hrCta").onclick=function(){
  try{localStorage.setItem("nbHowHide","1")}catch(e){}
- var S=stat();if(S&&S.player.cart_stock<1){return window.toast&&toast("Pas de boîte pour l’instant : la prochaine arrive bientôt.")}
+ if(window.nbGuestMax&&nbGuestMax("cart"))return nbGuestEnd();var S=stat();if(S&&S.player.cart_stock<1){return window.toast&&toast("Pas de boîte pour l’instant : la prochaine arrive bientôt.")}
  if(window.openPack)window.openPack();
 };
 $("hrPlay").onclick=function(){go("console")};

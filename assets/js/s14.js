@@ -52,8 +52,8 @@ function S(){return window.NB&&NB.S&&NB.S.player?NB.S:null}
 function T(m){window.toast&&toast(m)}
 /* BOITES */
 build("boxes","h-boxes","BUTINS","1 butin = 1 surprise",[
- {n:"CARTOUCHE",ic:"gift",a:"#ffb02e",b:"#e0457b",bid:"cart",f:function(){var s=S();if(s&&s.player.cart_stock<1)return T("Plus de boîte cartouche pour l’instant.");if(window.openPack)openPack()}},
- {n:"STICKERS",ic:"star",a:"#b45cff",b:"#5a2bb0",bid:"st",f:function(){var s=S();if(s&&s.player.sticker_stock<1)return T("Plus de boîte stickers pour l’instant.");var b=$("nbOpenSt");if(b)b.click()}},
+ {n:"CARTOUCHE",ic:"gift",a:"#ffb02e",b:"#e0457b",bid:"cart",f:function(){if(window.nbGuestMax&&nbGuestMax("cart"))return nbGuestEnd();var s=S();if(s&&s.player.cart_stock<1)return T("Plus de boîte cartouche pour l’instant.");if(window.openPack)openPack()}},
+ {n:"STICKERS",ic:"star",a:"#b45cff",b:"#5a2bb0",bid:"st",f:function(){if(window.nbGuestMax&&nbGuestMax("st"))return nbGuestEnd();var s=S();if(s&&s.player.sticker_stock<1)return T("Plus de boîte stickers pour l’instant.");var b=$("nbOpenSt");if(b)b.click()}},
  {n:"BONUS DU JOUR",ic:"sun",a:"#ffd35a",b:"#f08a10",bid:"daily",f:function(){openWin("boxes","#nbBoxes","BUTINS","daily")}},
  {n:"MISSIONS",ic:"target",a:"#27c3c0",b:"#1a6fd0",f:function(){openWin("boxes","#nbBoxes","BUTINS","mis")}},
  {n:"ROUE",ic:"wheel",a:"#ff4f8b",b:"#8d1f6a",f:function(){openWin("boxes","#nbBoxes","BUTINS","wheel")}},

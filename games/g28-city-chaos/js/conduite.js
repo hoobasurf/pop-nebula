@@ -40,7 +40,7 @@ function update(dt){
  if(gas){fv+=(boost?70:V.acc)*dt}else if(brk){fv-=(fv>0?80:30)*dt}else fv*=Math.pow(G.veh===3?.002:.55,dt);
  if(G.veh===6&&(G.alt||0)>3&&!brk)fv=Math.max(fv,40);fv=Math.max(G.veh===6?0:-18,Math.min(top,fv));if(fv>top-4&&!boost)fv-=20*dt;
  if(G.veh===3&&G.chute&&!brk)fv=Math.max(fv,13);
- const st=((k.right?1:0)-(k.left?1:0));car.steer+=(st-car.steer)*Math.min(1,dt*(G.chaos?7:10));if(G.chaos)CH.assist(st,dt);
+ const st=((k.right?1:0)-(k.left?1:0))*(PN.an||1);car.steer+=(st-car.steer)*Math.min(1,dt*(G.chaos?7:10));if(G.chaos)CH.assist(st,dt);
  const sp=Math.abs(fv);car.a-=car.steer*((G.chaos?2.15:V.turn)*Math.min(1,(G.veh===3||G.veh===5)?1:sp/16)*(G.veh===3?1:Math.max(.85,1-sp/320)))*((fv>=0||G.veh>=5)?1:-1)*dt*(G.driftT>0?1.35:1);
  if(G.driftT>0)G.driftT-=dt;
  const grip=G.driftT>0?1.6:9;lv*=Math.exp(-grip*dt);

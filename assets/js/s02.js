@@ -518,12 +518,15 @@ function tickTimers(){const s=NB.S;if(!s)return;const dt=Math.floor((Date.now()-
  if(t2){if(s.next_sticker_in==null)t2.textContent="Stock plein";else{const r=s.next_sticker_in-dt;t2.textContent=r>0?"Prochaine boîte dans "+fmt(r):"Une boîte est prête…";if(r<=0)reload=true}}
  if(reload&&!NB.busy){NB.busy=1;NB.refresh().finally(()=>NB.busy=0)}}
 setInterval(tickTimers,1000);
-function guestBoxes(add){try{var n=+localStorage.getItem("nbGuestBox")||0;if(add){n+=add;localStorage.setItem("nbGuestBox",String(n))}return n}catch(e){return 0}}
+/* sans compte : 3 boîtes de chaque sorte, puis on propose le compte */
+function guestBoxes(add,k){k=k||"nbGuestBox";try{var n=+localStorage.getItem(k)||0;if(add){n+=add;localStorage.setItem(k,String(n))}return n}catch(e){return 0}}
+window.nbGuestMax=function(k){return !NB.online&&!!NB.sb&&guestBoxes(0,k==="st"?"nbGuestStk":"nbGuestBox")>=3};window.nbGuestEnd=nbGuestEnd;
+function nbGuestEnd(){if($("nbGE"))return;var o=document.createElement("div");o.id="nbGE";o.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(8,4,24,.55);display:flex;align-items:flex-end;justify-content:center;padding:0 14px calc(22px + env(safe-area-inset-bottom))";o.innerHTML='<div style="width:100%;max-width:400px;background:linear-gradient(#3a1a78,#1d0f3d);border:3px solid #ffd35a;border-radius:22px;padding:18px;text-align:center;color:#fff;font:700 15px/1.4 system-ui"><div style="font:900 20px system-ui;color:#ffd35a;margin-bottom:5px">3 boîtes ouvertes, bravo !</div>Avec un compte gratuit, tu en ouvres d’autres et tu gardes tes cartouches.<button type="button" id="geY" style="display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:linear-gradient(#ffe27a,#ffb11f);color:#120726;font:900 16px system-ui">CRÉER MON COMPTE</button><button type="button" id="geN" style="display:block;width:100%;margin-top:8px;padding:11px;border:0;background:none;color:#e9e2ff;font:700 15px system-ui">Plus tard, je joue</button></div>';document.body.appendChild(o);$("geY").onclick=()=>{o.remove();if(window.nbWantLogin)nbWantLogin()};$("geN").onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()}}
 async function openStickerBox(){
  if(NB.busy)return;
- if(!NB.online&&NB.sb&&guestBoxes()>=1){toast("Tu as ouvert ta boîte d’essai : crée ton compte gratuit pour en ouvrir d’autres !");if(window.nbWantLogin)window.nbWantLogin();return}
+ if(!NB.online&&NB.sb&&guestBoxes(0,"nbGuestStk")>=3){nbGuestEnd();return}
  NB.busy=1;
- try{const r=await B().claim("sticker");if(!NB.online&&NB.sb)guestBoxes(1);const o=$("nbReveal");
+ try{const r=await B().claim("sticker");if(!NB.online&&NB.sb)guestBoxes(1,"nbGuestStk");const o=$("nbReveal");
   o.innerHTML=`${PACK_SVG}<p class="nb-msg" id="nbRmsg">Ça secoue…</p><div class="nb-rcards" id="nbRc"></div><button class="btn gold" type="button" id="nbRok" style="display:none">Super !</button>`;o.classList.add("open");document.body.classList.add("nb-lock");
   try{pcTone(180,0,.08,"square",.15);pcTone(120,.12,.1,"square",.15)}catch(e){}
   setTimeout(()=>{$("nbRc").innerHTML=r.got.map((g,i)=>`<div class="nb-rc"><div style="--d:${i*.18}s">${stickerEl(g.id)}</div><small style="color:${TCOL[TIER(g.id)]}">${TN[TIER(g.id)]}</small><small>${g.new?"NOUVEAU":"Double gardé"}</small></div>`).join("");
@@ -538,10 +541,10 @@ async function openStickerBox(){
 const _anim=window.__openPackAnim;
 window.openPack=async function(){
  if(boxOpeningLock||NB.busy)return;
- if(!NB.online&&NB.sb&&guestBoxes()>=1){toast("Tu as ouvert ta boîte d’essai : crée ton compte gratuit pour en ouvrir d’autres !");if(window.nbWantLogin)window.nbWantLogin();return}
+ if(!NB.online&&NB.sb&&guestBoxes()>=3){nbGuestEnd();return}
  NB.busy=1;let r;
  try{r=await B().claim("cart")}catch(e){NB.busy=0;return toast(e.message)}
- NB.busy=0;if(!NB.online&&NB.sb){guestBoxes(1);setTimeout(()=>toast("Crée ton compte gratuit pour ouvrir d’autres boîtes et garder tes cartouches !"),5200)}const g=games.find(x=>x.id===r.got[0].id);window.__nbDraw=g;window.__nbDraw.__new=r.got[0].new;window.__nbDust=r.dust;window.__nbTrialDraw=!!r.got[0].trial;
+ NB.busy=0;if(!NB.online&&NB.sb){guestBoxes(1);if(guestBoxes()===3)setTimeout(()=>toast("Crée ton compte gratuit pour ouvrir d’autres boîtes et garder tes cartouches !"),5200)}const g=games.find(x=>x.id===r.got[0].id);window.__nbDraw=g;window.__nbDraw.__new=r.got[0].new;window.__nbDust=r.dust;window.__nbTrialDraw=!!r.got[0].trial;
  _anim(g);if(r.got[0].trial)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent="🔥 ULTIMATE RACE ! Tu as 7 jours pour la gagner : ramasse 5 000 € de butin."},3600);else if(r.dust)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent="Doublon ! +"+r.dust+" ✦ de poussière d’étoiles"},3600);else if(r.got[0].up)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent=r.got[0].up==="plat"?"💎 PLATINE DIAMANT !!! Cartouche ultra rare":"★ CARTOUCHE OR ! Bonus rare de boîte"},3600);else if(r.got[0].kind==="cart"&&!r.got[0].new)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent="Doublon ! Il rejoint tes doubles : échange-le, vends-le ou recycle-le."},3600);await NB.refresh();
 };
 /* ---------- scores ---------- */

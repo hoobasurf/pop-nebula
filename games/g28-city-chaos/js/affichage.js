@@ -14,7 +14,7 @@ function placeScene(dt){
  const back=G.veh===3?10:G.veh>=5?24+Math.min(8,car.v*.07):17+Math.min(6,car.v*.06),sx=(shake>0?(Math.random()-.5)*shake*3:0);
  const cal=G.alt||0;cam.position.set(car.x-Math.sin(camYaw)*back+sx,(G.veh===3?5.2+(G.z||0):G.veh>=5?10:8.5)+(G.veh===3?0:cal*.85)+(shake>0?Math.random()*shake:0),car.z-Math.cos(camYaw)*back);cam.lookAt(car.x+Math.sin(camYaw)*12,(G.veh===3?2.6+(G.z||0):3.5)+(G.veh===3?0:cal*.9),car.z+Math.cos(camYaw)*12);
  if(G.chaos)CH.place(dt);else if(CH.live)CH.hide();MZ.signs(dt);
- cam.fov+=((G.boostT>0||(G.chaos&&CH.pw.turbo>0)?76:62)-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();
+ cam.fov+=((G.boostT>0||(G.chaos&&CH.pw.turbo>0)?76:62)+(PN.fov||0)-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();
  beam.position.x=ring.position.x=G.tx;beam.position.z=ring.position.z=G.tz;ring.rotation.y+=dt*2;ring.scale.setScalar(1+.08*Math.sin(performance.now()/180));beamM.opacity=.35+.15*Math.sin(performance.now()/200);
  const px=car.x,pz=car.z;if(window.NBstream)NBstream(px,pz);if(window.CULL)CULL.forEach(c=>{c.g.visible=Math.hypot(c.x-px,c.z-pz)<c.r*(mobile?.5:1)});traffic.forEach(t=>t.g.visible=Math.hypot(t.x-px,t.z-pz)<(mobile?150:300));parked.forEach(p=>p.g.visible=Math.hypot(p.x-px,p.z-pz)<(mobile?100:260));PR.forEach(p=>{const d=Math.hypot(p.x-px,p.z-pz),r=mobile?55:100;if(p.m)p.m.visible=d<r&&!(p.sz>6&&Math.hypot(p.x-(cam.position.x*.7+px*.3),p.z-(cam.position.z*.7+pz*.3))<9);else if(!p.ld&&d<r+30)NBlp(p)});peds.forEach(p=>p.g.visible=p.near&&Math.hypot(p.x-px,p.z-pz)<150);BL.forEach(b=>{const v=Math.hypot(b.x-px,b.z-pz)<(mobile?110:230);if(b.sh)b.sh.forEach(q=>q.visible=v);if(b.m)b.m.visible=v;else{b.ms.forEach(q=>q.visible=v);if(v&&!b.ld)NBlb(b)}})}
 function hud(c){
