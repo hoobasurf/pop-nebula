@@ -1,6 +1,7 @@
 "use strict";
-/* RADIO : petit vinyle qui tourne, vieux transistor qui s'ouvre. Une station = une musique du jeu (th) ou un MP3 (src:"radio/nom.mp3") */
+/* RADIO : petit vinyle qui tourne, vieux transistor qui s'ouvre. Une station = une musique du jeu (th) ou un MP3 (src:"son/nom.mp3") */
 const RAD=(()=>{const ST=[
+ {n:"FUNKY 70",f:87.6,g:"Funk · Joth",c:"#ff9a2a",src:"son/funk.mp3"},
  {n:"ROCK CITY",f:88.4,g:"Rock",c:"#ff5a3a",th:"rockcity"},
  {n:"NÉON FM",f:91.2,g:"Électro",c:"#ff3fd0",th:"neon"},
  {n:"TURBO FM",f:94.7,g:"Arcade",c:"#ffd24d",th:"aventure"},
@@ -8,14 +9,16 @@ const RAD=(()=>{const ST=[
  {n:"BULLE FM",f:101.3,g:"Chill",c:"#7ff4ff",th:"ciel"},
  {n:"MINUIT",f:104.6,g:"Nuit",c:"#a06bff",th:"mystere"},
  {n:"RADIO COUPÉE",f:107.5,g:"Moteur seul",c:"#8a8296",off:1}];
-let i=0,au=null,tm=0;try{const v=+localStorage.getItem("cc_radio");if(v>=0&&v<ST.length)i=v|0}catch(e){}
-const o={ST,get i(){return i}};if(!window.PNM)return o;
-const _start=PNM.start,_stop=PNM.stop,_mute=PNM.mute;
+let i=0,tm=0;try{const v=+localStorage.getItem("cc_radio2");if(v>=0&&v<ST.length)i=v|0}catch(e){}
+const o={ST,get i(){return i},get on(){return !!sn}};if(!window.PNM)return o;
+const _start=PNM.start,_stop=PNM.stop;
 const quiet=()=>{if(PNM.timer){clearInterval(PNM.timer);PNM.timer=null;PNM.th=null}if(PNM.init())PNM.vol()};
-const tune=()=>{const s=ST[i];if(s.src){quiet();if(!au){au=new Audio();au.loop=true;au.volume=.55}if(!au.src.endsWith(s.src))au.src=s.src;au.muted=PNM.muted;const p=au.play();if(p)p.catch(()=>{})}else{if(au)au.pause();if(s.off)quiet();else _start(s.th)}};
-/* le jeu demande « sa » musique : c'est la station choisie qui joue */
-PNM.start=()=>{PNM.want=ST[i].th||"rockcity";tune()};PNM.stop=()=>{if(au)au.pause();_stop()};PNM.mute=v=>{_mute(v);if(au)au.muted=v};
-document.addEventListener("visibilitychange",()=>{if(au&&ST[i].src){if(document.hidden)au.pause();else if(PN.running)au.play().catch(()=>{})}});
+/* un seul morceau en mémoire à la fois (iPhone) ; il passe par le même volume que le reste */
+let sn=null,bu=null,bk="";const cut=()=>{if(sn){try{sn.stop()}catch(e){}sn.disconnect();sn=null}};
+const play=()=>{cut();const c=PNM.ctx,g=c.createGain();sn=c.createBufferSource();sn.buffer=bu;sn.loop=true;g.gain.value=.5;sn.connect(g);g.connect(PNM.master);sn.start()};
+const tune=()=>{const s=ST[i];cut();if(s.src){quiet();if(bk===s.src&&bu)return play();bu=null;bk=s.src;SONS.buf(s.src,b=>{if(ST[i].src!==s.src||bk!==s.src)return;bu=b;if(on)play()})}else{bu=null;bk="";if(s.off)quiet();else _start(s.th)}};
+let on=false;/* le jeu demande « sa » musique : c'est la station choisie qui joue */
+PNM.start=()=>{PNM.want=ST[i].th||"rockcity";on=true;tune()};PNM.stop=()=>{on=false;cut();_stop()};
 /* grésillement entre deux stations */
 const crackle=()=>{const c=PNM.ctx;if(!c||PNM.muted||c.state!=="running")return;const t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),w=c.createOscillator(),wg=c.createGain();s.buffer=PNM.nb;s.loop=true;f.type="bandpass";f.Q.value=1.4;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(3200,t+.3);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.36);s.connect(f);f.connect(g);g.connect(c.destination);w.frequency.setValueAtTime(400,t);w.frequency.exponentialRampToValueAtTime(2400,t+.28);wg.gain.setValueAtTime(.035,t);wg.gain.exponentialRampToValueAtTime(.001,t+.3);w.connect(wg);wg.connect(c.destination);s.start(t);s.stop(t+.4);w.start(t);w.stop(t+.32)};
 const st=document.createElement("style");st.textContent=`
@@ -32,7 +35,7 @@ const b=document.createElement("button");b.id="rdB";b.type="button";b.setAttribu
 p.innerHTML='<div class="rdD"><b></b><u></u>'+[88,92,96,100,104,108].map(f=>'<i style="left:'+Math.min(94,X(f))+'%">'+f+'</i>').join("")+'<s></s></div><div class="rdR"><button type="button" aria-label="Station précédente">◀</button><span></span><button type="button" aria-label="Station suivante">▶</button></div>';const put=()=>{if(!b.isConnected)document.body.append(b,p)};setTimeout(put,0);addEventListener("load",put);
 const look=()=>{const s=ST[i];b.style.setProperty("--c",s.c);b.classList.toggle("off",!!s.off);p.querySelector("b").innerHTML=s.n+"<small>"+s.f.toFixed(1)+" · "+s.g+"</small>";p.querySelector("s").style.left=X(s.f)+"%"};look();
 const show=()=>{p.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>p.classList.remove("on"),3200)};
-o.go=d=>{i=(i+d+ST.length)%ST.length;try{localStorage.setItem("cc_radio",i)}catch(e){}look();show();crackle();tune()};
+o.go=d=>{i=(i+d+ST.length)%ST.length;try{localStorage.setItem("cc_radio2",i)}catch(e){}look();show();crackle();tune()};
 const tap=(e,f)=>e.addEventListener("pointerdown",q=>{q.preventDefault();q.stopPropagation();PNM.ensure();f()});
 /* premier appui : on voit la radio ; ensuite chaque appui change de station */
 tap(b,()=>{if(p.classList.contains("on"))o.go(1);else show()});const B=p.querySelectorAll("button");tap(B[0],()=>o.go(-1));tap(B[1],()=>o.go(1));
