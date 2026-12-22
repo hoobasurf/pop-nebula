@@ -3,15 +3,15 @@
 /* téléphone couché : le jeu prend l'écran, les touches se posent sur les côtés */
 @media(orientation:landscape) and (max-height:560px){html:not(.console-mode),html:not(.console-mode) body{height:100%;overflow:hidden}html:not(.console-mode) body{padding:0}html:not(.console-mode) .pn{max-width:none}html:not(.console-mode) header{display:none}html:not(.console-mode) .wrap{position:fixed;inset:0;margin:auto;height:100vh;height:100dvh;width:min(100vw,calc(100vh * 720 / 460));border:0;border-radius:0;box-shadow:none}html:not(.console-mode) .wrap #cv{height:100%;object-fit:contain}html:not(.console-mode) .ctl #actB{margin-left:auto}html:not(.console-mode) .ctl{position:fixed;left:14px;right:66px;bottom:10px;margin:0;z-index:20;pointer-events:none;align-items:flex-end}html:not(.console-mode) .ctl button{pointer-events:auto;opacity:.8}html:not(.console-mode) #nbp,html:not(.console-mode) #nbi{bottom:auto!important;top:54px}html:not(.console-mode) #nbi{top:86px!important}}</style></head><body>
 <script>/* comme sur la page de test qui tournait bien : textures chargées en images classiques, plus légères sur iPhone */window.createImageBitmap=undefined</script><script src="../common/three-min.js"></script><script src="../common/pn.js?v=13"></script><script src="../common/music.js?v=5"></script>
-<script src="js/outils.js?v=14"></script>
-<script src="js/ville.js?v=14"></script>
-<script src="js/conduite.js?v=14"></script>
-<script src="js/affichage.js?v=14"></script>
-<script src="js/maisons.js?v=14"></script>
-<script src="js/carte3d.js?v=14"></script>
-<script src="js/supernova.js?v=14"></script>
-<script src="js/chaos.js?v=14"></script>
-<script src="js/pieges.js?v=14"></script>
-<script src="js/arrivee.js?v=14"></script>
-<script src="js/demarrage.js?v=14"></script>
+<script src="js/outils.js?v=15"></script>
+<script src="js/ville.js?v=15"></script>
+<script src="js/conduite.js?v=15"></script>
+<script src="js/affichage.js?v=15"></script>
+<script src="js/maisons.js?v=15"></script>
+<script src="js/carte3d.js?v=15"></script>
+<script src="js/supernova.js?v=15"></script>
+<script src="js/chaos.js?v=15"></script>
+<script src="js/pieges.js?v=15"></script>
+<script src="js/arrivee.js?v=15"></script>
+<script src="js/demarrage.js?v=15"></script>
 <div id="nbp" onclick="try{NBch()}catch(e){}" style="position:fixed;left:8px;bottom:92px;z-index:30;width:26px;height:26px;border-radius:13px;background:rgba(10,5,30,.7);color:#fff;font:bold 14px sans-serif;text-align:center;line-height:26px;cursor:pointer">👤</div><div id="nbi" style="position:fixed;left:8px;bottom:56px;z-index:30;width:26px;height:26px;border-radius:13px;background:rgba(10,5,30,.7);color:#fff;font:bold 15px sans-serif;text-align:center;line-height:26px;cursor:pointer">i</div><div id="nbc" style="display:none;position:fixed;left:8px;bottom:88px;right:8px;max-width:420px;z-index:30;background:rgba(10,5,30,.92);color:#fff;font:12px/1.4 sans-serif;padding:10px;border-radius:10px"><b>Crédits</b><br>Modèles de ville : Kenney (CC0).<br>Tour Eiffel : « Eiffel Tower - Toshueyi » par Joanthan To (sketchfab.com/Toshueyi), licence CC-BY 4.0 (creativecommons.org/licenses/by/4.0/).<br>Statue de la Liberté : « Statue Of Liberty Bronze Model » par jerryfisher (sketchfab.com/jerryfisher), licence CC-BY 4.0. Personnages : Quaternius (RPG Characters), CC0. Immeubles de brique : Downtown City MegaKit (Standard) par Quaternius, CC0. Routes et décors : Kenney, CC0. Métro : « New York City Subway car Type-R142 » par yarankepang (sketchfab.com/yarankepang), licence CC-BY 4.0. Casinos et immeubles de Vegas : Quaternius (CC0). Hôtel de Vegas : « Hotel and Motel for free » par komtoon (CGTrader, licence gratuite). Gratte-ciel : « Low-poly City Buildings » par smooth998 (sketchfab.com/smooth998), licence CC-BY 4.0. Pont rouge, statue, Las Vegas et le reste : dessinés en code.</div><script>document.getElementById("nbi").onclick=function(){var c=document.getElementById("nbc");c.style.display=c.style.display==="none"?"block":"none"}</script></body></html>

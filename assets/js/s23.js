@@ -22,6 +22,7 @@ window.nbLegal=function(ro){
  if(ro){document.getElementById("lgX").onclick=function(){o.remove()}}
  else{var c=document.getElementById("lgC"),b=document.getElementById("lgB");c.onchange=function(){b.disabled=!c.checked};b.onclick=function(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}o.remove()}}
 };
-var ok=false;try{ok=!!localStorage.getItem(KEY)}catch(e){}
-if(!ok){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){nbLegal(false)});else nbLegal(false)}
+/* plus de page à accepter à l’arrivée : la case est dans la création de compte (s24.js) */
+if(/[?&]regles=1/.test(location.search)){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){nbLegal(true)});else nbLegal(true)}
+window.nbLegalOk=function(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}};
 })()
