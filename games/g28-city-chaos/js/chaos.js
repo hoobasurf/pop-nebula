@@ -42,7 +42,7 @@ let gi=0,upWas=0;const fly=()=>G.veh>=5;
 function setVeh(i,quiet){gi=i%GAR.length;const v=GAR[gi],was=fly();G.veh=v[1];if(v[2])setCarModel(v[2]);
  if(v[1]>=5){const y=Math.max(o.y,was?G.alt||0:0);G.alt=y;G.altT=Math.max(y,v[1]===6?46:26);o.vy=0;if(v[1]===6&&car.v<45){car.vx=Math.sin(car.a)*45;car.vz=Math.cos(car.a)*45;car.v=45}}
  else{if(was){o.y=G.alt||0;o.vy=0}G.alt=0;G.altT=0}
- if(!quiet){toast(v[0]+(v[1]>=5?" · A monter, ▼ descendre":" !"),"#7ff4ff");sfx(v[1]>=5?"jump":"turbo")}}
+ if(!quiet){toast(v[0]+(v[1]>=5?" · A monter, ▼ descendre":" !"),"#7ff4ff")}}/* le bruit du changement est dans sons.js */
 /* en vol, on passe au-dessus des immeubles tout seul (sauf si on est en train d'atterrir) */
 o.lookout=()=>{if((G.altT||0)<9)return;let h=0;for(const q of[6,20,36]){const x=car.x+Math.sin(car.a)*q,z=car.z+Math.cos(car.a)*q;for(const b of builds)if(b.h>h&&x>b.x0-3&&x<b.x1+3&&z>b.z0-3&&z<b.z1+3)h=b.h}if(h&&G.altT<h+7){G.altT=h+7;if(G.alt<h)G.alt+=Math.min(3,h+1-G.alt)}};
 const K={up:0,down:0,left:0,right:0};

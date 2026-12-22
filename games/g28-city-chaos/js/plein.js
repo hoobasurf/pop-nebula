@@ -46,7 +46,7 @@ o.tick=dt=>{const off=G.menu||G.over||!PN.running;if(el.classList.contains("off"
 setInterval(()=>{const m=document.getElementById("dlOv");document.body.classList.toggle("menu",!!(m&&m.style.display==="flex"));const r=cv.parentNode;if(r.clientWidth!==w||r.clientHeight!==h)o.fit();const f=G.menu||G.over||!PN.running;if(f)o.tick(0)},200);
 addEventListener("resize",()=>o.fit());addEventListener("orientationchange",()=>setTimeout(o.fit,250));o.fit();
 /* où poser chaque morceau d'affichage */
-o.pos=F=>{const M=F?168:104,W=o.W,H=o.H;if(o.P)return{W,H,CX:W/2,rx:58+o.ix-16,ry:o.it,hy:o.it+(F?168:82),bx:0,by:H-o.cH-12-422,ey:H-o.cH-122-434,cy:H*.4-232,mx:W-M-10,my:o.it+12,low:1};
+o.pos=F=>{const M=F?168:104,W=o.W,H=o.H;if(o.P)return{W,H,CX:W/2,rx:58+o.ix-16,ry:o.it,hy:o.it+(F?168:128),bx:0,by:H-o.cH-12-422,ey:H-o.cH-122-434,cy:H*.4-232,mx:W-M-10,my:o.it+12,low:1};
  return{W,H,CX:W/2,rx:58*o.u+o.ix-10,ry:0,hy:0,bx:o.ix+o.jW,by:H-460,ey:H-460,cy:(H-460)*.5,mx:W-M-10-o.ir,my:12,low:1}};
 o.free=c=>{const f=G.veh>=5;o.lab(f?"MONTER":G.veh===2?"SAUT":G.veh===3?"COURIR":"NITRO","VÉHICULE","DESCENDRE");$("#fV").style.display=f?"":"none";if(o.P){const s=o.W/720;c.translate(0,o.it+95);c.scale(s,s)}else{c.translate(o.W/2-295,4);c.scale(.82,.82)}};
 window.FSON=true;return o})();

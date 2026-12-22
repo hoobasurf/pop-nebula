@@ -55,9 +55,9 @@ function cycleVeh(){const land=onLand(car.x,car.z),al=G.veh===3?(G.z||0):(G.alt|
  for(let n=0;n<SEQ.length;n++){seqI=(seqI+1)%SEQ.length;const q=SEQ[seqI],ve=q[0];if(ve===4&&land)continue;if(ve<4&&!land)continue;if(ve<4&&al>1.5)continue;
   G.veh=ve;if(q[1])setCarModel(q[1]);if(ve===3||ve===4){car.vx=car.vz=0;car.v=0}car.steer=0;G.z=0;G.vy=0;
   if(ve>=5&&G.veh===3){G.z=0;G.vy=0}if(ve===6){G.alt=Math.max(al,45);G.altT=G.alt;car.v=70;car.vx=Math.sin(car.a)*70;car.vz=Math.cos(car.a)*70}else if(ve===5){G.altT=G.alt=al}else{G.alt=0;G.altT=0;try{collideB()}catch(e){}}
-  say(VEH[G.veh].n,1.2);try{PNM.sfx("coin")}catch(e){}return}}
+  say(VEH[G.veh].n,1.2);return}}
 function nearParked(){let bi=-1,bd=15;parked.forEach((p,i)=>{const d=Math.hypot(p.x-car.x,p.z-car.z);if(d<bd){bd=d;bi=i}});return bi}
-function enterVeh(){const i=nearParked();if(i<0){say("Va près d'un véhicule, puis B",1.6);return}const p=parked.splice(i,1)[0];scene.remove(p.g);G.veh=p.kind==="sc"?2:p.kind==="taxi"?1:0;if(G.veh!==2)setCarModel(p.name);car.x=p.x;car.z=p.z;car.a=p.a;car.vx=car.vz=0;car.v=0;car.steer=0;G.z=0;G.vy=0;say(VEH[G.veh].n,1.4);try{PNM.sfx("coin")}catch(e){}}
+function enterVeh(){const i=nearParked();if(i<0){say("Va près d'un véhicule, puis B",1.6);return}const p=parked.splice(i,1)[0];scene.remove(p.g);G.veh=p.kind==="sc"?2:p.kind==="taxi"?1:0;if(G.veh!==2)setCarModel(p.name);car.x=p.x;car.z=p.z;car.a=p.a;car.vx=car.vz=0;car.v=0;car.steer=0;G.z=0;G.vy=0;say(VEH[G.veh].n,1.4);}
 function mkWinTex(){const c=document.createElement("canvas");c.width=64;c.height=128;const x=c.getContext("2d");x.fillStyle="#0c0a1c";x.fillRect(0,0,64,128);
  for(let j=0;j<16;j++)for(let i=0;i<8;i++){const r=hs(i*7+j*13);if(r>.45){x.fillStyle=r>.9?"#7ff4ff":r>.75?"#ff9ee8":"#ffe9a8";x.globalAlpha=.55+r*.4;x.fillRect(i*8+1,j*8+2,5,4)}}
  x.globalAlpha=1;const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}

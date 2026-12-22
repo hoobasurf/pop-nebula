@@ -31,7 +31,7 @@ o.update=dt=>{if(o.cool>0)o.cool-=dt;if(o.ammo<3&&(o.rel+=dt)>3){o.rel=0;o.ammo+
  bombs.forEach(b=>{if(!b.on)return;b.vy-=60*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.g.position.set(b.x,b.y,b.z);b.g.rotation.set(Math.min(1.5,-b.vy*.03),Math.atan2(b.vx,b.vz),0);if(b.y<=.5){b.on=false;b.g.visible=false;o.boom(b.x,b.z,true)}});
  /* viseur : rouge loin, orange pas loin, vert on lâche */
  o.tgt=null;if(G.veh>=5){const t=fallT(CH.y),x=car.x+car.vx*t,z=car.z+car.vz*t;let bd=1e9;const see=(n,X,Z,y,c)=>{const d=Math.hypot(X-x,Z-z);if(d<bd){bd=d;o.tgt={n,d,x:X,z:Z,c}}};CH.bots.forEach(b=>{if(b.y<9)see(b.n,b.x+(b.stun>0?0:Math.sin(b.a)*b.v*t),b.z+(b.stun>0?0:Math.cos(b.a)*b.v*t))});if(G.mode&&G.other&&(G.other.y||0)<6)see("AMI",G.other.x,G.other.z);
-  const lv=bd<BL_R-1?2:bd<55?1:0;if(o.tgt)o.tgt.lv=lv;if(lv===2&&o.lv!==2)sfx("beep");o.lv=lv;sight.position.set(x,.7,z);sight.userData.m.color.set(["#ff3b3b","#ffa02a","#4dff6a"][lv]);sight.visible=true;sight.scale.setScalar(lv===2?1+.08*Math.sin(CH.t*18):1)}else sight.visible=false;
+  const lv=bd<BL_R-1?2:bd<55?1:0;if(o.tgt)o.tgt.lv=lv;if(lv===2&&o.lv!==2)sfx("lock");o.lv=lv;sight.position.set(x,.7,z);sight.userData.m.color.set(["#ff3b3b","#ffa02a","#4dff6a"][lv]);sight.visible=true;sight.scale.setScalar(lv===2?1+.08*Math.sin(CH.t*18):1)}else sight.visible=false;
  /* effondrement : au sol, on tombe dans le trou */
  const Q=CH.ev==="quake"&&CH.evOn;if(Q){shake=Math.max(shake,.12);if(o.fall<=0&&CH.y<4&&G.veh<5&&o.safe<=0){o.fall=1.3;G.score=Math.max(0,G.score-10);say("TOMBÉ DANS LE TROU ! -10",1.6);sfx("over");CH.lose()}}
  if(o.safe>0)o.safe-=dt;if(o.fall>0){o.fall-=dt;car.vx*=.8;car.vz*=.8;if(o.fall<=0){CH.setVeh(2);G.alt=6;o.safe=2;CH.toastMsg("Un hélico te repêche !","#7ff4ff")}}else if(!Q)o.safe=.9};
