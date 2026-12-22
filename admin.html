@@ -30,7 +30,7 @@ function claim(){$("app").innerHTML=`<div class="p"><h2>Accès refusé</h2><p cl
  $("cb").onclick=async()=>{try{await rpc("nebula_admin_claim",{code:$("cc").value.trim().toUpperCase()});toast("Admin activé.");boot()}catch(e){toast(e.message)}};
  $("co").onclick=async()=>{await sb.auth.signOut();boot()}}
 async function panel(){
- $("app").innerHTML=`<div class="p"><h2>🌟 Candidatures Ambassadeurs</h2><div id="ap">…</div></div>
+ $("app").innerHTML=`<div class="p"><h2>💬 Avis des joueurs · Ultimate Race</h2><div id="av">…</div></div><div class="p"><h2>🌟 Candidatures Ambassadeurs</h2><div id="ap">…</div></div>
  <div class="p"><h2>🏆 Classement parrainage</h2><div id="rb">…</div></div>
  <div class="p"><h2>📣 Publier une notification (cloche)</h2><input id="nt" maxlength="80" placeholder="Titre"><textarea id="nb" rows="4" maxlength="600" placeholder="Texte"></textarea><select id="nk"><option value="news">NEWS</option><option value="tuto">TUTO</option></select><button class="g" id="np">Publier</button></div>
  <div class="p"><h2>🌀 Vortex (cartouche Or / Diamant)</h2><div id="vxl">…</div><hr style="border-color:#4b3a8a"><input id="vg" type="number" min="1" max="100" placeholder="N° du jeu (1 à 100)"><select id="vt"><option value="gold">Cartouche OR</option><option value="plat">Cartouche DIAMANT</option></select><select id="vm"><option value="3" selected>Dure 3 minutes (compte à rebours)</option><option value="5">Dure 5 minutes</option><option value="10">Dure 10 minutes</option><option value="30">Dure 30 minutes</option></select><label class="s">Début (laisse vide = tout de suite)</label><input id="vs" type="datetime-local"><button id="vc">🌀 Lancer le Vortex</button></div>
@@ -40,7 +40,10 @@ async function panel(){
  $("np").onclick=async()=>{try{await rpc("nebula_news_post",{p_title:$("nt").value,p_body:$("nb").value,p_kind:$("nk").value});toast("Publié.");$("nt").value=$("nb").value=""}catch(e){toast(e.message)}};
  $("sc").onclick=async()=>{try{await rpc("nebula_admin_server_save",{sid:null,p_name:$("sn").value,p_emoji:$("se").value,p_color:"#9b6bff",p_descr:$("sd").value,p_kind:$("sk").value,p_owner:$("so").value});toast("Serveur créé.");$("sn").value="";loadSv()}catch(e){toast(e.message)}};
  $("vc").onclick=async()=>{try{await rpc("nebula_admin_vortex_create",{p_game:+$("vg").value,p_tier:$("vt").value,p_minutes:+$("vm").value,p_start:$("vs").value?new Date($("vs").value).toISOString():null});toast("Vortex lancé !");loadVx()}catch(e){toast(e.message)}};
- loadVx();loadApps();loadBoard();loadSv()}
+ loadAv();loadVx();loadApps();loadBoard();loadSv()}
+async function loadAv(){let d=[];try{d=await rpc("nebula_admin_avis")}catch(e){$("av").textContent=e.message;return}
+ const F={3:"😍",2:"🙂",1:"😴"},n=k=>d.filter(x=>x.note===k).length;
+ $("av").innerHTML=d.length?`<div class="row" style="font-size:20px;font-weight:900"><span>😍 ${n(3)}</span><span>🙂 ${n(2)}</span><span>😴 ${n(1)}</span></div>`+d.map(a=>`<div class="it">${F[a.note]} ${a.txt?"<b>"+E(a.txt)+"</b>":'<small>sans commentaire</small>'}<br><small>${new Date(a.at).toLocaleString("fr-FR")} · ${E(a.ref||"")} · ${a.pc?"ordinateur":"téléphone"}</small></div>`).join(""):'<p class="s">Aucun avis pour l’instant.</p>'}
 async function loadVx(){let d=[];try{d=await rpc("nebula_admin_vortex_list")}catch(e){$("vxl").textContent=e.message;return}
  $("vxl").innerHTML=d.length?d.map(v=>`<div class="it"><b>#${v.id} · jeu ${v.game_id} · ${v.tier==="plat"?"DIAMANT":"OR"}</b> <small>${v.status==="active"?(new Date(v.starts_at)>new Date()?"PROGRAMMÉ le "+new Date(v.starts_at).toLocaleString("fr-FR"):"EN COURS jusqu’à "+new Date(v.ends_at).toLocaleString("fr-FR")):"terminé"} · ${v.players} joueur(s)${v.winner?" · gagnant : "+E(v.winner)+" ("+v.score+")":""}</small>${v.status==="active"?`<div class="row"><button data-e="${v.id}">Terminer / annuler</button></div>`:""}</div>`).join(""):"Aucun Vortex pour l’instant.";
  $("vxl").querySelectorAll("[data-e]").forEach(b=>b.onclick=async()=>{try{await rpc("nebula_admin_vortex_end",{p_id:+b.dataset.e});toast("Terminé, cartouche remise.");loadVx()}catch(e){toast(e.message)}})}

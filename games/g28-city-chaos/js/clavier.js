@@ -28,7 +28,7 @@ const arrows=()=>{const i=q("#jy").querySelectorAll("i");["left","right","down",
 const up=v=>{if(G.chaos){dn.up=v;if(!v)clearInterval(clim),clim=0;else if(!clim){const f=()=>{if(PN.running&&!G.menu&&G.chaos&&fly())btn("A")};f();clim=setInterval(f,220)}}else K.up=dn.up=v};
 const stop=()=>{clearInterval(clim);clim=0;for(const d in dn){dn[d]=0}K.up=K.down=K.left=K.right=0;arrows()};
 addEventListener("keydown",e=>{if(e.ctrlKey&&e.code!=="ControlLeft"&&e.code!=="ControlRight"||e.metaKey)return;const c=e.code;
- if(typing(e)){if(c!=="Enter"&&c!=="NumpadEnter")e.stopImmediatePropagation();else{e.stopImmediatePropagation();const j=q("#dJ");if(j&&!e.repeat)j.click()}return}
+ if(typing(e)){if(c!=="Enter"&&c!=="NumpadEnter")e.stopImmediatePropagation();else if(e.target.id==="dI"){e.stopImmediatePropagation();const j=q("#dJ");if(j&&!e.repeat)j.click()}return}
  const eat=()=>{e.preventDefault();e.stopImmediatePropagation()};
  if(menu()){if(c==="Space"||c==="Enter"||c==="NumpadEnter"){if(document.activeElement&&document.activeElement.tagName==="BUTTON"||document.activeElement&&document.activeElement.tagName==="A"){e.stopImmediatePropagation();return}eat();const b=q("#dK");if(b&&!e.repeat)b.click()}else if(c!=="KeyT"&&c!=="Tab"&&c!=="Escape")e.stopImmediatePropagation();return}
  if(!PN.running||G.over)return;
