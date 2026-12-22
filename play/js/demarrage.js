@@ -1,0 +1,25 @@
+"use strict";
+/* ---------- À DEUX EN LIGNE (même ville, mêmes livraisons, meilleur score gagne) ---------- */
+const net={ch:null,bc:null,send(m){try{if(this.bc)this.bc.postMessage(m);else if(this.ch)this.ch.send({type:"broadcast",event:"m",payload:m})}catch(e){}},close(){try{if(this.bc)this.bc.close();if(this.ch)this.ch.unsubscribe()}catch(e){}this.bc=this.ch=null}};
+function ovEl(){let e=document.getElementById("dlOv");if(!e){e=document.createElement("div");e.id="dlOv";e.style.cssText="position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(12,6,34,.82);font-family:'Trebuchet MS',system-ui,sans-serif;text-align:center;color:#fff";const st=document.createElement("style");st.textContent="#dlOv .dlg2{max-width:90%;display:flex;flex-direction:column;gap:9px;align-items:center}#dlOv h1{margin:0;font:900 italic 26px Impact,system-ui;color:#7ff4ff;text-shadow:2px 2px 0 #ff3fd0}#dlOv p{margin:0;font-size:14px;opacity:.9}#dlOv button{font:900 15px system-ui;padding:9px 18px;border-radius:12px;border:2px solid #7ff4ff;background:#7ff4ff;color:#12082a;min-width:190px}#dlOv button.g{background:transparent;color:#7ff4ff}#dlOv input{font:900 20px system-ui;text-align:center;width:110px;padding:7px;border-radius:10px;border:2px solid #7ff4ff;background:#12082a;color:#fff}";document.head.appendChild(st);document.body.appendChild(e)}return e}
+function menuHTML(h){const e=ovEl();e.innerHTML='<div class="dlg2">'+h+'</div>';e.style.display="flex";return e}
+function hideMenu(){const e=document.getElementById("dlOv");if(e)e.style.display="none";G.menu=false}
+function showMenu(){G.menu=true;const e=menuHTML('<div class="hero"><img class="hB" src="img/fond.webp" alt=""><img class="h1" src="img/avion.webp" alt=""><img class="h2" src="img/helico.webp" alt=""><img class="h3" src="img/coffre.webp" alt=""><img class="h4" src="img/voiture.webp" alt=""></div><div class="snR"><h1>ULTIMATE<br>RACE</h1><p>Steal the chest. Survive the city.</p><button id="dK" class="k">▶ PLAY</button><button id="dS" class="k2">FREE CITY</button><button id="dH" class="g">MY HOUSES · $'+MZ.bank()+'</button></div>');
+ const $=q=>e.querySelector(q);$("#dK").onclick=()=>{G.mode=null;G.ai=false;hideMenu();CH.want=true;startRun()};$("#dH").onclick=()=>MZ.homes();$("#dS").onclick=()=>{G.mode=null;G.ai=false;hideMenu();startRun()}}
+function startRun(){G.menu=false;if(!PN.running){G.skip=true;PN.start();return}if(okInit)resetGame();else G.pending=true}
+function startRunSoon(){G.menu=false;if(okInit)resetGame();else G.pending=true}
+PN.init({title:"Ultimate Race",get lvScore(){return 1e9},help:"Steal the chest and keep it!",
+ onStart(){PN.noWorldTint=true;const skip=G.skip;G.skip=false;if(!skip){net.close();G.mode=null;G.ai=false;G.lost=false;G.seed=0;G.menu=true;G.pending=false}try{PNM.button();PN.ownMusic=true;PNM.init();try{PNM.start("rockcity")}catch(e){}if(PNM.ctx&&PNM.ctx.state!=="running")PNM.ctx.resume();engInit()}catch(e){}if(skip)startRunSoon();else if(CH.again){CH.again=false;CH.want=true;hideMenu();startRunSoon()}else showMenu()},
+ onAct(){btn("A")},onB(){btn("B")},onBtn(b){btn(b)},
+ onUpdate(dt){if(!okInit&&TEXOK&&G.pending){if(typeof C3!=="undefined")C3.free();okInit=initGL();if(okInit&&G.pending){G.pending=false;resetGame()}}if(!okInit||!car)return;dt=Math.min(dt,.05);update(dt);placeScene(dt);updSky(dt);engUpdate()},
+ onDraw(c,dt){if(window.FSON)FS.tick(dt);if(okInit&&ren&&car){try{ren.render(scene,cam)}catch(e){}if(G.chaos){PG.post();try{CH.hud(c)}catch(e){PN.err=String(e);c.restore()}}else{c.save();if(FS.on)FS.free(c);hud(c);c.restore()}}else{c.fillStyle="#120a2e";c.fillRect(0,0,PN.W,PN.H);c.fillStyle="#fff";c.font="900 24px system-ui";c.textAlign="center";c.fillText("Loading…",PN.W/2,PN.H/2)}}});
+function btn(b){if(!car||G.over)return;if(G.chaos){CH.btn(b);return}
+ if(b==="B"||b==="X"){
+  if(G.veh===3&&G.ride&&G.ride.w<=0&&!G.lift){const t=G.ride,al=t.al,sg=Math.random()<.5?-1:1;if(al)car.z=t.L.r*CELL+sg*5.2;else car.x=t.L.r*CELL+sg*5.2;G.ride=null;G.vy=5;G.z+=.6;G.chute=true;say("Off the train! Parachute open",2);try{PNM.sfx("jump")}catch(e){}return}
+  if(G.veh>=5){const gh=groundH(car.x,car.z),al=G.alt||0;
+   if(al>gh+6){G.veh=3;G.z=al;G.vy=-2;G.chute=true;G.fall=0;car.vx*=.35;car.vz*=.35;car.v*=.35;G.alt=0;G.altT=0;say("PARACHUTE! ◀ ▶ to steer",2.6);try{PNM.sfx("jump")}catch(e){}return}
+   if(gh>1&&al<=gh+1.2){G.veh=3;G.z=gh;G.vy=0;car.vx=car.vz=0;car.v=0;G.alt=0;G.altT=0;say("On the roof! B: fly again",2.4);return}}}
+ if(G.veh>=5&&(b==="A"||b==="Y")){const up=b==="A";if(G.veh===6&&up&&car.v<44){say("Too slow! Speed up (▲)",1.4);return}G.altT=Math.max(0,Math.min(560,(G.altT||0)+(up?60:-60)));try{PNM.sfx("jump")}catch(e){}}
+ else if((b==="A"||b==="Y")&&G.veh===2){if(G.z<=0){G.vy=15;G.z=.01;try{PNM.sfx("jump")}catch(e){}}}
+ else if(b==="A"||b==="Y"){const ct=G.veh===3?12:30;if(G.nitro>=ct&&G.boostT<=0){G.nitro-=ct;G.boostT=G.veh===3?1.4:1.4;try{PNM.sfx("fire")}catch(e){}}}
+ else if(b==="B"||b==="X"){cycleVeh()}}

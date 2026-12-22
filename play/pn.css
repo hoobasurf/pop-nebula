@@ -1,0 +1,13 @@
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0b0516;color:#f4ecff;font-family:system-ui,-apple-system,sans-serif;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{padding:12px}.pn{max-width:760px;margin:auto}.brand{font-size:11px;letter-spacing:3px;color:#f0b73c;font-weight:900;text-align:center}.brand span{color:#9a8aff}h1{font-size:clamp(24px,7vw,38px);margin:6px 0 10px;text-align:center;color:#ffd978;text-shadow:2px 3px #3a2272}
+.wrap{position:relative;border:3px solid #f0b73c;border-radius:16px;overflow:hidden;background:#0b0516;box-shadow:0 6px 0 #1d0f3d}canvas{display:block;width:100%;height:auto;touch-action:none}
+.hud{position:absolute;top:6px;left:8px;right:8px;display:flex;gap:8px;pointer-events:none;font-weight:900;font-size:14px;color:#ffe9a8;text-shadow:0 2px 0 #1d0f3d}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:#0b0516c9;padding:14px}.ov.hide{display:none}
+.dlg{max-width:340px;text-align:center;background:#1d0f3d;border:2px solid #f0b73c;border-radius:16px;padding:16px;box-shadow:0 5px 0 #0b0516}.dlg h2{margin:0 0 8px;color:#ffd978}.dlg p{font-size:14px;line-height:1.45;color:#dcd0f0;margin:0 0 12px}
+.dlg button,.ctl>button{border:2px solid #f0b73c;background:linear-gradient(#ffe38a,#f0b73c);color:#2b1362;border-radius:12px;padding:12px 22px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.ctl>div{display:grid;justify-items:center;gap:6px}.ctl>div>div{display:flex;gap:6px}.ctl button{touch-action:none}
+.ctl [data-d]{width:54px;height:48px;border-radius:12px;border:2px solid #7c5aa8;background:#2a1850;color:#ffd978;font-size:18px}.ctl #actB{width:72px;height:72px;border-radius:50%;font-size:22px}
+.console-mode,.console-mode body{height:100%;overflow:hidden;background:#0b0516}.console-mode body{padding:0}.console-mode .pn{max-width:none;margin:0;height:100%;position:relative}
+.console-mode header,.console-mode .ctl{display:none}.console-mode .wrap{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none}.console-mode canvas{width:100%;height:100%;object-fit:contain}
+.console-mode .hud{font-size:3.2vw;top:2%;right:27%}.console-mode .dlg{max-width:80%;padding:2.4vw}.console-mode .dlg h2{font-size:4.2vw}.console-mode .dlg p{font-size:2.9vw;margin-bottom:2vw}.console-mode .dlg button{padding:1.6vw 4vw;font-size:3vw}
+@media (orientation:landscape){.console-mode .hud{font-size:min(3.2vw,4.6vh);top:1.5%;left:max(8px,calc(50vw - 78vh + 8px));right:max(8px,calc(50vw - 78vh + 8px))}}

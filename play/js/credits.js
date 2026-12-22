@@ -1,0 +1,1 @@
+(()=>{const i=document.getElementById("nbi"),c=document.getElementById("nbc");i.onclick=()=>{c.style.display=c.style.display==="block"?"none":"block"};c.onclick=()=>{c.style.display="none"}})();
