@@ -5,4 +5,5 @@
 <script>/* lien en bio : ouvre directement le jeu */
 var s=/tiktok|musical_ly|bytedance|bytelocale/i.test(navigator.userAgent)||/tiktok/i.test(document.referrer)?"tiktok":/instagram/i.test(navigator.userAgent)?"instagram":/snapchat/i.test(navigator.userAgent)?"snapchat":"lien";
 var d=(new URLSearchParams(location.search).get("de")||"").replace(/[^a-z0-9]/gi,"").slice(0,16);if(d)s=d;/* ?de=discord : pour savoir d’où viennent les joueurs */
-location.replace("/games/g28-city-chaos/index.html?pop=1&src="+s)</script></body></html>
+var n=new URLSearchParams(location.search).get("d")||"";if(/^[1-9][0-9]{0,3}$/.test(n))s="defi";else n="";/* ?d=180 : défi d’un pote */
+location.replace("/games/g28-city-chaos/index.html?pop=1&src="+s+(n?"&d="+n:""))</script></body></html>
