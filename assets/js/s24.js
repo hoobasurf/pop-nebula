@@ -1,7 +1,7 @@
 (function(){
 var css='#nbGate{position:fixed;inset:0;z-index:99990;background:radial-gradient(circle at 50% 20%,#2b1362,#0a0420 70%);color:#e9e2ff;overflow:auto;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 24px);font:15px/1.5 system-ui,sans-serif}#nbGate .gt{max-width:420px;margin:0 auto;text-align:center}#nbGate h1{font-size:28px;margin:10px 0 4px;color:#ffd978}#nbGate p{color:#cfc4f5;margin:6px 0 16px}#nbGate input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px;border-radius:14px;border:2px solid #4b2fa0;background:#120a30;color:#fff;font-size:16px}#nbGate button{width:100%;padding:14px;border:0;border-radius:14px;font-weight:900;font-size:16px;margin-top:10px;background:linear-gradient(#ffe08a,#f0b429);color:#2b1362}#nbGate button.g2{background:transparent;color:#ffd978;border:2px solid #ffd978}#nbGate .gm{min-height:22px;color:#ffb3b3;font-size:13px}';
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
-var mode="",el=null,wanted=false;window.nbOpenGate=function(){wanted=true};
+var mode="",el=null,wanted=/[?&]compte=1/.test(location.search);window.nbOpenGate=function(){wanted=true};
 function $(i){return document.getElementById(i)}
 function em(p){p=String(p).trim();if(p.indexOf("@")>0)return p;var k=p.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");return (k||"x")+"@pop-nebula.app"}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -14,6 +14,7 @@ function open(m){
  else h+='<div class="pitch"><b>PoP Nebula</b> est une console rétro gratuite : tu gagnes des cartouches, tu joues à des mini-jeux et tu complètes ta collection. Le compte sert à garder tes cartouches. Pas besoin d’e-mail.</div><p>Choisis un pseudo et un mot de passe : ta progression et tes cartouches sont enregistrées. Note bien ton mot de passe !</p><input id="gtPs" maxlength="60" autocomplete="username" autocapitalize="none" placeholder="Pseudo"><input id="gtPw" type="password" autocomplete="current-password" placeholder="Mot de passe (8 caractères min.)"><input id="gtRf" autocapitalize="characters" placeholder="Code Ambassadeur (facultatif)" value="'+esc(function(){try{return localStorage.getItem("nbRef")||""}catch(e){return ""}}())+'"><div class="gm" id="gtM"></div><button type="button" id="gtIn">Se connecter</button><button type="button" class="g2" id="gtUp">Créer un compte</button><button type="button" class="g2" id="gtLater" style="border-color:transparent;opacity:.8">Plus tard</button>';
  if(window.nbAmbCand&&m!=="off"&&m!=="pseudo")h=h.replace("<h1>PoP Nebula</h1>",'<h1>PoP Nebula</h1><p style="color:#ffd978;font-weight:700">🚀 Crée ton compte pour envoyer ta candidature d’ambassadeur. Les ambassadeurs sont sélectionnés.</p>');
  el.innerHTML=h+'</div>';
+ if(/[?&]compte=1/.test(location.search)&&$("gtUp")&&$("gtIn")){$("gtIn").before($("gtUp"));$("gtUp").className="";$("gtIn").className="g2"} /* vient d’Ultimate Race : créer d’abord */
  if(m!=="off"&&m!=="pseudo"&&window.nbTrack)nbTrack("account_view");
  var M=function(t){var x=$("gtM");if(x)x.textContent=t};
  if($("gtR"))$("gtR").onclick=function(){location.reload()};
