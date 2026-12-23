@@ -37,9 +37,9 @@ o.reset=()=>{o.ev=null;o.evOn=false;o.bp=0;o.back=false;o.bk=null;o.pos=0;o.roll
 o.setVeh=i=>setVeh(i);o.toast2=0;o.lose=()=>{if(auth())drop("me");else net.send({t:"u",k:"drop"})};o.hitBot=b=>{b.stun=2.2;b.vy=16;b.y=Math.max(b.y,.1);if(auth())drop(b)};
 o.hide=()=>{o.live=false;document.body.classList.remove('chaos');PG.hide();if(!chest)return;[heliG,planeG].forEach(g=>g.scale.setScalar(1));chest.visible=false;o.bots.forEach(b=>b.g.visible=false);boxes.forEach(b=>b.m.visible=false);rain.forEach(r=>r.g.visible=r.s.visible=false);carG.scale.setScalar(1);carG.position.y=0};
 /* ▲ : véhicule suivant, en roulant. Un sur deux ou trois vole, donc le ciel n'est jamais loin. */
-const GAR=[["COUPE",0,"c_coupe",42],["RACER",0,"c_lamb",47],["HELI",5,"",40],["PLANE",6,"",60],["4x4",0,"c_jeep",40],["POLICE",0,"c_police",45]];
+const GAR=[["COUPE",0,"c_coupe",42],["BERSERK",0,"c_lamb",47],["HELI",5,"",40],["PLANE",6,"",60],["4x4",0,"c_jeep",40],["POLICE",0,"c_police",45]];
 let gi=0,upWas=0;const fly=()=>G.veh>=5;
-function setVeh(i,quiet){gi=i%GAR.length;const v=GAR[gi],was=fly();G.veh=v[1];if(v[2])setCarModel(v[2]);
+function setVeh(i,quiet){gi=i%GAR.length;const v=GAR[gi],was=fly();G.veh=v[1];if(v[2])setCarModel(v[2],v[0]==="BERSERK");
  if(v[1]>=5){const y=Math.max(o.y,was?G.alt||0:0);G.alt=y;G.altT=Math.max(y,v[1]===6?46:26);o.vy=0;if(v[1]===6&&car.v<45){car.vx=Math.sin(car.a)*45;car.vz=Math.cos(car.a)*45;car.v=45}}
  else{if(was){o.y=G.alt||0;o.vy=0}G.alt=0;G.altT=0}
  if(!quiet){toast(v[0]+(v[1]>=5?" · A up, ▼ down":"!"),"#7ff4ff")}}/* le bruit du changement est dans sons.js */

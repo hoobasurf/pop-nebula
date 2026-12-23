@@ -195,7 +195,14 @@ function roofTint(m,v){m.traverse(n=>{if(!n.isMesh||!n.material)return;const ms=
  function loadPR(p){const ch=p.ch;{if(p.m||p.ld)return;p.ld=1;getM(CITY+p.n+(p.n.indexOf("nat2/")===0?".gltf":".glb"),o=>{if(ch&&ch.dead)return;const m=fitTo(o,p.sz,p.az);m.position.set(p.x,p.y||0,p.z);m.rotation.y=p.r;(ch?ch.g:scene).add(m);p.m=m;m.visible=false})}}
  window.NBlb=loadBL;window.NBlp=loadPR;
  carG.children.forEach(ch=>{if([glow,nitroFx,taxiSign].indexOf(ch)<0)ch.visible=false});
- window.setCarModel=function(name){G.carName=name;getM(name.indexOf("/")>0?CITY+name:CITY+"cars/"+name+".glb",o=>{if(carG.userData.cur)carG.remove(carG.userData.cur);const m=fitTo(o,/truck/.test(name)?10.6:8.6,"z");carG.add(m);carG.userData.cur=m})};
+/* BERSERK : voiture noire à pointes rouges, clin d'œil au premier joueur qui a donné son avis */
+ const BK=m=>{const h=m.userData.h,sp=new T.MeshBasicMaterial({color:"#ff1f2e"}),bl=new T.MeshLambertMaterial({color:"#17171c"});
+  m.traverse(n=>{if(!n.isMesh||!n.material||n.material.name!=="metallic")return;n.material=n.material.clone();const w=/wheel/i.test(n.name+(n.parent?n.parent.name:""));if(w)n.material.color.set("#ff5a5a");else{n.material.color.set("#4a4a55")}});
+  const c=(x,y,z,s,ax,ay)=>{const k=new T.Mesh(new T.ConeGeometry(.3*s,1.5*s,6),sp);k.position.set(x,y,z);k.rotation.x=ax;k.rotation.z=ay;m.add(k)};
+  [-.9,0,.9].forEach(x=>c(x,h+.35,-1.1,.9,-.6,-x*.25));[-1.7,1.7].forEach(x=>{c(x,h*.86,-3.1,1.25,-.9,-x*.2)});
+  const w=new T.Mesh(new T.BoxGeometry(4.2,.16,1),bl);w.position.set(0,h*.98,-3.7);m.add(w);[-1.5,1.5].forEach(x=>{const p=new T.Mesh(new T.BoxGeometry(.16,h*.4,.5),bl);p.position.set(x,h*.8,-3.7);m.add(p)});
+  const r=new T.Mesh(new T.BoxGeometry(4.25,.17,.22),sp);r.position.set(0,h*.99,-4.15);m.add(r)};
+ window.setCarModel=function(name,bk){G.carName=name;getM(name.indexOf("/")>0?CITY+name:CITY+"cars/"+name+".glb",o=>{if(carG.userData.cur)carG.remove(carG.userData.cur);const m=fitTo(o,/truck/.test(name)?10.6:8.6,"z");if(bk)BK(m);carG.add(m);carG.userData.cur=m})};
  setCarModel("c_coupe");
  const TN=["c_mobil","c_jeep","c_van","c_rally","c_armor","c_kamaro","c_police","c_lamb","c_coupe","c_ghini"];traffic.forEach((t,i)=>dress(t.g,TN[i%TN.length],8.6));
  rivals=[];[["#ff3f5a","c_kamaro"],["#ffb23a","c_ghini"]].forEach((q,i)=>{const g=mkCar(q[0],"#222");g.visible=false;scene.add(g);dress(g,q[1],8.6);rivals.push({g,x:(i?1:-1)*CELL*2,z:(i?-3:3)*CELL,axis:1,dir:1,v:24,sc:0,tx:0,tz:0,hasT:false,n:0,hit:0})});
