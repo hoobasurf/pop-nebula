@@ -3,7 +3,7 @@
 <head><style id="bg0">html,body{background:#120833}</style><meta name="color-scheme" content="only light"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style id="cslight">:root{color-scheme:only light}</style><meta name="google" content="notranslate"><style id="nosel">*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}canvas,img{-webkit-user-drag:none}</style><script>(function(){var ok=function(t){return t&&t.closest&&t.closest("input,textarea,[contenteditable]")};["selectstart","contextmenu","dragstart","copy","cut"].forEach(function(e){document.addEventListener(e,function(ev){if(!ok(ev.target))ev.preventDefault()},true)});document.addEventListener("gesturestart",function(e){e.preventDefault()},true)})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest"><meta name="nb-build" content="1797939650">
+<link rel="manifest" href="manifest.webmanifest"><meta name="nb-build" content="1798040613">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -564,7 +564,7 @@ body:not(.home-active) .view{overflow:visible}
  <div class="panel nb-adminbox" id="nbAdmin" style="display:none"></div>
  <div class="panel" style="text-align:center"><button class="btn ghost" type="button" onclick="nbLegal(true)">⚖️ Mentions légales, CGU &amp; confidentialité</button></div>
  <div class="nb-panel" id="nbCustom"></div>
- <div class="panel"><h2>🌟 Ambassadeur</h2><p class="smalltxt">Une page avec ta photo, tes liens, ta console et tes cartouches, et ton propre serveur.</p><button class="btn gold" type="button" onclick="NB.tab='serv';NB.srv=null;NB.sub={t:'apply'};go('trades')">Devenir Ambassadeur</button></div>
+ <div class="panel"><h2>🌟 Ambassadeur</h2><p class="smalltxt">Une page avec ta photo, tes liens, ta console et tes cartouches, et ton propre serveur. Réservé aux 18 ans et plus.</p><button class="btn gold" type="button" onclick="NB.tab='serv';NB.srv=null;NB.sub={t:'apply'};go('trades')">Devenir Ambassadeur</button></div>
  <div class="panel nb-set"><h2>Réglages</h2><label class="smalltxt">Nom du joueur (sur cet appareil)</label><input id="playerName" placeholder="Mon pseudo" onchange="saveName()"><button class="btn ghost small" onclick="resetDemo()">Réinitialiser la démonstration</button><span class="profile-hidden"><b id="profileOwned">0</b><b id="profilePops">0</b></span></div>
  <div class="panel"><h2>Règles de rareté</h2><div id="rarityRules"></div></div>
  <div class="panel"><h2>🌀 Vortex</h2><p class="smalltxt">De temps en temps, un <b>Vortex</b> apparaît sur l’accueil : une cartouche est en jeu. Tu as 10 secondes pour taper le plus vite possible, tu peux rejouer à volonté, et le <b>meilleur score</b> gagne la cartouche quand le compte à rebours se termine.<br><b>Il faut un compte</b> (Mon QG › Mon compte) pour participer : sans compte, ton score n’est pas enregistré et tu ne peux pas gagner.</p></div>
@@ -603,7 +603,7 @@ body:not(.home-active) .view{overflow:visible}
 
 <script defer src="assets/js/s01.js?v=87"></script>
 <div id="nbReveal" class="nb-reveal" role="dialog" aria-label="Ouverture de boîte stickers"></div>
-<script defer src="assets/js/s02.js?v=88"></script>
+<script defer src="assets/js/s02.js?v=89"></script>
 
 <script defer src="assets/js/s03.js?v=78"></script>
 <button id="nbBackX" type="button" aria-label="Retour" onclick="nbBack()">‹ RETOUR</button>
@@ -704,7 +704,7 @@ body.console-experience-active #nbBell{display:none!important}
 </style>
 <script defer src="assets/js/s06.js?v=78"></script>
 <script defer src="assets/js/s07.js?v=78"></script>
-<script defer src="assets/js/s08.js?v=78"></script>
+<script defer src="assets/js/s08.js?v=79"></script>
 <script defer src="assets/js/s09.js?v=78"></script>
 
 <script defer src="assets/js/s10.js?v=78"></script>
@@ -1288,7 +1288,7 @@ d.innerHTML='<div class="hb"><h2>Comment ça marche ?</h2>'
 +'<div class="hr1"><i>✦</i><span><b>La poussière sert à tout débloquer :</b> cartouches de jeux, skins de console et autocollants. Tes doubles peuvent aussi être recyclés en poussière.</span></div>'
 +'<div class="hr1"><i>🌀</i><span><b>Le Vortex :</b> un défi qui revient régulièrement. Tu as 10 secondes pour taper le plus vite possible : le meilleur score gagne une cartouche rare. Le compte à rebours est affiché sous le logo (connecte-toi pour le voir).</span></div>'
 +'<div class="hr1"><i>🃏</i><span><b>Collectionne :</b> ouvre des boîtes, complète ta collection et échange avec tes amis.</span></div>'
-+'<div class="hr1"><i>👑</i><span><b>Ambassadeur :</b> envoie ta candidature pour afficher tes réseaux dans le jeu (places limitées).</span></div>'
++'<div class="hr1"><i>👑</i><span><b>Ambassadeur :</b> envoie ta candidature pour afficher tes réseaux dans le jeu (18 ans et plus, places limitées).</span></div>'
 +'<button type="button" class="hc" id="nbHelpX">Compris</button></div>';
 document.body.appendChild(d);var c=function(){d.remove()};document.getElementById("nbHelpX").onclick=c;d.addEventListener("click",function(e){if(e.target===d)c()})}
 function add(){var s=document.getElementById("hrStat");if(!s||document.getElementById("nbHelpB"))return;var b=document.createElement("button");b.id="nbHelpB";b.type="button";b.textContent="❓";b.setAttribute("aria-label","Comment ça marche");b.onclick=function(e){e.stopPropagation();open_()};s.parentNode.insertBefore(b,s.nextSibling)}

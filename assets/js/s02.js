@@ -946,10 +946,10 @@ async function renderSub(){
   const ed=$("stEdit");if(ed)ed.onclick=()=>{NB.sub={t:"mine"};renderServers()};
  }else if(u.t==="apply"){
   const st={avatar:null};
-  el.innerHTML=`<div class="nb-panel sv-form">${bar()}<h2>Devenir Ambassadeur Nebula</h2><p class="smalltxt">Tu auras une page avec ta photo, tes liens, ta console et tes cartouches, plus ton propre serveur. L’équipe valide ta candidature.</p>${stFormHTML({},"apply")}
+  el.innerHTML=`<div class="nb-panel sv-form">${bar()}<h2>Devenir Ambassadeur Nebula</h2><p class="smalltxt">Tu auras une page avec ta photo, tes liens, ta console et tes cartouches, plus ton propre serveur. L’équipe valide ta candidature.</p><p class="smalltxt"><b>Réservé aux 18 ans et plus.</b></p>${stFormHTML({},"apply")}<label id="ap18" style="display:flex;gap:12px;align-items:center;text-align:left;margin:14px 0 4px;font-size:15px;line-height:1.4"><input type="checkbox" id="ap18c" style="display:block!important;width:26px!important;height:26px!important;min-height:0!important;flex:none;margin:0!important"><span>J’ai 18 ans ou plus</span></label>
    <div class="row" style="gap:8px;margin-top:12px"><button class="btn gold" type="button" id="apS">Envoyer ma candidature</button></div></div>`;
   $("subBack").onclick=back;stPhotoHook(st);
-  $("apS").onclick=async()=>{try{const r=stFormRead(st.avatar);await srv("nebula_streamer_apply",{p_name:$("fN").value,p_twitch:$("fT").value,p_bio:r.bio,p_avatar:r.avatar,p_links:r.links,p_cats:r.cats});toast("Candidature envoyée !");back()}catch(e){toast(e.message.includes("check")?"Pseudo Twitch invalide (lettres, chiffres, _ ; 3 à 25).":e.message)}};
+  $("apS").onclick=async()=>{if(!$("ap18c").checked){toast("Le rôle d’ambassadeur est réservé aux 18 ans et plus.");return}try{const r=stFormRead(st.avatar);await srv("nebula_streamer_apply",{p_name:$("fN").value,p_twitch:$("fT").value,p_bio:r.bio,p_avatar:r.avatar,p_links:r.links,p_cats:r.cats});toast("Candidature envoyée !");back()}catch(e){toast(e.message.includes("check")?"Pseudo Twitch invalide (lettres, chiffres, _ ; 3 à 25).":e.message)}};
  }else if(u.t==="mine"){
   let my,pg;try{my=(await srv("nebula_my_streamer")).streamer;if(my)pg=await srv("nebula_streamer_page",{uid:my.user_id})}catch(e){}
   if(!my||!pg){toast("Tu n’es pas Ambassadeur.");return back()}
