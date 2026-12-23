@@ -1,0 +1,30 @@
+"use strict";
+const JP=()=>({x:88,y:102,d:"d",dash:0,att:0,att2:0,cd:0,inv:0,kx:0,ky:0,pas:0,cb:0,r:5,h:4});P=JP();
+function pas(dt){t+=dt;if(mode==="titre")return;if(mode==="mort")P.mt+=dt;if(flash>0)flash-=dt;if(shake>0)shake=Math.max(0,shake-dt*16);if(ban&&(ban.a+=dt)>2.4)ban=null;if(avis&&(avis.a+=dt)>2.2)avis=null;
+ for(const f of FX){f.a+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=f.g*dt}FX=FX.filter(f=>f.a<f.l);
+ if(trans){const o=trans.a;trans.a+=dt;if(trans.k==="f"){if(o<.3&&trans.a>=.3)trans.go();if(trans&&trans.a>.65)trans=null}else if(trans.a>=.34)trans=null;return}
+ if(box){box.n+=dt*45;return}if(mode!=="jeu"||carte)return;if(stop>0){stop-=dt;return}
+ sv.tps+=dt;joueur(dt);if(trans||mode!=="jeu")return;epee();for(const e of E.slice()){if(e.fin)mortBoss(e,dt);else if(e.boss)iaBoss(e,dt);else if(!e.mort)ia(e,dt);if(mode!=="jeu")return}E=E.filter(e=>!e.mort||e.fin);tirs(dt)}
+let der=0;function boucle(n){requestAnimationFrame(boucle);const dt=Math.min(.05,(n-der)/1000||.016);der=n;if(document.hidden)return;pas(dt);rendu(dt)}
+function taille(){const pc=matchMedia("(hover:hover) and (pointer:fine)").matches,l=innerWidth>innerHeight,q=document.documentElement;q.classList.toggle("large",l);q.classList.toggle("pc",pc);const dpr=Math.min(3,devicePixelRatio||1),w=l?innerWidth-(pc?0:330):innerWidth-16,h=l?innerHeight-(pc?70:8):innerHeight-272,s=Math.max(1,Math.min(w/W,h/H));SC=Math.max(1,Math.floor(s*dpr));const e=l&&!pc||s*dpr-SC<.35?SC/dpr:Math.min(s,(SC+.99)/dpr);cv.width=W*SC;cv.height=H*SC;cv.style.width=Math.round(W*s)+"px";cv.style.height=Math.round(H*s)+"px";cx.imageSmoothingEnabled=false}
+addEventListener("resize",taille);addEventListener("orientationchange",()=>setTimeout(taille,300));
+function lance(neu){const o=!neu&&charge();sv=o||neuf();morts={};scoreSalles=0;P=JP();mode="jeu";$("menu").hidden=true;document.documentElement.classList.add("joue");try{PNM.button()}catch(e){}if(sv.hp<=0)sv.hp=sv.max;if(sv.z===HUB)charS(HUB,"a",null,[88,88]);else{const d=DJ[sv.z].rooms.a,i=d.m.replace(/\|/g,"").indexOf("u");charS(sv.z,"a",null,[(i%9+1)*T+8,(Math.floor(i/9)+1)*T+8]);P.esc=1}musique(ZONES[z].mu);
+ if(!sv.intro){sv.intro=1;dit("Le Roi Oublié a volé la lumière. Six gardiens la protègent, tout en bas.",()=>dit("Bats-les pour prendre leurs pouvoirs. Chaque pouvoir ouvre de nouvelles salles.",()=>dit("A : épée (garde appuyé, puis lâche, pour tourner). Commence par l'escalier 1 !")))}}
+function menu(){mode="titre";const o=charge();$("cont").hidden=!o||!(o.intro);$("cont").textContent=o?"CONTINUER ("+o.boss.length+"/6 gardiens)":"";$("jouer").textContent=o&&o.intro?"NOUVELLE PARTIE":"JOUER";$("menu").hidden=false;document.documentElement.classList.remove("joue");try{PNM.stop()}catch(e){}}
+$("cont").onclick=()=>lance(false);$("jouer").onclick=()=>{const o=charge();if(o&&o.intro&&!$("jouer").dataset.sur){$("jouer").dataset.sur=1;$("jouer").textContent="EFFACER L'ANCIENNE ? OUI";return}$("jouer").dataset.sur="";localStorage.removeItem(KEY);lance(true)};
+$("ret").onclick=()=>{if(mode==="titre")location.href="../../index.html";else{save();menu()}};
+/* ---------- commandes ---------- */
+const appui=(n,v)=>{if(n==="A"){if(v){if(!K.A){K.A=1;boutonA()}}else if(K.A){K.A=0;relacheA()}}else if(v)({B:boutonB,X:boutonX,Y:boutonY})[n]()};
+const CL={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",KeyW:"up",KeyS:"down",KeyA:"left",KeyD:"right"},CB={Space:"A",KeyK:"A",Enter:"A",KeyX:"B",KeyL:"B",ShiftLeft:"B",ControlLeft:"B",KeyC:"X",Tab:"X",KeyM:"Y",KeyV:"Y"};
+addEventListener("keydown",e=>{if(mode==="titre"){if(e.code==="Enter"&&document.activeElement===document.body){($("cont").hidden?$("jouer"):$("cont")).click();e.preventDefault()}return}const c=CL[e.code]||(e.key==="z"?"up":e.key==="q"?"left":"");if(c){K[c]=1;e.preventDefault()}else if(CB[e.code]){if(!e.repeat)appui(CB[e.code],1);e.preventDefault()}});
+addEventListener("keyup",e=>{const c=CL[e.code]||(e.key==="z"?"up":e.key==="q"?"left":"");if(c)K[c]=0;else if(CB[e.code]==="A")appui("A",0)});
+addEventListener("blur",()=>{K.up=K.down=K.left=K.right=K.A=0});
+const croix=$("croix");let cid=null;const cr=e=>{const r=croix.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y);let u=0,q=0,l=0,g=0;if(d>r.width*.09){const a=Math.atan2(y,x)*180/Math.PI;g=Math.abs(a)<67;l=Math.abs(a)>113;q=a>23&&a<157;u=a<-23&&a>-157}K.up=+u;K.down=+q;K.left=+l;K.right=+g;for(const[n,v]of[["u",u],["d",q],["l",l],["r",g]])croix.classList.toggle(n,!!v)};
+croix.addEventListener("pointerdown",e=>{cid=e.pointerId;try{croix.setPointerCapture(cid)}catch(x){}cr(e);e.preventDefault()});croix.addEventListener("pointermove",e=>{if(e.pointerId===cid)cr(e)});
+["pointerup","pointercancel","lostpointercapture"].forEach(n=>croix.addEventListener(n,e=>{if(e.pointerId!==cid)return;cid=null;K.up=K.down=K.left=K.right=0;croix.className=""}));
+document.querySelectorAll("[data-b]").forEach(q=>{const n=q.dataset.b;q.addEventListener("pointerdown",e=>{e.preventDefault();try{q.setPointerCapture(e.pointerId)}catch(x){}q.classList.add("on");appui(n,1)});["pointerup","pointercancel"].forEach(v=>q.addEventListener(v,()=>{q.classList.remove("on");appui(n,0)}))});
+cv.addEventListener("pointerdown",()=>{if(box||mode==="mort"||carte)boutonA();else if(mode==="fin")menu()});
+["touchstart","touchmove"].forEach(n=>document.addEventListener(n,e=>{if(!e.target.closest("button"))e.preventDefault()},{passive:false}));document.addEventListener("contextmenu",e=>e.preventDefault());["gesturestart","dblclick"].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+/* console PoP Nebula */
+addEventListener("message",e=>{if(e.source!==parent||parent===window)return;const m=e.data;if(!m)return;if(m.t==="dir")K[m.dir]=m.down?1:0;else if(m.t==="act"){if(mode==="titre")($("cont").hidden?$("jouer"):$("cont")).click();else if("ABXY".includes(m.btn)){appui(m.btn,1);setTimeout(()=>appui(m.btn,0),60)}}else if(m.t==="visible"){try{PNM.duck(!m.v)}catch(x){}}});
+taille();menu();(document.fonts&&document.fonts.load("8px PN8")||Promise.resolve()).finally(()=>requestAnimationFrame(boucle));
