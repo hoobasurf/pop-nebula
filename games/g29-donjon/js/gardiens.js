@@ -54,7 +54,7 @@ const _fr=frappe;frappe=function(e,d,x,y,par){if(e.boss&&e.n===0&&e.z>12)return 
  if(e.boss&&e.n===5&&e.bc&&(e.bc==="feu"?par==="glace":par==="feu")){e.bc=null;e.f="sonne2";e.c=1.8;shake=5;sfx("explode");e.gel=0;d=4;part(e.x,e.y-8,20,["#fff","#7af0ff","#ff8a2a"],100)}
  return _fr(e,d,x,y,par)};
 function finBoss(e){E.forEach(q=>{if(q!==e&&!q.mort){q.mort=1;part(q.x,q.y,8,["#fff",q.col],70)}});TIR=TIR.filter(s=>s.moi);boss=null;e.fin=1;e.fa=0;stop=.25;flash=.4;flashC="#fff";sfx("boom");try{PNM.stop()}catch(x){}
- P.inv=9;if(!sv.boss.includes(e.n))sv.boss.push(e.n);sv.max+=2;sv.po+=20;save()}
+ P.inv=9;if(!sv.boss.includes(e.n)){sv.boss.push(e.n);try{localStorage.setItem("pnDonjonRel",Math.min(6,(+localStorage.getItem("pnDonjonRel")||0)+1))}catch(x){}}sv.max+=2;sv.po+=20;save()}
 function mortBoss(e,dt){e.fa+=dt;shake=3;if(Math.random()<.5){part(e.x+rnd(-16,16),e.y+rnd(-22,8),10,["#ffd23d","#fff",e.col],90);sfx("explode")}
  if(e.fa>1.7){E=[];P.inv=.5;sv.hp=sv.max;R.ferme=false;sv.ok[rid()]=1;fin(true);flash=.35;flashC="#fff";sfx("go");
   if(e.n<5){R.g[4][5]="u";DR.push({x:88,y:56,k:"item",i:e.n,perm:1});if(Math.hypot(P.x-88,P.y-72)<14)P.esc=1;fond();musique(ZONES[z].mu)}

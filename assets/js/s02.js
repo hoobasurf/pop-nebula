@@ -214,8 +214,8 @@ const NEB20=[
 ["UFO Rush","Petits aliens","Espace · Arcade"],["Gravity","Gemmes","Espace · Réflexe"],["Gem Fall","Gemmes taillées","Puzzle · Réflexion"],["Rewind","Fantômes","Puzzle · Temps"],
 ["Nova","Graines","Nature · Aventure"],["Pyramid","Scarabées","Temple · Aventure"],["Citadel","Blasons","Stratégie · Défense"],["Snow Rush","Flocons","Montagne · Réflexes"],
 ["Dune","Fleurs du désert","Course · Désert"],["Manor","Fantômes","Mystère · Exploration"],["Treasure","Cartes de l’île","Pirates · Chasse"],["Neon City","Enseignes néon","Ville · Arcade"],
-["Sky Gears","Horloges","Vol · Steampunk"],["Titan Duel","Médailles","Combat · Duel"],["Orchard","Fruits dorés","Nature · Gestion"],["Quartet","Gemmes","Puzzle · Aventure"],["Dawn Quest","Gemmes d’aube","Aventure · Action"],["Astro Run","Étoiles","Course · Vitesse"],["Duo Obby","Diamants","Coop · Parcours"],["Neon Drive","Orbes","Course · Ville"],["Ultimate Race","Coffres","Course · Chaos"],["Licornia","Diamants","Monde enchanté"]];
-const RAR=[0,1,2,3,1,2,0,3,1,2,4,1,0,3,2,4,3,5,2,5,5,4,4,3,4,4];
+["Sky Gears","Horloges","Vol · Steampunk"],["Titan Duel","Médailles","Combat · Duel"],["Orchard","Fruits dorés","Nature · Gestion"],["Quartet","Gemmes","Puzzle · Aventure"],["Dawn Quest","Gemmes d’aube","Aventure · Action"],["Astro Run","Étoiles","Course · Vitesse"],["Duo Obby","Diamants","Coop · Parcours"],["Neon Drive","Orbes","Course · Ville"],["Ultimate Race","Coffres","Course · Chaos"],["Licornia","Diamants","Monde enchanté"],["Donjon Oublié","Reliques","Aventure · Donjon"]];
+const RAR=[0,1,2,3,1,2,0,3,1,2,4,1,0,3,2,4,3,5,2,5,5,4,4,3,4,4,4];
 /* catalogue : 20 vrais jeux */
 games.length=0;
 NEB20.forEach((g,i)=>games.push({id:i+1,name:g[0],family:g[2].split(" · ")[0],genre:g[2],rarity:RAR[i],desc:"Cartouche N° "+String(i+1).padStart(3,"0")+" — retrouve 6 "+g[1].toLowerCase()+" en jouant.",symbol:"star",isSuppliedArtwork:true}));
@@ -297,8 +297,11 @@ NB.refresh=async function(){
  try{NB.S=await B().load()}catch(e){NB.S=L.load();NB.msg=e.message}
  NB.loadedAt=Date.now();if(NB.online&&!(NB.S.carts||[]).some(c=>c.game_id===25)){try{window.__ult=await O.rpc("nebula_ultime_play",{p_action:"state",p_loot:0})}catch(e){}}else window.__ult=null;
  const inv={};(NB.S.carts||[]).forEach(c=>inv[c.game_id]=c.qty||1);state.inventory=inv;state.packs=99;persist();
- NB.renderAll();
+ NB.renderAll();setTimeout(donjonRel,1500);
 };
+/* Donjon Oublié : chaque gardien battu rapporte une relique, comptée au retour sur PoP */
+let _dj=0;async function donjonRel(){if(_dj||!NB.online)return;let n=0;try{n=+localStorage.getItem("pnDonjonRel")||0}catch(e){}if(n<1||!((NB.S||{}).carts||[]).some(c=>c.game_id===27))return;_dj=1;
+ try{const r=await O.score(27,500+n,"normal");localStorage.setItem("pnDonjonRel",n-1);if(r&&r.collectible!==null&&r.collectible!==undefined)toast(r.gold_unlocked?"6 reliques : ta cartouche Donjon Oublié passe en OR !":"Relique du donjon trouvée !");if(n>1)setTimeout(donjonRel,17e3);await NB.refresh()}catch(e){setTimeout(donjonRel,2e4)}finally{_dj=0}}
 const S=()=>NB.S||L.load();
 const owned=(k,id)=>(S().items||[]).some(i=>i.kind===k&&i.id===id);
 NB._prev=false;if(/[?&]tous/.test(location.search)){const _t=setInterval(async()=>{if(!NB.online||!NB.sb)return;clearInterval(_t);try{const r=await NB.sb.rpc("nebula_is_admin");if(r.data===true){NB._prev=true;toast("Mode test admin : toutes les cartouches sont débloquées (affichage seulement).");try{renderDock()}catch(e){}try{renderAlbum()}catch(e){}}}catch(e){}},500)}
