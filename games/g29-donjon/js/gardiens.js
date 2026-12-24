@@ -1,6 +1,6 @@
 "use strict";
 /* Les six gardiens. e.f : étape en cours, e.c : chrono de l'étape */
-const mkBoss=n=>{const hp=[16,24,22,26,30,44][n],e={boss:1,n,t:"B",x:88,y:52,hp,max:hp,a:0,c:1.6,f:"pause",r:[15,16,15,13,17,12][n],h:[10,14,12,10,14,14][n],d:[1,2,1,2,1,2][n],col:["#5fe08a","#ffd27a","#c8a0ff","#ff7a3d","#ff9ac8","#d9a8ff"][n],kx:0,ky:0,ap:1.3,z:0,nb:0};
+const mkBoss=n=>{const hp=Math.round([16,24,22,26,30,44][n]*(sv.inf?1+(sv.etage-1)*.12:1)),e={boss:1,n,t:"B",x:88,y:52,hp,max:hp,a:0,c:1.6,f:"pause",r:[15,16,15,13,17,12][n],h:[10,14,12,10,14,14][n],d:[1,2,1,2,1,2][n],col:["#5fe08a","#ffd27a","#c8a0ff","#ff7a3d","#ff9ac8","#d9a8ff"][n],kx:0,ky:0,ap:1.3,z:0,nb:0};
  if(n===1)e.garde=(x,y,par)=>e.f!=="sonne"&&par!=="bombe";
  if(n===2)e.garde=(x,y,par)=>e.f!=="ouvert"&&e.f!=="sonne"&&par!=="disque";
  if(n===3){e.q=[];for(let i=0;i<70;i++)e.q.push([88,52]);e.vx=60;e.vy=40}
@@ -54,8 +54,9 @@ const _fr=frappe;frappe=function(e,d,x,y,par){if(e.boss&&e.n===0&&e.z>12)return 
  if(e.boss&&e.n===5&&e.bc&&(e.bc==="feu"?par==="glace":par==="feu")){e.bc=null;e.f="sonne2";e.c=1.8;shake=5;sfx("explode");e.gel=0;d=4;part(e.x,e.y-8,20,["#fff","#7af0ff","#ff8a2a"],100)}
  return _fr(e,d,x,y,par)};
 function finBoss(e){E.forEach(q=>{if(q!==e&&!q.mort){q.mort=1;part(q.x,q.y,8,["#fff",q.col],70)}});TIR=TIR.filter(s=>s.moi);boss=null;e.fin=1;e.fa=0;stop=.25;flash=.4;flashC="#fff";sfx("boom");try{PNM.stop()}catch(x){}
- P.inv=9;if(!sv.boss.includes(e.n)){sv.boss.push(e.n);try{localStorage.setItem("pnDonjonRel",Math.min(6,(+localStorage.getItem("pnDonjonRel")||0)+1))}catch(x){}}sv.max+=2;sv.po+=20;save()}
+ P.inv=9;if(!sv.boss.includes(e.n)){sv.boss.push(e.n);if(!sv.inf)try{localStorage.setItem("pnDonjonRel",Math.min(6,(+localStorage.getItem("pnDonjonRel")||0)+1))}catch(x){}}sv.po+=20;if(sv.inf){const L=[0,1,2,3,4].filter(i=>!has(i));sv.prix=L.length&&(sv.etage<3||Math.random()<.75)?pick(L):sv.max<24?-1:null}else sv.max+=2;save()}
 function mortBoss(e,dt){e.fa+=dt;shake=3;if(Math.random()<.5){part(e.x+rnd(-16,16),e.y+rnd(-22,8),10,["#ffd23d","#fff",e.col],90);sfx("explode")}
- if(e.fa>1.7){E=[];P.inv=.5;sv.hp=sv.max;R.ferme=false;sv.ok[rid()]=1;fin(true);flash=.35;flashC="#fff";sfx("go");
-  if(e.n<5){R.g[4][5]="u";DR.push({x:88,y:56,k:"item",i:e.n,perm:1});if(Math.hypot(P.x-88,P.y-72)<14)P.esc=1;fond();musique(ZONES[z].mu)}
+ if(e.fa>1.7){E=[];P.inv=.5;sv.hp=sv.inf?Math.min(sv.max,sv.hp+6):sv.max;R.ferme=false;sv.ok[rid()]=1;fin(true);flash=.35;flashC="#fff";sfx("go");
+  if(sv.inf){R.g[4][5]="u";if(sv.prix!=null)DR.push(sv.prix<0?{x:88,y:56,k:"coeurG",perm:1}:{x:88,y:56,k:"item",i:sv.prix,perm:1});if(Math.hypot(P.x-88,P.y-72)<14)P.esc=1;fond();musique(ZONES[z].mu)}
+  else if(e.n<5){R.g[4][5]="u";DR.push({x:88,y:56,k:"item",i:e.n,perm:1});if(Math.hypot(P.x-88,P.y-72)<14)P.esc=1;fond();musique(ZONES[z].mu)}
   else{sv.gagne=1;musique("plaine");setTimeout(()=>dit("Le Roi Oublié s'incline. La lumière revient dans le donjon...",()=>{mode="fin";fini=0;sfx("life")}),700)}save()}}

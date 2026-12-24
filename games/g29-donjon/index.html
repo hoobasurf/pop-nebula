@@ -8,9 +8,9 @@ body{display:flex;flex-direction:column;align-items:center;background:linear-gra
 #ecran{position:relative;margin-top:44px;border:4px solid #120726;border-radius:8px;background:#0c0716;line-height:0;box-shadow:0 0 0 2px #7a4fc0,0 8px 0 #12072688}
 #cv{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;display:block;border-radius:4px}
 #ret{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(4px + env(safe-area-inset-top));min-height:38px;padding:0 12px;border:0;background:none;color:#d9b8ff;font:10px PN8,monospace;z-index:5}
-#menu{position:absolute;left:0;right:0;bottom:7%;display:grid;gap:8px;justify-items:center;line-height:1.3}#menu[hidden]{display:none}
+#menu{position:absolute;left:0;right:0;bottom:3%;display:grid;gap:7px;justify-items:center;line-height:1.3}#menu[hidden]{display:none}
 #menu button{font:12px/1.2 PN8,monospace;min-height:44px;padding:8px 16px;border:3px solid #160d22;border-radius:6px;background:#ffd23d;color:#3a1230;box-shadow:0 4px 0 #a8601a}#menu button:active{transform:translateY(3px);box-shadow:0 1px 0 #a8601a}#menu #cont~#jouer{font-size:10px}
-#menu #cont:not([hidden])~#jouer{background:#5a3a8a;color:#fff6e4;box-shadow:0 4px 0 #2a1450}#menu button[hidden]{display:none}
+#menu #cont:not([hidden])~#jouer{background:#5a3a8a;color:#fff6e4;box-shadow:0 4px 0 #2a1450}#menu button[hidden],#part[hidden]{display:none}#menu #inf,#part{font:10px/1.2 PN8,monospace;min-height:44px;padding:8px 14px;border:3px solid #160d22;border-radius:6px;background:#e0355a;color:#fff6e4;box-shadow:0 4px 0 #5a1230}#part{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);min-height:38px;white-space:nowrap}
 #pad{flex:1;width:100%;max-width:520px;position:relative;min-height:0}
 #croix{position:absolute;left:14px;top:50%;width:164px;height:164px;margin-top:-88px;touch-action:none}
 #croix:before,#croix:after{content:"";position:absolute;background:#160d22;border-radius:10px;box-shadow:0 5px 0 #0c0716,inset 0 2px 0 #4a3a6a}#croix:before{left:55px;top:4px;width:54px;height:156px}#croix:after{top:55px;left:4px;height:54px;width:156px;box-shadow:0 5px 0 #0c0716;clip-path:inset(0 0 -6px 0)}
@@ -26,8 +26,8 @@ body{display:flex;flex-direction:column;align-items:center;background:linear-gra
 #pnmBtn{position:absolute!important;left:auto!important;bottom:auto!important;right:calc(8px + env(safe-area-inset-right))!important;top:calc(4px + env(safe-area-inset-top))!important;width:36px!important;height:36px!important;z-index:6}.large:not(.pc) #pnmBtn{right:calc(100px + env(safe-area-inset-right))!important}
 </style></head><body>
 <button id="ret" type="button">‹ RETOUR</button>
-<div id="ecran"><canvas id="cv"></canvas><div id="menu"><button id="cont" type="button" hidden></button><button id="jouer" type="button">JOUER</button></div></div>
+<div id="ecran"><canvas id="cv"></canvas><div id="menu"><button id="cont" type="button" hidden></button><button id="jouer" type="button">JOUER</button><button id="inf" type="button">DONJON INFINI</button></div><button id="part" type="button" hidden>INVITER UN AMI</button></div>
 <div class="aide">Flèches : bouger · Espace : épée · X : pouvoir · C : changer · M : carte</div>
 <div id="pad"><div id="croix" role="group" aria-label="Croix de direction"><i class="hu"></i><i class="hd"></i><i class="hl"></i><i class="hr"></i></div><button id="bB" data-b="B" aria-label="Pouvoir">B</button><button id="bA" data-b="A" aria-label="Épée">A</button><button id="bY" data-b="Y">CARTE</button><button id="bX" data-b="X">POUVOIR</button></div>
-<script src="../common/music.js"></script><script src="js/donnees.js?v=2"></script><script src="js/dessin.js?v=2"></script><script src="js/moteur.js?v=2"></script><script src="js/gardiens.js?v=2"></script><script src="js/affichage.js?v=2"></script><script src="js/demarrage.js?v=2"></script>
+<script src="../common/music.js"></script><script src="js/donnees.js?v=3"></script><script src="js/dessin.js?v=3"></script><script src="js/moteur.js?v=3"></script><script src="js/gardiens.js?v=3"></script><script src="js/affichage.js?v=3"></script><script src="js/infini.js?v=3"></script><script src="js/demarrage.js?v=3"></script>
 </body></html>
