@@ -3,13 +3,13 @@
    Lecture seule et anonyme du chat public : aucun compte, aucun mot de passe, rien n'est enregistré. */
 const LIVE=(()=>{
 const EN=document.documentElement.lang==="en",$=i=>document.getElementById(i),QS=new URLSearchParams(location.search),R=Math.random;
-const X=EN?{b:"🔴 LIVE MODE (TWITCH)",h:"YOUR CHAT PLAYS TOO",p:"Your viewers drive the other cars and choose the next disaster. No login, nothing to install.",a:"Your Twitch channel",g:"CONNECT",d:"TRY WITH A FAKE CHAT",o:"BACK",off:"DISCONNECT",w:"Connecting…",k:c=>"Connected to "+c+" ✔",n:"Channel not found. Check the spelling.",x:"Can’t reach Twitch. Trying again…",l:"<b>!race</b> your name on a car<br><b>1 2 3</b> vote for the next disaster<br><b>!boost</b> turbo for your car",s:"▶ PLAY",v:"NEXT DISASTER",t:"type 1, 2 or 3 in chat",j:"!race = your name on a car",y:"Chat chose:",q:n=>n+" waiting",dr:(u,b)=>u+" takes "+b+"’s car!",demo:"DEMO · FAKE CHAT",
+const X=EN?{b:"🔴 LIVE MODE (TWITCH)",h:"YOUR CHAT PLAYS TOO",p:"Your viewers drive the other cars and choose the next disaster. No login, nothing to install.",a:"Your Twitch channel",g:"CONNECT",d:"TRY WITH A FAKE CHAT",o:"BACK",off:"DISCONNECT",w:"Connecting…",r:n=>n+" message"+(n>1?"s":"")+" received",k:c=>"Connected to "+c+" ✔",n:"Channel not found. Check the spelling.",x:"Can’t reach Twitch. Trying again…",l:"<b>!race</b> your name on a car<br><b>1 2 3</b> vote for the next disaster<br><b>!boost</b> turbo for your car",s:"▶ PLAY",v:"NEXT DISASTER",t:"type 1, 2 or 3 in chat",j:"!race = your name on a car",y:"Chat chose:",q:n=>n+" waiting",dr:(u,b)=>u+" takes "+b+"’s car!",demo:"DEMO · FAKE CHAT",
  e:{tilt:"City tilts",flip:"Upside down",moon:"Moon gravity",rain:"Raining cars",keys:"Crazy controls",quake:"Road collapses",fog:"Fog",tron:"Neon night"}}:
-{b:"🔴 MODE LIVE (TWITCH)",h:"TON CHAT JOUE AUSSI",p:"Tes viewers conduisent les autres voitures et choisissent la prochaine catastrophe. Sans connexion, rien à installer.",a:"Ta chaîne Twitch",g:"CONNECTER",d:"ESSAYER AVEC UN FAUX CHAT",o:"RETOUR",off:"DÉCONNECTER",w:"Connexion…",k:c=>"Connecté à "+c+" ✔",n:"Chaîne introuvable. Vérifie le nom.",x:"Twitch ne répond pas. Nouvel essai…",l:"<b>!race</b> ton pseudo sur une voiture<br><b>1 2 3</b> vote pour la prochaine folie<br><b>!boost</b> turbo pour ta voiture",s:"▶ JOUER",v:"PROCHAINE FOLIE",t:"écris 1, 2 ou 3 dans le chat",j:"!race = ton pseudo sur une voiture",y:"Le chat a choisi :",q:n=>n+" en attente",dr:(u,b)=>u+" prend la voiture de "+b+" !",demo:"DÉMO · FAUX CHAT",
+{b:"🔴 MODE LIVE (TWITCH)",h:"TON CHAT JOUE AUSSI",p:"Tes viewers conduisent les autres voitures et choisissent la prochaine catastrophe. Sans connexion, rien à installer.",a:"Ta chaîne Twitch",g:"CONNECTER",d:"ESSAYER AVEC UN FAUX CHAT",o:"RETOUR",off:"DÉCONNECTER",w:"Connexion…",r:n=>n+" message"+(n>1?"s reçus":" reçu"),k:c=>"Connecté à "+c+" ✔",n:"Chaîne introuvable. Vérifie le nom.",x:"Twitch ne répond pas. Nouvel essai…",l:"<b>!race</b> ton pseudo sur une voiture<br><b>1 2 3</b> vote pour la prochaine folie<br><b>!boost</b> turbo pour ta voiture",s:"▶ JOUER",v:"PROCHAINE FOLIE",t:"écris 1, 2 ou 3 dans le chat",j:"!race = ton pseudo sur une voiture",y:"Le chat a choisi :",q:n=>n+" en attente",dr:(u,b)=>u+" prend la voiture de "+b+" !",demo:"DÉMO · FAUX CHAT",
  e:{tilt:"Ville penchée",flip:"Ville à l’envers",moon:"Gravité lunaire",rain:"Pluie de voitures",keys:"Commandes folles",quake:"La route s’écroule",fog:"Brouillard",tron:"Nuit néon"}};
 const BG=EN?"!":" !";
 const BASE=["Zigzag","Turbine","Mamba","Klaxon"],ALL=Object.keys(X.e),o={on:false,demo:false,chan:"",wait:[],drv:[null,null,null,null]};
-let bT=-99,ws=null,tries=0,tm=0,okT=0,votes=new Map(),opts=[],lockT=0,lastEv=null,lastT=1e9,cd=new Map(),demoT=0,res="";
+let seen=0,bT=-99,ws=null,tries=0,tm=0,okT=0,votes=new Map(),opts=[],lockT=0,lastEv=null,lastT=1e9,cd=new Map(),demoT=0,res="";
 const clean=s=>String(s||"").replace(/[^A-Za-z0-9_]/g,"").slice(0,16),key=s=>clean(s).toLowerCase();
 const css=document.createElement("style");css.textContent=`
 #lvC{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:#0c0210e8;color:#fff;font:700 15px/1.35 system-ui;text-align:center;padding:12px;box-sizing:border-box;overflow:auto}
@@ -36,11 +36,11 @@ function connect(c){close();o.demo=false;o.on=false;o.chan=c;st(X.w);let ok=fals
  try{ws=new WebSocket("wss://irc-ws.chat.twitch.tv:443")}catch(e){st(X.x);return}
  ws.onopen=()=>{ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");ws.send("NICK justinfan"+(10000+R()*80000|0));ws.send("JOIN #"+c);okT=setTimeout(()=>{if(!ok){close();o.on=false;st(X.n);card()}},8000)};
  ws.onmessage=e=>String(e.data).split("\r\n").forEach(l=>{if(!l)return;if(l.startsWith("PING")){ws.send("PONG :tmi.twitch.tv");return}
-  if(/ ROOMSTATE #/.test(l)&&!ok){ok=true;tries=0;clearTimeout(okT);o.on=true;try{localStorage.setItem("ur_live",c)}catch(q){}card();return}
+  if(/ ROOMSTATE #/.test(l)&&!ok){ok=true;tries=0;clearTimeout(okT);o.on=true;seen=0;try{localStorage.setItem("ur_live",c)}catch(q){}card();return}
   if(/ RECONNECT/.test(l)){ws.close();return}
   let m=l.match(/ CLEARCHAT #\S+ :(\S+)/);if(m){kick(m[1]);return}/* un viewer exclu par un modérateur perd sa voiture */
   m=l.match(/^(?:@(\S+) )?:([^!\s]+)!\S+ PRIVMSG #\S+ :(.*)$/);if(!m)return;const g=m[1]||"",d=(g.match(/(?:^|;)display-name=([^;]*)/)||[])[1],mod=/(?:^|;)mod=1/.test(g)||/broadcaster\//.test(g);
-  msg(key(d)===m[2]?clean(d):clean(m[2]),m[3],mod)});
+  seen++;if(!playing())st(X.k(o.chan)+" · "+X.r(seen));msg(key(d)===m[2]?clean(d):clean(m[2]),m[3],mod)});
  ws.onclose=()=>{clearTimeout(okT);ws=null;st(X.x);tm=setTimeout(()=>connect2(c),Math.min(30000,2000*Math.pow(2,tries++)))}}
 const connect2=c=>{const was=o.on;connect(c);o.on=was};
 function stop(){close();o.on=o.demo=false;o.wait=[];o.drv=[null,null,null,null];votes.clear();opts=[];names()}
