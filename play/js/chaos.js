@@ -32,7 +32,7 @@ o.reset=()=>{o.ev=null;o.evOn=false;o.bp=0;o.back=false;o.bk=null;o.pos=0;o.roll
  if(!G.chaos){o.hide();{const h=G.free&&MZ.home();if(h){car.x=h.sx;car.z=h.sz;car.a=h.a;camYaw=h.a;if(window.NBstream)NBstream(car.x,car.z,true);G.msg="Welcome home!";G.msgT=2.4}}return}
  build();o.live=true;document.body.classList.add('chaos');if(PN.consoleMode)document.body.classList.add('con');o.t=0;o.item=null;o.stun=0;o.obj=null;o.objT=2.5;o.kind=0;o.ev=null;o.evT=15;o.wins=0;o.toast=null;o.flash=0;
  const mix=a=>a.map(v=>[R(),v]).sort((p,q)=>p[0]-q[0]).map(q=>q[1]);o.evs=["tilt","quake","tron",...mix(["flip","fog","rain","moon","keys"])];PG.reset();G.nitro=100;upWas=1;setVeh(0,true);
- if(G.mode==='guest'){car.x=5;car.z=0}else if(G.mode)car.x=-5;o.lead=null;o.bots.forEach((b,i)=>{b.nx=null;b.x=[-5,5,-5,5][i];b.z=[-14,-14,14,28][i];b.a=0;b.v=0;b.y=0;b.vy=0;b.sc=0;b.w=null;b.pv=null;b.stun=0;b.imm=0;b.st=0;b.lx=b.x;b.lz=b.z;b.sk=[mixv(27,36),mixv(25,34),mixv(23,32),mixv(21,30)][i];b.g.visible=true});
+ if(G.mode==='guest'){car.x=5;car.z=0}else if(G.mode)car.x=-5;o.lead=null;o.bots.forEach((b,i)=>{b.nx=null;b.x=[-5,5,-5,5][i];b.z=[-14,-14,14,28][i];b.a=0;b.v=0;b.y=0;b.vy=0;b.sc=0;b.w=null;b.pv=null;b.stun=0;b.imm=0;b.tb=0;b.st=0;b.lx=b.x;b.lz=b.z;b.sk=[mixv(27,36),mixv(25,34),mixv(23,32),mixv(21,30)][i];b.g.visible=true});
  boxes.forEach(putBox);rain.forEach(r=>{r.t=-1;r.g.visible=r.s.visible=false});chest.visible=false;G.tx=car.x;G.tz=car.z;say("CHAOS! 3 MINUTES!",2)};
 o.setVeh=i=>setVeh(i);o.toast2=0;o.lose=()=>{if(auth())drop("me");else net.send({t:"u",k:"drop"})};o.hitBot=b=>{b.stun=2.2;b.vy=16;b.y=Math.max(b.y,.1);if(auth())drop(b)};
 o.hide=()=>{o.live=false;document.body.classList.remove('chaos');PG.hide();if(!chest)return;[heliG,planeG].forEach(g=>g.scale.setScalar(1));chest.visible=false;o.bots.forEach(b=>b.g.visible=false);boxes.forEach(b=>b.m.visible=false);rain.forEach(r=>r.g.visible=r.s.visible=false);carG.scale.setScalar(1);carG.position.y=0};
@@ -109,7 +109,7 @@ function updBots(dt){const fz=o.pw.freeze>0,moon=o.ev==="moon"&&o.evOn;
    const line=Math.abs(g.x-b.x)<13&&RS.has(Math.round(b.x/CELL))&&Math.abs(b.x-Math.round(b.x/CELL)*CELL)<12||Math.abs(g.z-b.z)<13&&RS.has(Math.round(b.z/CELL))&&Math.abs(b.z-Math.round(b.z/CELL)*CELL)<12;
    if(!g.flee&&(dg<26||line&&dg<170)){t=g;b.w=null}else{if(!b.w||Math.hypot(b.w.x-b.x,b.w.z-b.z)<15)pick(b,g);t={x:b.w.x+(b.i-1.5)*2.6,z:b.w.z+(b.i-1.5)*2.6}}
    const d=angd(Math.atan2(t.x-b.x,t.z-b.z),b.a);b.a+=Math.max(-3.4*dt,Math.min(3.4*dt,d));
-   const far=Math.hypot(b.x-car.x,b.z-car.z),own=o.obj&&o.obj.own===b;let vt=own?mixv(21,28):b.sk+(far>220?7:0)-(b.sc>G.score+mixv(16,80)?mixv(7,2):0);if(Math.abs(d)>.7)vt*=.4;b.v+=(vt-b.v)*Math.min(1,dt*2.4);
+   const far=Math.hypot(b.x-car.x,b.z-car.z),own=o.obj&&o.obj.own===b;let vt=(b.tb>o.t?13:0)+(own?mixv(21,28):b.sk+(far>220?7:0)-(b.sc>G.score+mixv(16,80)?mixv(7,2):0));if(Math.abs(d)>.7)vt*=.4;b.v+=(vt-b.v)*Math.min(1,dt*2.4);
    b.st+=dt;if(b.st>1.8){if(Math.hypot(b.x-b.lx,b.z-b.lz)<9&&!(dg<20)){const i=idx(b.x),j=idx(b.z);b.x=RL[i]*CELL+(b.i-1.5)*2.6;b.z=RL[j]*CELL+11;b.w=null;b.pv=null}b.st=0;b.lx=b.x;b.lz=b.z}
    if(far>430&&!own){const p=spot(190,300);if(p&&Math.hypot(p.x-car.x,p.z-car.z)<420){b.x=p.x;b.z=p.z;b.w=null;b.lx=b.x;b.lz=b.z;b.st=0}}}
   b.x+=Math.sin(b.a)*b.v*dt;b.z+=Math.cos(b.a)*b.v*dt;
