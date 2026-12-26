@@ -26,4 +26,5 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 <div id="menu" class="ec" hidden><h1>QUATRE<br>CIELS</h1><p>Un seul chemin. Quatre façons de le voir.</p><div class="bl"><button id="go" class="gr" type="button">JOUER</button><p>Pouce gauche : bouger. Pouce droit : sauter.<br>Garde SAUT appuyé pour planer.</p></div></div>
 <div id="fin" class="ec" hidden><h1>BRAVO !</h1><div class="ca"><p id="res"></p><p id="res2"></p><p id="res3"></p></div><div class="bl" style="margin-top:22px"><button id="re" class="gr" type="button">REJOUER</button></div></div>
 <style>.bravo #cmd,body:has(#ath[hidden]) #cmd{display:none}</style>
-<script src="jeu.js?v=1"></script></body></html>
+<script>/* comme Ultimate Race : images chargées à l'ancienne, plus légères sur iPhone */window.createImageBitmap=undefined;
+addEventListener("error",function(e){var c=document.getElementById("charge");if(!c||c.hidden)return;var m=String(e.message||"");c.style.fontSize="18px";c.style.padding="20px";c.textContent=/WebGL/i.test(m)?"Ce navigateur ne sait pas afficher la 3D. Essaie avec Safari ou Chrome.":"Petit souci au démarrage : "+m})</script><script src="jeu.js?v=2"></script></body></html>
