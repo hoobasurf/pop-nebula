@@ -1,4 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>test</title><pre id="o"></pre><script type="module">
-import {net,entrer,envoyer} from './src/reseau.js';const o=document.getElementById('o'),q=new URLSearchParams(location.search),l=t=>o.textContent+=t+'\n';let n=0,s=0;
-await entrer(q.get('c')||'ZZZZ',q.has('h'),{n:q.has('h')?'Chef':'Pote',c:1},m=>{if(m.t==='p'){n++;s+=Date.now()-m.d;o.dataset.n=n;if(n%20===0)l(n+' positions, retard moyen '+Math.round(s/n)+' ms')}else l(m.t+' '+net.js.map(j=>j.n).join(','))});setInterval(()=>envoyer({t:'p',d:Date.now()}),150);l('ok');
-</script>
