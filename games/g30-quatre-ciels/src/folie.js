@@ -3,6 +3,7 @@
 import * as T from 'three';import * as SK from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {C,H,L,cl,U,doux,Geo,M,lisse,matLisse} from './outils.js';import {son,joue} from './son.js';import {XF,LA,LG,TX,X2,X4} from './monde.js';
 import {prepTirs,tirer,majTirs,ajouter,toucheA,viderTirs,bulle,boum} from './lancers.js';
+import {carte} from './tuto.js';
 import {net,envoyer,entrer,quitter,nouveau,surnom,liste} from './reseau.js';
 import {h,R,S,fx,W,VU,CAP,G0,ptr,$,dire,gros,ath,recolore,mn} from './jeu.js';
 export const F={on:0,mode:'normal',dep:0,ef:'',eft:0,soi:'',soit:0,pv:null,re:0,touche:0,evt:'',evtt:0,t:0,fini:0};
@@ -83,7 +84,7 @@ export function pourSoi(k){const d=F.mode==='duel'?premier():null,l=d?[...SOI,'e
  F.soi=k;F.soit=p.a;R.bat=.6;joue({turbo:'prout',invin:'etoile',geant:'cri'}[k])}
 /* anneau autour du bouton : le temps qui reste ; bouton gris : ça se recharge */
 function jauge(){const b=$('pv'),v=Math.max(0,Math.ceil(F.vie/DUR*60)),r=F.re>.15?1:0;if(v!==jauge.v){jauge.v=v;b.style.setProperty('--v',v/60*360+'deg')}if(r!==jauge.r){jauge.r=r;b.classList.toggle('vide',r>0);b.lastChild.textContent=F.pv?PV[F.pv].n:''}}
-function bouton(){jauge.v=jauge.r=-1;$('pv').style.setProperty('--v','0deg');const b=$('pv');b.classList.toggle('vide',!F.pv);b.firstChild.textContent=F.pv?PV[F.pv].e:'📦';b.lastChild.textContent=F.pv?PV[F.pv].n:'Prends une boîte';if(F.pv)jauge()}
+function bouton(){jauge.v=jauge.r=-1;$('pv').style.setProperty('--v','0deg');const b=$('pv');b.classList.toggle('vide',!F.pv);b.firstChild.textContent=F.pv?PV[F.pv].e:'📦';b.lastChild.textContent=F.pv?PV[F.pv].n:'Prends une caisse';if(F.pv)jauge()}
 /* ---------- lancer ---------- */
 export function utiliser(){if(!F.on||!F.pv||F.re>0||F.dep>0||F.fini||F.ef==='glace'||F.ef==='levit'||F.ef==='poule'||R.et!=='jeu')return;F.re=REC;tirer(F.pv);jauge()}
 function trait(a,b,c){for(let i=0;i<26;i++){const k=i/25;fx.jet(L(a.x,b.x,k),L(a.y,b.y,k)+1+Math.sin(k*3.14)*2,L(a.z,b.z,k),1,c,1.2,.7,1,.4+k*.5)}}
@@ -103,7 +104,7 @@ export function rebond(saut,sol){if(!F.on)return 0;if(F.ef==='glace'||F.ef==='le
 /* ---------- à chaque image ---------- */
 const mt=new T.Matrix4(),v1=new T.Vector3(),v2=new T.Vector3(),q1=new T.Quaternion(),e1=new T.Euler();
 export function image(dt,he){const t=U.t.value,m=multi();
- if(F.on&&R.et==='jeu'&&F.dep<=0){F.t+=dt;F.touche-=dt;if(F.eft>0){F.eft-=dt;if(F.eft<=0){if(F.ef==='glace'){fx.jet(h.x,h.y+1,h.z,26,'#bff2ff',8,.5);joue('brise')}if(F.ef==='levit'){fx.jet(h.x,h.y+1,h.z,22,'#c8f0ff',7,.4);joue('pop');h.vy=0}F.ef=''}}if(F.soit>0){F.soit-=dt;if(F.soit<=0)F.soi=''}if(F.ef==='levit'){h.vy=(F.ly+Math.sin(t*2.4)*.35-h.y)*2.6;h.sol=0}if(F.pv){F.re-=dt;F.vie-=dt;if(F.vie<=0&&!F.soi){const k=F.pv;F.pv=null;fx.jet(h.x,h.y+1.3,h.z,14,PV[k].c,4,.4);joue('pop');dire(PV[k].e+' '+PV[k].n+', c’est fini ! Trouve une autre boîte.','',1900);bouton()}else jauge()}
+ if(F.on&&R.et==='jeu'&&F.dep<=0){F.t+=dt;F.touche-=dt;if(F.eft>0){F.eft-=dt;if(F.eft<=0){if(F.ef==='glace'){fx.jet(h.x,h.y+1,h.z,26,'#bff2ff',8,.5);joue('brise')}if(F.ef==='levit'){fx.jet(h.x,h.y+1,h.z,22,'#c8f0ff',7,.4);joue('pop');h.vy=0}F.ef=''}}if(F.soit>0){F.soit-=dt;if(F.soit<=0)F.soi=''}if(F.ef==='levit'){h.vy=(F.ly+Math.sin(t*2.4)*.35-h.y)*2.6;h.sol=0}if(F.pv){F.re-=dt;F.vie-=dt;if(F.vie<=0&&!F.soi){const k=F.pv;F.pv=null;fx.jet(h.x,h.y+1.3,h.z,14,PV[k].c,4,.4);joue('pop');dire(PV[k].e+' '+PV[k].n+', c’est fini ! Trouve une autre caisse.','',1900);bouton()}else jauge()}
   if(evs.length&&F.t>evs[0][0]&&!R.cd&&!R.rot){const e=EV[evs.shift()[1]];F.evt=e[0];F.evtt=8.5;gros(e[1],e[2]);joue('bouton');plN=0}if(F.evtt>0){F.evtt-=dt;if(F.evtt<=0)F.evt=''}}
  {const pk=F.gal?F.gal.k:F.on&&F.dep<=0&&R.et==='jeu'?(F.soi||F.pv||''):'';if(moiC&&(F.on||F.gal||moiC.ck)){costume(moiC,F.gal&&F.gal.s&&!F.soi?'':pk);GM.position.set(h.x,h.y,h.z);GM.visible=true;vivre(moiC,GM,moiC.ck,F.ef,t,F.ech||1)}else if(GM)GM.visible=false}
  if(F.gal)jouerGal(dt);if(boi.length)majBoites(dt);
@@ -159,7 +160,7 @@ function ecouter(m){if(m.t==='liste'){if(!$('salle').hidden)salle();return}
  else if(m.t==='fin'){a.fin=1;if(!arr.some(q=>q.i===m.i))arr.push({i:m.i,s:m.s,g:m.g});if(!F.fini)dire((F.mode==='duel'&&arr.length===1?'🥇 ':'')+a.j.n+' est arrivé !','rose',2200);if(!$('finm').hidden)tableau()}}
 function partir(g){net.enJeu=true;const t=performance.now();net.js.forEach(j=>net.vu[j.id]=t);ecran('');R.partie(net.mode,g)}
 function rejoindre(c){c=c.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){err('Le code fait 4 lettres.');return}err('');entrer(c,false,{n:mv.n,c:G0.c},ecouter).catch(()=>err('Pas de connexion. Vérifie Internet et réessaie.'));salle()}
-export function brancherBoutons(){$('po').onclick=()=>ouvrirSalle();$('de').onclick=()=>{son.go();R.partie('folie')};$('snom').onclick=()=>{mv.n=surnom();$('nom').textContent=mv.n;joue('gemme')};
+export function brancherBoutons(){$('po').onclick=()=>{son.go();carte('folie',()=>ouvrirSalle())};$('de').onclick=()=>{son.go();carte('folie',()=>R.partie('folie'))};$('snom').onclick=()=>{mv.n=surnom();$('nom').textContent=mv.n;joue('gemme')};
  $('scr').onclick=()=>{err('');entrer(nouveau(),true,{n:mv.n,c:G0.c},ecouter).catch(()=>err('Pas de connexion. Vérifie Internet et réessaie.'));salle()};$('srj').onclick=()=>rejoindre($('sin').value);$('sin').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')rejoindre($('sin').value)};
  $('sinv').onclick=()=>{const u=location.origin+location.pathname+'?salle='+net.code,x={title:'Quatre Ciels',text:'Viens jouer avec moi ! Code : '+net.code,url:u};if(navigator.share)navigator.share(x).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{$('sinv').textContent='LIEN COPIÉ'}).catch(()=>{})};
  const mm=k=>()=>{net.mode=k;liste();salle()};$('md').onclick=mm('duel');$('me').onclick=mm('equipe');
