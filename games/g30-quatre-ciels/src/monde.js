@@ -1,5 +1,5 @@
 /* Le monde : îles, ruines, pont, temple, plantes, monstres */
-import * as T from 'three';import {C,H,L,cl,U,doux,mat,matLisse,Geo,M,ile} from './outils.js';import {cascades} from './ciel.js';
+import * as T from 'three';import {C,H,L,cl,U,doux,mat,matLisse,Geo,M,ile,lisse} from './outils.js';import {cascades} from './ciel.js';
 export const LG=2.5,LA=2.2;/* une dalle : longueur, largeur */
 const P1=C('#e4d9c6'),P2=C('#c3b5a8'),P3=C('#9a8c94'),MO=C('#6fbf6a'),MO2=C('#3f9a68'),CY=C('#4ff5e0'),RO=C('#ff7ad0'),OR=C('#ffd257');
 /* Les îles de la vue de côté : x0,x1,hauteur,arrière,avant,épaisseur */
@@ -19,8 +19,12 @@ const PLAN=[
 "  #.##.##.#.#",
 "  #g.....o#g#",
 "######E######"];
-const PONT=("=== === =g= =g= =g= ggg === R== R=g ==g =.= =.= g== g=P ==P =J= === ... === ggg ccc === =P= gPg gPg === LLL === =g= ... =g= === .== .=g .=g === ==. g=. g=. === R=R =g= === cJc === ... ... === ggg P=P PgP PgP === LLL === =cc gcc g=. ==. === =J= === ... === ggg === === ===").split(' ');
-const FUITE=("=== === === === === =g= =g= === R=R =g= === === ... === === g=P g=P === === =P= === === LLL === =g= =g= === ..= ..g ==g === === === P== P=g === === LLL === === ... === === RgR =g= === === =P= gPg === === LLL === === === .=. .g. .=. === === ... === ggg ggg === ===").split(' ');
+/* Les ponts changent chaque jour (les mêmes pour tout le monde) : on enchaîne des morceaux qu'on sait franchissables */
+const MOR=["=g= =g= ggg","g== g== =g=","==g ==g =g=","R== R=g ==g","==R g=R g==","=R= gR= g==","R=R =g= =g=","=.= =.= g=g",".== .=g .=g","==. g=. g=.","..= ..g ==g ===","=.. g.. g== ===","... ===","... ... === ggg","g=P ==P ===","P== P=g ===","=P= gPg gPg","P=P PgP PgP","=J= === g=g","J== =g= =g=","==J =g= =g=","J=J =g= ===","LLL === =g= =g=","LLL === === === LLL === ==="],MOC=["ggg ccc ===","cJc === ===","=cc gcc g=. ==="];
+const q0=new URLSearchParams(location.search).get('jour'),dj=new Date();export const JOUR=q0||dj.getFullYear()+'-'+String(dj.getMonth()+1).padStart(2,'0')+'-'+String(dj.getDate()).padStart(2,'0');
+let gr=0;for(const c of JOUR)gr=(gr*31+c.charCodeAt(0))>>>0;const al=()=>{gr=(gr+0x6D2B79F5)>>>0;let t=gr;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+function tirer(n,M){const r=['===','===','===','===','=g='];let av=[];while(r.length<n-7){let k=Math.floor(al()*M.length);if(av.includes(k))continue;av=[...av,k].slice(-6);const m=M[k].split(' ');if(r.length+m.length>n-6)break;r.push(...m,'===');if(al()<.45)r.push('===')}while(r.length<n)r.push('===');return r.slice(0,n)}
+const PONT=tirer(68,[...MOR,...MOC]),FUITE=tirer(66,MOR);
 export const X2=98,TX=X2+PONT.length*LG+6,X4=TX+34,XF=X4+FUITE.length*LG+6;
 export function faireMonde(S,mod){
  const W={sol:[],dal:[],obs:[],gem:[],mon:[],cri:[],hal:[],R2:PONT.length,R4:FUITE.length};
@@ -36,7 +40,7 @@ export function faireMonde(S,mod){
  /* 1. vue de côté */
  IL.forEach(([x0,x1,y,z0,z1,d],i)=>{ile(terre,x0,x1,z0,z1,y,d,i+1);sol(x0,x1,y-d*.45,y,z0,z1);pousse(x0+.3,x1-.3,z0+.4,z1-.3,y,i===4?6:9);lianes(x0+.6,x1-.6,z1,y,Math.round((x1-x0)/1.7))});
  [[1,-9.5,0,-3.6,1.5],[0,-4,0,-3.9,1.25],[3,4.2,0,-4,1.3],[2,12.6,0,-3.4,1.3],[4,1,0,-4.3,1.1],[0,19,1.2,-3.1,1.2],[3,24,1.2,-3,1],[2,40,5,-4.5,1.3],[1,53,5,-6.4,1.05],[0,39.6,5,-7.6,1.2],[1,62.4,2,-3.6,1.3],[3,70.6,2,-3.5,1.2],[2,66,2,-4,1],[0,81.6,4,-4,1.3],[1,86,4,-4.4,1.35],[3,95.6,4,-4,1.2]].forEach(a=>arbre(...a));
- [[5,-6.4,0,-2.6,1.3],[6,7,0,-3,1.2],[5,22,1.2,-2.7,1],[6,54,5,-3,1],[5,64.6,2,-3,1.1],[6,84,4,-3.2,1.2],[7,10,0,-3.6,1],[8,69,2,-3.4,1],[7,90,4,-3.7,1.2],[5,-7.7,0,1.9,1.15],[6,-9,0,2.1,1]].forEach(a=>arbre(...a));
+ [[5,-6.4,0,-2.6,1.3],[6,7,0,-3,1.2],[5,22,1.2,-2.7,1],[6,54,5,-3,1],[5,64.6,2,-3,1.1],[6,84,4,-3.2,1.2],[7,10,0,-3.6,1],[8,69,2,-3.4,1],[7,90,4,-3.7,1.2],[5,-7.6,0,2.2,.9],[6,-10.6,0,1.9,.8]].forEach(a=>arbre(...a));
  [[-2,0,-2,.9,CY],[6,0,2.3,.55,RO],[14-1,0,2,.6,CY],[21,1.2,-2.4,.8,RO],[34.8,4.3,-1.2,.7,CY],[42,5,2.3,.6,RO],[53,5,1.9,.7,CY],[63.6,2,2.1,.55,CY],[71,2,-2.4,.9,RO],[88,4,2.9,.7,CY],[96,4,3,.8,RO],[-11,0,.5,1,RO]].forEach(a=>champi(...a));
  [[2.4,0,-3,1.2,RO],[23.4,1.2,-2.6,1.1,CY],[29.8,2.8,-1.3,.8,RO],[52,5,-4,1.4,CY],[65.4,2,-3.2,1.1,RO],[82.8,4,3.4,1,CY],[93,4,-3.6,1.4,RO]].forEach(a=>spire(...a));
  cas.push([10.8,-.15,3.75,2.2,17,0],[43,4.85,3.75,2.4,19,0],[63,1.85,3.55,1.7,15,0],[84,3.85,5.5,2.4,17,0]);
@@ -116,8 +120,8 @@ export function faireMonde(S,mod){
  /* monstres */
  {const g=new Geo(),a=C('#8a5cf0'),b=C('#4fd0c8');g.add(new T.IcosahedronGeometry(.72,3),M(0,.66,0,1.08,.9,1),(x,y,z)=>{const k=a.clone().lerp(b,cl(.5-y*.7));return H(Math.round(x*3),Math.round(y*3),Math.round(z*3))>.86?C('#e6ffb0'):k});g.add(new T.SphereGeometry(.4,10,8),M(0,.42,.42,1.1,.72,.7),C('#d8f7ee'));
   for(const s of[-1,1]){g.add(new T.SphereGeometry(.22,12,9),M(s*.27,.86,.55,1,1.15,.7),C('#ffffff'));g.add(new T.SphereGeometry(.115,8,7),M(s*.25,.84,.71,1,1.2,.6),C('#1a1038'));g.add(new T.BoxGeometry(.4,.09,.12),M(s*.28,1.13,.6,1,1,1,0,0,s*.4),C('#3a2080'));g.add(new T.ConeGeometry(.17,.55,6),M(s*.42,1.4,0,1,1,1,0,0,-s*.45),C('#ffd257'));g.add(new T.SphereGeometry(.24,8,6),M(s*.34,.12,.1,1,.6,1.4),C('#5a34b8'));g.add(new T.ConeGeometry(.05,.13,4),M(s*.13,.42,.7,1,1,1,3.14),C('#ffffff'))}
-  for(let i=0;i<3;i++)g.add(new T.ConeGeometry(.2,.62,4),M((i-1)*.2,1.42+(i===1?.12:0),-.12,1,1,.45,-.3,0,(1-i)*.45),MO);const gm=g.geo(),mL=matLisse();
-  const j=new Geo();j.add(new T.SphereGeometry(.85,14,7,0,6.3,0,1.6),M(0,0,0,1,.85,1),(x,y)=>RO.clone().lerp(C('#ffe0ff'),cl(y*1.2)));j.add(new T.CylinderGeometry(.85,.7,.14,14),M(0,-.04,0),C('#ffd0f4'));for(let i=0;i<7;i++){const q=i/7*6.28;for(let k=0;k<4;k++)j.add(new T.IcosahedronGeometry(.12-k*.018,0),M(Math.cos(q)*.5,-.3-k*.28,Math.sin(q)*.5),k%2?CY:RO)}for(const s of[-1,1]){j.add(new T.SphereGeometry(.17,9,7),M(-.72,.2,s*.3,.6,1.1,1),C('#fff'));j.add(new T.SphereGeometry(.09,7,6),M(-.83,.2,s*.29,.6,1.2,1),C('#1a1038'))}const gj=j.geo(),mj=doux(new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.92,emissive:C('#b03a90'),emissiveIntensity:.35}),1.8);
+  for(let i=0;i<3;i++)g.add(new T.ConeGeometry(.2,.62,4),M((i-1)*.2,1.42+(i===1?.12:0),-.12,1,1,.45,-.3,0,(1-i)*.45),MO);const gm=lisse(g.geo()),mL=matLisse();
+  const j=new Geo();j.add(new T.SphereGeometry(.85,14,7,0,6.3,0,1.6),M(0,0,0,1,.85,1),(x,y)=>RO.clone().lerp(C('#ffe0ff'),cl(y*1.2)));j.add(new T.CylinderGeometry(.85,.7,.14,14),M(0,-.04,0),C('#ffd0f4'));for(let i=0;i<7;i++){const q=i/7*6.28;for(let k=0;k<4;k++)j.add(new T.IcosahedronGeometry(.12-k*.018,0),M(Math.cos(q)*.5,-.3-k*.28,Math.sin(q)*.5),k%2?CY:RO)}for(const s of[-1,1]){j.add(new T.SphereGeometry(.17,9,7),M(-.72,.2,s*.3,.6,1.1,1),C('#fff'));j.add(new T.SphereGeometry(.09,7,6),M(-.83,.2,s*.29,.6,1.2,1),C('#1a1038'))}const gj=lisse(j.geo()),mj=doux(new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.92,emissive:C('#b03a90'),emissiveIntensity:.35}),1.8);
   W.mon.forEach(m=>{m.m=new T.Mesh(m.j?gj:gm,m.j?mj:mL);m.m.castShadow=true;S.add(m.m)})}
  /* le gardien de pierre qui poursuit */
  {const G=new T.Group(),g=new Geo(),l=new Geo(),K=[C('#8d80ad'),C('#a99ac2'),C('#746a96')];const roc=(x,y,z,s,sy=s,sz=s,i=0,q=g)=>q.add(new T.IcosahedronGeometry(1,1),M(x,y,z,s,sy,sz,i,i*1.7,i*.6),(a,b,c)=>b>.55&&H(Math.round(a*2),i)>.3?MO2:K[Math.floor(H(Math.round(a*3),Math.round(b*3),Math.round(c*3)+i)*3)]);
@@ -127,6 +131,22 @@ export function faireMonde(S,mod){
   l.add(new T.BoxGeometry(2.7,1.15,.3),M(0,4.95,2.1),C('#ff5a1f'));l.add(new T.BoxGeometry(2.1,.7,.32),M(0,4.95,2.13),C('#ffb03a').multiplyScalar(1.3));for(let i=0;i<5;i++){g.add(new T.ConeGeometry(.27,.72,4),M(-1.1+i*.55,5.38,2.34,1,1,1,3.14),C('#efe6d8'));if(i<4)g.add(new T.ConeGeometry(.25,.62,4),M(-.82+i*.55,4.55,2.34),C('#efe6d8'))}
   for(let i=0;i<4;i++)l.add(new T.TorusGeometry(.42,.09,4,12,4.6),M((i-1.5)*1.05,3+(i%2)*.7,2.05,1,1,1,0,0,i),CY);
   const mg=mat();mg.emissive=C('#3a2a68');G.add(g.mesh(mg));const lm=new T.Mesh(l.geo(),new T.MeshBasicMaterial({vertexColors:true}));G.add(lm);W.go={g:G,b:[]};for(const s of[-1,1]){const b=new Geo();roc(0,-1.1,.2,.95,1.5,.95,7,b);roc(0,-3,1,1.35,1.25,1.35,8,b);const a=b.mesh(mg);a.position.set(s*3.7,5.3,0);G.add(a);W.go.b.push(a)}G.rotation.y=Math.PI/2;G.scale.setScalar(.92);G.visible=false;S.add(G)}
- /* le grand oiseau qui rattrape */
- {const G=new T.Group(),g=new Geo(),b=C('#2f8fe8'),c=C('#ffffff');g.add(new T.SphereGeometry(.9,12,9),M(0,0,0,1.7,.75,.85),(x,y)=>y<-.1?c:b);g.add(new T.SphereGeometry(.52,10,8),M(1.65,.42,0),(x,y)=>y<-.1?c:b);g.add(new T.ConeGeometry(.2,.75,5),M(2.3,.36,0,1,1,1,0,0,-1.57),OR);for(const s of[-1,1]){g.add(new T.SphereGeometry(.12,7,6),M(1.95,.56,s*.33),C('#14203a'))}g.add(new T.ConeGeometry(.7,1.7,4),M(-2.1,.1,0,1,1,.35,1.57,0,1.57),C('#ffb347'));const m=matLisse();G.add(g.mesh(m));W.ois={g:G,a:[]};for(const s of[-1,1]){const w=new Geo();for(let i=0;i<5;i++)w.add(new T.BoxGeometry(1,1,1),M(.35-i*.32,0,s*(1.3+(4-i)*.22),.36,.09,2.3+(4-i)*.45,0,s*-.12*i),i%2?C('#58b4ff'):b);const a=w.mesh(m);a.position.set(0,.25,s*.4);G.add(a);W.ois.a.push(a)}G.visible=false;S.add(G)}
+ /* le grand oiseau du ciel : corps en goutte, longues plumes, aigrette dorée */
+ {const G=new T.Group(),b0=C('#123f8f'),b1=C('#1f8fe0'),b2=C('#5fe0ea'),w=C('#fffaf0'),or=C('#ffc23d'),m=matLisse(),mix=(a,b,k)=>a.clone().lerp(b,cl(k));m.side=T.DoubleSide;m.emissive=C('#1c4a70');m.emissiveIntensity=.35;
+  const g=new Geo(),pr=[[0,-2],[.13,-1.8],[.36,-1.35],[.62,-.75],[.76,-.1],[.72,.45],[.54,.95],[.4,1.3],[.36,1.6],[.42,1.85],[.45,2.1],[.38,2.38],[.2,2.58],[0,2.64]].map(([a,b])=>new T.Vector2(a,b));
+  g.add(new T.LatheGeometry(pr,20),new T.Matrix4().makeRotationZ(-Math.PI/2),()=>w);
+  /* on relève le cou, puis on peint : dos bleu, ventre crème, joues claires */
+  for(let i=0;i<g.p.length;i+=3){const x=g.p[i],k=cl((x-.5)/1.6);const yy=g.p[i+1];g.p[i+1]=yy*.92+k*k*1.05;g.p[i]=x-k*k*.35;const dos=cl(yy*1.5+.42);let c=mix(w,mix(b1,b0,(-x+.3)/2.2),dos*1.25);if(x>1.45)c=mix(c,mix(b2,b1,yy+.4),.55*dos);g.c.splice(i,3,c.r,c.g,c.b)}
+  g.add(new T.ConeGeometry(.15,.62,8),M(2.5,1,0,1,1,.8,0,0,-1.75),or);g.add(new T.ConeGeometry(.1,.3,7),M(2.36,.87,0,1,1,.8,0,0,-1.95),C('#f08a2a'));
+  for(const q of[-1,1]){g.add(new T.SphereGeometry(.155,12,9),M(1.93,1.2,q*.33,1,1.1,.55),w);g.add(new T.SphereGeometry(.115,10,8),M(1.96,1.2,q*.385,1,1.15,.5),C('#101a38'));g.add(new T.SphereGeometry(.04,6,5),M(2,1.26,q*.435),C('#ffffff'));g.add(new T.SphereGeometry(.1,8,6),M(1.86,.96,q*.35,1.2,.7,.4),C('#ff9aa8'));g.add(new T.CylinderGeometry(.05,.04,.55,6),M(-.1,-.85,q*.24),or);for(let i=0;i<3;i++)g.add(new T.ConeGeometry(.05,.28,5),M(.02,-1.14,q*.24+(i-1)*.1,1,1,1,(i-1)*-.5,0,-2.4),or)}
+  const pl=(G,x,y,z,l,la,c1,c2,ry,rz=0,bout)=>G.add(new T.SphereGeometry(1,10,6),new T.Matrix4().multiplyMatrices(M(x,y,z,1,1,1,0,ry,rz),M(-l/2,0,0,l/2,.045,la)),(u)=>bout&&u<-.62?bout:mix(c1,c2,.5-u*.5));
+  for(let i=0;i<4;i++)pl(g,1.62-i*.1,1.36+i*.02,0,.42+i*.1,.06,or,C('#ff7a4a'),0,-.45-i*.27);
+  for(let i=0;i<5;i++)pl(g,-1.35,.1,(i-2)*.1,2.5-Math.abs(i-2)*.38,.17,b1,b2,(i-2)*.17,.1,i%2?w:or);
+  const me=(q)=>{const x=lisse(q.geo(),.2);const o=new T.Mesh(x,m);o.castShadow=true;return o};G.add(me(g));W.ois={g:G,a:[],b:[]};
+  for(const q of[-1,1]){const a=new Geo(),e=new Geo(),R=(G,x,z,l,la,c1,c2,an,y=0,bo)=>G.add(new T.SphereGeometry(1,10,6),new T.Matrix4().multiplyMatrices(M(x,y,z*q,1,1,1,0,q*an,0),M(0,0,q*l/2,la,.05,l/2)),(u,v,ww)=>bo&&ww*q>.66?bo:mix(c1,c2,.5+ww*q*.5));
+   for(let i=0;i<6;i++)R(a,.62-i*.24,.1,1.75-i*.04,.26,i?b1:b0,b2,-.1-i*.07,.05-i*.02);for(let i=0;i<4;i++)R(a,.55-i*.24,0,1.1,.24,b0,b1,-.1,.13-i*.02);
+   for(let i=0;i<7;i++)R(e,.38-i*.17,-.1,2.35-i*.2,.17,b1,b2,-.18-i*.17,.04-i*.015,i%2?w:C('#dffcff'));for(let i=0;i<4;i++)R(e,.36-i*.2,-.1,1,.2,b0,b1,-.15-i*.12,.1-i*.02);
+   const A=me(a),B=me(e);A.position.set(.25,.42,q*.45);B.position.set(-.05,0,q*1.62);A.add(B);G.add(A);W.ois.a.push(A);W.ois.b.push(B)}
+  G.scale.setScalar(1.05);G.visible=false;S.add(G)}
+ W.ind=[{n:1,x:W.bou.x,y:.9,z:0},{n:0,x:46.5,y:9.4,z:-3.1},{n:2,x:TX+18,y:5.6,z:6.7}];
  return W}
