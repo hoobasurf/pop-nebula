@@ -145,7 +145,7 @@ function taille(){const w=innerWidth,hh=innerHeight;ren.setPixelRatio(Math.min(d
 let qual=2,eco=0,qa=0,av=0,mo=0,nb=0;addEventListener('resize',taille);
 /* ce que le mode délire a le droit de lire et de changer */
 export const R={get vue(){return vue},get et(){return et},get cd(){return cd},get rot(){return rot},get ngem(){return ngem},get tps(){return tps},get oeil(){return oei>0},get gap(){return gap},set gap(v){gap=v},set bat(v){bat=Math.max(bat,v)},
- sauter(v,x,y,z){vue=v;amb=v;h.x=x;h.y=y;h.z=z;h.vx=h.vy=h.vz=0;h.sol=0;cd=rot=oei=0;sec=0;lent=1;inv=1;gap=Math.max(gap,9);/* le pont devant soi est réparé */for(const d of W.dal)if(d.e&&d.x>x-5){d.e=0;d.t=d.d=0;W.im.setMatrixAt(d.n,M(d.x,d.y,d.z))}W.im.instanceMatrix.needsUpdate=true;W.go.g.visible=v===3;son.niveau(v);if(Math.abs(cx.x-x)>25)cx.set(x+VU[v].ax,y+VU[v].ay,0);dern=null;ath()},
+ sauter(v,x,y,z){/* la vue dépend de l'endroit où on arrive */v=x<94?0:x<TX-7?1:x<TX+29?2:3;vue=v;amb=v;h.x=x;h.y=y;h.z=z;h.vx=h.vy=h.vz=0;h.sol=0;cd=rot=oei=0;sec=0;lent=1;inv=1;gap=Math.max(gap,9);/* le pont devant soi est réparé */for(const d of W.dal)if(d.e&&d.x>x-5){d.e=0;d.t=d.d=0;W.im.setMatrixAt(d.n,M(d.x,d.y,d.z))}W.im.instanceMatrix.needsUpdate=true;W.go.g.visible=v===3;son.niveau(v);if(Math.abs(cx.x-x)>25)cx.set(x+VU[v].ax,y+VU[v].ay,0);dern=null;ath()},
  dalle(n){const p=W.pla[n];if(p&&!p.on)allumer(p)},
  partie(m,g){FO.lancer(m,g);et='menu';jouer(m);if(F.dep>0)gros('PRÊTS ?',m==='duel'?'Le premier arrivé gagne !':'Tous ensemble contre les monstres !')},
  menu(){if(et!=='menu'){$('ath').hidden=true;document.body.classList.remove('bravo');FO.lancer('normal');garder();ngem=bk=0;poser(0);et='menu'}FO.ecran('menu');accueil()}};
