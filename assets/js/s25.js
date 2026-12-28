@@ -18,7 +18,7 @@
   r.querySelectorAll("[data-pplay]").forEach(function(b){b.onclick=function(){go("console");setTimeout(function(){insertCartridge(+b.dataset.pplay)},300)}});
   r.querySelectorAll("[data-pbuy]").forEach(function(b){b.onclick=async function(){
    var id=+b.dataset.pbuy,p=PR[id];
-   if(!NB.online)return toast("Crée ton compte (Mon QG › Mon compte) pour débloquer une cartouche premium.");
+   if(!NB.online)return toast("Crée ton compte (Plus → Mon compte) pour débloquer une cartouche premium.");
    if(dust<p.price)return toast("Il te faut "+p.price+" ✦ (tu en as "+dust+"). Gagne de la poussière avec le bonus du jour, les missions et la roue.");
    if(window.nbAsk&&!(await nbAsk("Débloquer "+p.name+" pour "+p.price+" ✦ ?")))return;
    try{var res=await NB.sb.rpc("nebula_buy_premium",{p_game:id});if(res.error)throw res.error;toast("🎉 "+p.name+" débloquée !");await NB.refresh()}catch(e){toast(e.message||"Erreur")}}});

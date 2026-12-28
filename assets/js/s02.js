@@ -520,7 +520,7 @@ function renderBoxes(){
  <div class="panel nb-wheel" id="nbWheel"></div>
  <div class="panel nb-box"><div class="art"><img src="assets/boxes/boite_pop_fermee.svg" alt="Boîte cartouche"></div><div><div class="kicker">3 BOÎTES TOUTES LES 20 MIN</div><h2>Boîte cartouche</h2><p class="nb-sub">1 cartouche d’un des jeux de la console. Sans cartouche, pas de partie.</p>${meter(p.cart_stock,CART_MAX)}<div class="nb-timer" id="nbT1"></div><button class="btn gold" id="openBoxPage" type="button" onclick="openPack()" ${p.cart_stock<1?"disabled":""}>Ouvrir (${p.cart_stock}/${CART_MAX})</button></div></div>
  <div class="panel nb-box"><div class="art">${PACK_SVG.replace('class="nb-pack"','')}</div><div><div class="kicker">3 BOÎTES TOUTES LES 10 MIN</div><h2>Boîte stickers</h2><p class="nb-sub">5 stickers de rareté variable (commun, rare, épique, légendaire). Les doublons sont gardés : échange-les avec tes amis ou recycle-les en poussière.</p>${meter(p.sticker_stock,STICK_MAX)}<div class="nb-timer" id="nbT2"></div><button class="btn gold" id="nbOpenSt" type="button" ${p.sticker_stock<1?"disabled":""}>Ouvrir (${p.sticker_stock}/${STICK_MAX})</button></div></div>
- <p class="nb-foot">${NB.online?"Connecté : "+esc(NB.pseudo):"Mode local : ta progression reste sur cet appareil. Connecte-toi dans « Mon QG » pour apparaître au classement."}</p>`;
+ <p class="nb-foot">${NB.online?"Connecté : "+esc(NB.pseudo):"Mode local : ta progression reste sur cet appareil. Connecte-toi dans Plus → Mon compte pour apparaître au classement."}</p>`;
  $("nbOpenSt").onclick=openStickerBox;tickTimers();
  renderMissions();renderWheel();
  const db=$("nbDaily");if(db)db.onclick=async()=>{try{const r=await B().dailyClaim();toast("🎁 +"+r.dust+" ✦ (série "+r.streak+")");await NB.refresh()}catch(e){toast(e.message)}};
@@ -794,7 +794,7 @@ const fmtT=sec=>sec<=0?"terminé":sec>=86400?Math.floor(sec/86400)+" j "+Math.fl
 const minBid=a=>a.bid==null?a.start:a.bid+Math.max(5,Math.ceil(a.bid*.05));
 async function renderMarket(){
  const el=$("nbMkt");if(!el)return;
- if(!NB.online){el.innerHTML='<div class="nb-panel"><h2>Marché</h2><p class="smalltxt">Connecte-toi dans Mon QG avec un pseudo pour échanger avec tes amis et participer aux enchères.</p></div>';return}
+ if(!NB.online){el.innerHTML='<div class="nb-panel"><h2>Marché</h2><p class="smalltxt">Connecte-toi dans Plus → Mon compte avec un pseudo pour échanger avec tes amis et participer aux enchères.</p></div>';return}
  el.innerHTML=`<div class="nb-panel"><h2>⇄ Échanger</h2><p class="nb-sub">Propose une cartouche ou un sticker à un ami : il voit les visuels et accepte ou refuse.</p><button class="btn gold" type="button" id="mkFr">Échanger avec un ami</button></div>
  <div class="nb-panel"><h2>⚡ Fusion</h2><p class="nb-sub">4 doubles de même rareté contre 1 cartouche de rareté supérieure (déjà obtenue ou nouvelle).</p><button class="btn gold" type="button" id="mkFz">Fusionner 4 doubles</button></div>
  <div class="nb-panel"><div class="row between"><h2>🔨 Enchères</h2><button class="btn small gold" type="button" id="mkSell">＋ Mettre en vente</button></div><p class="nb-sub">Enchères : le plus offrant gagne à la fin. Prix fixe : le premier qui paie l’emporte. Frais de vente 5 %. Seuls les doubles se vendent.</p><div id="mkList">Chargement…</div><button class="nb-chip" type="button" id="mkRef" style="margin-top:8px">↻ Actualiser</button></div>`;
@@ -840,7 +840,7 @@ async function renderSalon(){
  const el=$("nbSalon");if(!el)return;
  const p=S().player;
  const comp=NB.online?`<div class="nb-panel"><h2>Présenter ma console</h2>${con3(p.console_skin,p.sticker_slots,p.sticker_back,"mini")}<input class="nb-field" id="slCap" maxlength="140" placeholder="Un mot sur ta console (facultatif)"><button class="btn gold" type="button" id="slPub">Publier ma console</button><p class="nb-sub">Les autres peuvent la voir, aimer et commenter. Tu gardes tes 3 dernières publications. Une toutes les 5 minutes.</p></div>`
-  :`<div class="nb-panel"><h2>Salon</h2><p class="smalltxt">${NB.sb?"Connecte-toi dans Mon QG avec un pseudo pour publier ta console et discuter. Tu peux déjà regarder celles des autres.":"Le salon demande une connexion internet."}</p></div>`;
+  :`<div class="nb-panel"><h2>Salon</h2><p class="smalltxt">${NB.sb?"Connecte-toi dans Plus → Mon compte avec un pseudo pour publier ta console et discuter. Tu peux déjà regarder celles des autres.":"Le salon demande une connexion internet."}</p></div>`;
  el.innerHTML=comp+`<div class="row between" style="margin:6px 2px"><h2 style="margin:0">Les consoles</h2><button class="nb-chip" type="button" id="slRef">↻ Actualiser</button></div><div id="slFeed"><div class="nb-panel">Chargement…</div></div>`;
  const pub=$("slPub");if(pub)pub.onclick=async()=>{pub.disabled=true;try{await O.rpc("nebula_salon_post",{caption:$("slCap").value});toast("Console publiée !");renderSalon()}catch(e){toast(e.message);pub.disabled=false}};
  hydrate3D(el);$("slRef").onclick=()=>renderSalon();
@@ -989,7 +989,7 @@ async function renderServer(id,chId){
  try{o=await srv("nebula_server_open",{sid:id})}catch(e){toast(e.message);NB.srv=null;return renderServers()}
  const sv=o.server,chs=o.channels;let ch=chs.find(c=>c.id===chId)||chs[0];NB.srv={id,ch:ch&&ch.id,o};
  el.innerHTML=`<div class="sv-top" style="--c:${esc(sv.color)}"><button class="nb-chip" type="button" id="svBack">‹ Serveurs</button><div class="sv-head">${svIco(sv.emoji,sv.color,"big")}<div><h2>${esc(sv.name)}</h2><small>${KIND_LBL[sv.kind]} · 👥 ${sv.members}${sv.owner?" · par "+esc(sv.owner):""}</small></div></div>${sv.descr?`<p class="smalltxt">${esc(sv.descr)}</p>`:""}
-  <div class="row" style="gap:8px">${NB.online?(sv.joined?'<button class="btn small ghost" type="button" id="svLeave">Quitter</button>':'<button class="btn gold small" type="button" id="svJoin">Rejoindre</button>'):'<small class="smalltxt">Connecte-toi dans Mon QG pour participer.</small>'}${o.can_manage?'<button class="btn small ghost" type="button" id="svMng">⚙ Gérer</button>':""}</div></div>
+  <div class="row" style="gap:8px">${NB.online?(sv.joined?'<button class="btn small ghost" type="button" id="svLeave">Quitter</button>':'<button class="btn gold small" type="button" id="svJoin">Rejoindre</button>'):'<small class="smalltxt">Connecte-toi dans Plus → Mon compte pour participer.</small>'}${o.can_manage?'<button class="btn small ghost" type="button" id="svMng">⚙ Gérer</button>':""}</div></div>
   <div class="nb-chips sv-chs">${chs.map(c=>`<button class="nb-chip ${ch&&c.id===ch.id?"on":""}" type="button" data-ch="${c.id}">${esc(c.icon)} ${esc(c.name)}</button>`).join("")}</div>
   <div class="sv-feed" id="svFeed"></div><div id="svSend"></div>`;
  $("svBack").onclick=()=>{NB.srv=null;renderServers()};
@@ -1059,7 +1059,7 @@ function renderDoubles(){
 }
 async function renderFriends(){
  const el=$("nbFriends");if(!el)return;
- if(!NB.online){el.innerHTML=`<div class="nb-panel"><h2>Amis</h2><p class="smalltxt">${NB.sb?"Connecte-toi dans Mon QG avec un pseudo pour ajouter des amis et échanger des stickers.":"Les amis demandent une connexion internet."}</p></div>`;return}
+ if(!NB.online){el.innerHTML=`<div class="nb-panel"><h2>Amis</h2><p class="smalltxt">${NB.sb?"Connecte-toi dans Plus → Mon compte avec un pseudo pour ajouter des amis et échanger des stickers.":"Les amis demandent une connexion internet."}</p></div>`;return}
  el.innerHTML='<div class="nb-panel">Chargement…</div>';
  let fl,tl,ct;try{[fl,tl,ct]=await Promise.all([O.rpc("nebula_friend_list"),O.rpc("nebula_trade_list"),O.rpc("nebula_ctrade_list")])}catch(e){el.innerHTML='<div class="nb-panel"><p class="smalltxt">Impossible de charger les amis.</p></div>';return}
  const cImg=id=>`<img class="ct-img" src="${cartUrl(id,false)}" alt="">`;
