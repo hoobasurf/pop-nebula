@@ -292,9 +292,11 @@ const O={
  setPublic:v=>O.rpc("nebula_set_public",{v})
 };
 const B=()=>NB.online?O:L;
+[O,L].forEach(q=>{const e=q.equip;q.equip=(s,k,b)=>{if(k===201)k=(NB.S&&NB.S.player._skin)||0;else if(window.nbImg)nbImg.off();return e(s,k,b)}});
 try{var _r=new URLSearchParams(location.search).get("ref");if(_r)localStorage.setItem("nbRef",_r.slice(0,40))}catch(e){}
 NB.refresh=async function(){
  try{NB.S=await B().load()}catch(e){NB.S=L.load();NB.msg=e.message}
+ if(window.nbImg&&nbImg.on()){NB.S.player._skin=NB.S.player.console_skin;NB.S.player.console_skin=201}
  NB.loadedAt=Date.now();if(NB.online&&!(NB.S.carts||[]).some(c=>c.game_id===25)){try{window.__ult=await O.rpc("nebula_ultime_play",{p_action:"state",p_loot:0})}catch(e){}}else window.__ult=null;
  const inv={};(NB.S.carts||[]).forEach(c=>inv[c.game_id]=c.qty||1);state.inventory=inv;state.packs=99;persist();
  NB.renderAll();setTimeout(donjonRel,1500);setTimeout(cielRel,2600);
@@ -354,6 +356,8 @@ const SKINS=[
 {id:137,n:"Bois Brut",p:300,o:"wood",f:"sepia(1) saturate(1.5) brightness(.75)"},
 {id:138,n:"Marbre Royal",p:750,o:"marble",f:"grayscale(1) brightness(1.5)"}];
 const SKM={};SKINS.forEach(k=>SKM[k.id]=k);
+/* 200 : réservé aux 100 Fondateurs ; 201 : l’image du joueur, gardée sur son appareil et jamais envoyée */
+SKM[200]={id:200,n:"Fondateur",p:1e9,a:"shimmer",h:0,g:"#ffcf40",d:"2.4s"};SKM[201]={id:201,n:"Mon image",p:1e9,o:"photo",f:"none"};
 const skO=k=>SKM[k]?" sko"+(SKM[k].o?" sko-"+SKM[k].o:"")+(SKM[k].a?" ska-"+SKM[k].a:""):"";
 const skV=k=>{const x=SKM[k];return x?` style="--h:${x.h||0}deg;--g:${x.g||"#fff"};--f:${skinFilter(k)};--ad:${x.d||"3s"}"`:""};
 const skImg=k=>SKM[k]?"":skinCss(k);
@@ -683,11 +687,11 @@ function renderCustom(){
  ${con3(p.console_skin,p.sticker_slots,p.sticker_back,"mini")}
  <p class="nb-sub">Les stickers se posent depuis l’accueil : glisse-les où tu veux.</p>
  <button class="btn gold" type="button" id="nbGoDeco">Décorer ma console</button>
- <div class="nb-chips"><button class="nb-chip ${!p.console_skin?"on":""}" data-skin="0" type="button">Classique</button>${skins.map(k=>`<button class="nb-chip ${p.console_skin===k?"on":""}" data-skin="${k}" type="button">${esc(skinName(k))}</button>`).join("")}</div>${skins.length<=1?`<button class="btn small" type="button" id="nbSkShop" style="margin-top:8px">🎨 Débloquer des skins néon</button>`:""}`;
+ <div class="nb-chips"><button class="nb-chip ${!p.console_skin?"on":""}" data-skin="0" type="button">Classique</button>${skins.map(k=>`<button class="nb-chip ${p.console_skin===k?"on":""}" data-skin="${k}" type="button">${esc(skinName(k))}</button>`).join("")}<button class="nb-chip ${p.console_skin===201?"on":""}" id="nbMonImg" type="button">🖼️ Mon image</button></div>${skins.length<=1?`<button class="btn small" type="button" id="nbSkShop" style="margin-top:8px">🎨 Débloquer des skins néon</button>`:""}`;
  {const sb=$("nbSkShop");if(sb)sb.onclick=()=>go("shop");}
  hydrate3D(el);$("nbGoDeco").onclick=()=>{go("home");setTimeout(startDeco,60)};
  el.querySelectorAll("[data-skin]").forEach(b=>b.onclick=async()=>{try{await B().equip(layout(S().player.sticker_slots),+b.dataset.skin,layoutB(S().player.sticker_back));await NB.refresh()}catch(e){toast(e.message)}});
- $("nbPhotoBtn").onclick=nbPhoto;
+ $("nbPhotoBtn").onclick=nbPhoto;$("nbMonImg").onclick=()=>window.nbImg&&nbImg.ouvre();
 }
 /* ---------- accueil : console + déco libre ---------- */
 const CATS=[["all","Tous"],["ani","Animaux"],["marq","Marques"],["ono","Onomatopées"],["slo","Slogans"],["ico","Icônes"],["deco","Déco"]];
@@ -1028,7 +1032,7 @@ function svForm(sv){
  const x=$("sfX");if(x)x.onclick=async()=>{if(!await nbAsk("Supprimer ce serveur et tous ses messages ?"))return;try{await srv(NB.isAdmin?"nebula_admin_server_delete":"nebula_server_delete_own",{sid:sv.id});toast("Serveur supprimé.");NB.srv=null;renderServers()}catch(e){toast(e.message)}};
 }
 
-async function adminClaim(){const c=prompt("Code admin Nebula");if(!c)return;try{await srv("nebula_admin_claim",{code:c.trim().toUpperCase()});NB.isAdmin=true;toast("Admin Nebula activé. Va dans Cercle › Serveurs.")}catch(e){toast(e.message)}}
+async function adminClaim(){const c=prompt("Code admin Nebula");if(!c)return;try{await srv("nebula_admin_claim",{code:c.trim().toUpperCase()});NB.isAdmin=true;toast("Admin Nebula activé. Va dans Échanges › Serveurs.")}catch(e){toast(e.message)}}
 window.nbAdminClaim=function(){location.href="admin.html"};
 window.nbBack=function(){
  if(NB.cur==="trades"&&(NB.sub||NB.srv)){if(NB.sub)NB.sub=null;else NB.srv=null;return renderServers()}
@@ -1042,7 +1046,7 @@ const spares=()=>(S().items||[]).filter(i=>i.kind==="sticker"&&(i.qty||1)>1).map
 const stImg=(id,sz)=>`<span class="nb-timg" style="width:${sz||60}px">${stickerEl(id)}<small style="color:${TCOL[TIER(id)]}">${TN[TIER(id)]}</small></span>`;
 function renderDoubles(){
  const el=$("nbDoubles");if(!el)return;const sp=spares(),cs=cspares(),fz=[0,1,2,3,4].filter(t=>cs.filter(x=>RAR[x.id-1]===t).reduce((a,x)=>a+x.q,0)>=4),tot=sp.reduce((a,x)=>a+x.q*dustOf(x.id),0);
- el.innerHTML=`<div class="nb-panel"><h2>Mes doubles</h2><span class="smalltxt">Garde-les pour échanger avec tes amis (onglet Cercle), ou recycle-les en poussière ✦.</span>${sp.length?`<div class="nb-sgrid">${sp.map(x=>`<button class="nb-sbtn" data-rc="${x.id}" type="button">${stickerEl(x.id)}<small style="color:${TCOL[TIER(x.id)]}">×${x.q} · ${dustOf(x.id)} ✦</small></button>`).join("")}</div><button class="btn" id="nbRcAll" type="button" style="margin-top:10px">Tout recycler (+${tot} ✦)</button>`:cs.length?"":'<p class="smalltxt" style="margin-top:8px">Aucun double pour l’instant.</p>'}${cs.length?`<h3 class="sv-h" style="margin-top:12px">Cartouches en double</h3><div class="nb-sgrid">${cs.map(x=>`<button class="nb-sbtn" data-rcc="${x.id}" type="button"><img src="${cartSrc(x.id)}" alt="" style="width:100%"><small>×${x.q} · 30 ✦</small></button>`).join("")}</div><p class="smalltxt">Touche une cartouche pour la recycler, ou vends-la / échange-la depuis l’onglet Cercle › Marché.</p>${fz.length?`<h3 class="sv-h" style="margin-top:12px">⚡ Fusion</h3><p class="smalltxt">4 doubles de même rareté → 1 cartouche de rareté supérieure (déjà possédée ou non).</p>${fz.map(t=>`<button class="btn gold" type="button" data-fz="${t}" style="margin-top:6px">⚡ Fusionner (${rarity[t].name} → ${rarity[t+1].name})</button>`).join("")}`:""}`:""}</div>`;
+ el.innerHTML=`<div class="nb-panel"><h2>Mes doubles</h2><span class="smalltxt">Garde-les pour échanger avec tes amis (page Échanges), ou recycle-les en poussière ✦.</span>${sp.length?`<div class="nb-sgrid">${sp.map(x=>`<button class="nb-sbtn" data-rc="${x.id}" type="button">${stickerEl(x.id)}<small style="color:${TCOL[TIER(x.id)]}">×${x.q} · ${dustOf(x.id)} ✦</small></button>`).join("")}</div><button class="btn" id="nbRcAll" type="button" style="margin-top:10px">Tout recycler (+${tot} ✦)</button>`:cs.length?"":'<p class="smalltxt" style="margin-top:8px">Aucun double pour l’instant.</p>'}${cs.length?`<h3 class="sv-h" style="margin-top:12px">Cartouches en double</h3><div class="nb-sgrid">${cs.map(x=>`<button class="nb-sbtn" data-rcc="${x.id}" type="button"><img src="${cartSrc(x.id)}" alt="" style="width:100%"><small>×${x.q} · 30 ✦</small></button>`).join("")}</div><p class="smalltxt">Touche une cartouche pour la recycler, ou vends-la / échange-la depuis l’onglet Cercle › Marché.</p>${fz.length?`<h3 class="sv-h" style="margin-top:12px">⚡ Fusion</h3><p class="smalltxt">4 doubles de même rareté → 1 cartouche de rareté supérieure (déjà possédée ou non).</p>${fz.map(t=>`<button class="btn gold" type="button" data-fz="${t}" style="margin-top:6px">⚡ Fusionner (${rarity[t].name} → ${rarity[t+1].name})</button>`).join("")}`:""}`:""}</div>`;
  el.querySelectorAll("[data-fz]").forEach(b=>b.onclick=()=>openFuse());
  el.querySelectorAll("[data-rcc]").forEach(b=>b.onclick=async()=>{const id=+b.dataset.rcc;if(!await nbAsk("Recycler 1 exemplaire contre 30 ✦ ?"))return;try{await B().recycleCart(id);toast("+30 ✦");await NB.refresh()}catch(e){toast(e.message)}});
  el.querySelectorAll("[data-rc]").forEach(b=>b.onclick=async()=>{const id=+b.dataset.rc;if(!await nbAsk("Recycler 1 exemplaire contre "+dustOf(id)+" ✦ ?"))return;try{await B().recycle(id,false);toast("+"+dustOf(id)+" ✦");await NB.refresh()}catch(e){toast(e.message)}});
@@ -1196,8 +1200,9 @@ NB.renderAll=function(){renderAlbum();renderLite();renderHero();renderHomeCon();
 const _upd=window.updateUI;window.updateUI=function(){_upd();renderLite()};
 const _go=window.go;NB.cur="home";NB.hist=[];window.go=function(id){if(id!==NB.cur){if(!NB._back){NB.hist.push(NB.cur);if(NB.hist.length>30)NB.hist.shift()}NB.cur=id}NB._back=false;if(NB.deco&&id!=="home"){flushDeco();NB.deco=null}_go(id);if(id==="trades")renderSocial();if(id==="home")renderHomeCon();if(id==="boxes"||id==="shop"||id==="album"||id==="profile")NB.refresh();if(id==="console")setTimeout(stageSync,50)};
 window.selectBoxVisualOnly=function(){};window.selectBox=function(){};
+window.NBX={con3,hydrate3D,cartSrc,esc,NEB20,O,skinFilter,SKM,skO};
 /* libellés */
-const tb=document.querySelector('.dock [data-go="trades"]');if(tb){const n=[...tb.childNodes].reverse().find(x=>x.nodeType===3);if(n)n.textContent="Cercle"}
+const tb=document.querySelector('.dock [data-go="trades"]');if(tb){const n=[...tb.childNodes].reverse().find(x=>x.nodeType===3);if(n)n.textContent="Échanges"}
 (async()=>{await NB.refresh();await loadSB();await NB.refresh();renderRank()})();
 })();
 

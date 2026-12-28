@@ -118,7 +118,7 @@ function updBots(dt){const fz=o.pw.freeze>0,moon=o.ev==="moon"&&o.evOn;
   if(moon&&b.y<=0&&!fz)b.vy=11+b.i;if(b.air){b.y+=(18+b.i*2-b.y)*Math.min(1,dt*3);b.vy=0}else if(b.y>0||b.vy>0){b.vy-=(moon?10:38)*dt;b.y+=b.vy*dt;if(b.y<=0){b.y=0;b.vy=0}}
   });
  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=o.bots[i],b=o.bots[j],dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz)||1;if(d<5){const p=(5-d)/2;a.x+=dx/d*p;a.z+=dz/d*p;b.x-=dx/d*p;b.z-=dz/d*p}}}
-function touch(){o.bots.forEach(b=>{const dx=car.x-b.x,dz=car.z-b.z,d=Math.hypot(dx,dz);if(d<6&&d>0&&Math.abs(b.y-o.y)<4){const nx=dx/d,nz=dz/d;if(o.pw.giant>0){b.stun=1.5;b.vy=14;b.y=.1;b.x-=nx*4;b.z-=nz*4;G.score+=3;toast("BOUM ! +3","#ffd24d");sfx("boom");if(!auth())net.send({t:"u",k:"bot",i:b.i})}else{b.x-=nx*(6-d);b.z-=nz*(6-d);car.vx+=nx*5;car.vz+=nz*5;if((b.bt||0)<o.t){b.bt=o.t+.7;sfx("stomp");shake=.25}}}})}
+function touch(){o.bots.forEach(b=>{const dx=car.x-b.x,dz=car.z-b.z,d=Math.hypot(dx,dz);if(d<6&&d>0&&Math.abs(b.y-o.y)<4){const nx=dx/d,nz=dz/d;if(o.pw.giant>0){b.stun=1.5;b.vy=14;b.y=.1;b.x-=nx*4;b.z-=nz*4;G.score+=3;toast("BOUM ! +3","#ffd24d");if(o.choc)o.choc(b);sfx("boom");if(!auth())net.send({t:"u",k:"bot",i:b.i})}else{b.x-=nx*(6-d);b.z-=nz*(6-d);car.vx+=nx*5;car.vz+=nz*5;if((b.bt||0)<o.t){b.bt=o.t+.7;if(o.choc)o.choc(b);sfx("stomp");shake=.25}}}})}
 function followBots(dt){const k=Math.min(1,dt*9);o.bots.forEach(b=>{if(b.nx==null)return;if(Math.hypot(b.nx-b.x,b.nz-b.z)>60){b.x=b.nx;b.z=b.nz}b.x+=(b.nx-b.x)*k;b.z+=(b.nz-b.z)*k;b.y+=(b.ny-b.y)*k;b.a+=angd(b.na,b.a)*k})}
 /* événements */
 function updEv(dt){if(!auth())o.evT=Math.max(0,o.evT-dt);else{o.evT-=dt;if(!o.ev){if(o.evT<=0&&o.evs.length){o.ev=o.evs.shift();o.evOn=false;o.evT=o.ev==="quake"?6:3;sfx("beep")}}
