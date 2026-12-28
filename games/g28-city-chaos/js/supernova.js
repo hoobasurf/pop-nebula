@@ -16,7 +16,7 @@ o.state=()=>{const n=Date.now();if(/[?&]own=1/.test(Q))return{won:true};if(srv){
  if(e>=DAYS&&window.PN&&PN.consoleMode){d={};save();return{fresh:true,left:DAYS,sum:0}} /* dans PoP, qui a la cartouche garde toujours l'accès */
  if(e>=DAYS)return{lock:true,wait:Math.ceil(DAYS*2-e),sum:d.sum||0};return{left:Math.ceil(DAYS-e),sum:d.sum||0}};
 o.begin=()=>{if(sb){if(srv&&srv.own)return;const go=n=>play('start').catch(()=>{if(n)setTimeout(()=>go(n-1),2500)});flush().then(()=>go(2));return}if(!d.won&&!d.t0){d={t0:Date.now(),sum:0};save()}};
-o.gain=v=>{if(sb){if(!/[?&]own=1/.test(Q)&&!(srv&&srv.own)){pend(v);flush()}return false}if(d.won)return false;if(!d.t0)return false;d.sum=(d.sum||0)+v;const w=d.sum>=GOAL;if(w)d.won=Date.now();save();return w};
+o.gain=v=>{if(o.state().lock)return false;if(sb){if(!/[?&]own=1/.test(Q)&&!(srv&&srv.own)){pend(v);flush()}return false}if(d.won)return false;if(!d.t0)return false;d.sum=(d.sum||0)+v;const w=d.sum>=GOAL;if(w)d.won=Date.now();save();return w};
 o.guest=()=>!sb&&ready;
 o.bar=()=>{const s=o.state();if(s.won)return '<div class="snB"><b class="w">★ ELLE EST À TOI ★</b></div>';if(s.lock)return '<div class="snB"><b>Essai terminé</b><span>'+Math.floor(s.sum)+' / '+GOAL+' € · nouvelle chance dans '+s.wait+' j</span></div>';
  return '<div class="snB"><b>'+(s.fresh?'7 JOURS POUR LA GAGNER':'ENCORE '+s.left+' JOUR'+(s.left>1?'S':'')+' POUR LA GAGNER')+'</b><i><u style="width:'+Math.min(100,s.sum/GOAL*100)+'%"></u></i><span>'+Math.floor(s.sum)+' / '+GOAL+' € de butin</span>'+(o.guest()?'<span style="color:#7ff4ff">Crée un compte dans PoP pour la garder pour toujours</span>':'')+'</div>'};

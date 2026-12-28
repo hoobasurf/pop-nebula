@@ -32,6 +32,9 @@ function charS(zz,id,dir,sp){
  if(boss){ban={t:NBOSS[d.boss],s:"GARDIEN",a:0};sfx("boom");musique("chasse")}
 }
 let scoreSalles=0;
+/* sans la cartouche : le premier donjon en entier. Ceux qui étaient déjà plus loin gardent tout */
+const libre=()=>SUITE.a(27)||!!(sv&&!sv.inf&&sv.boss.length>1)||(()=>{const c=charge();return !!(c&&c.boss&&c.boss.length>1)})()||record()>0;
+const suite=()=>{K.up=K.down=K.left=K.right=K.A=0;SUITE.montre(27,"La suite est dans la cartouche !","Il reste 5 donjons, 5 gardiens et le Donjon Infini. Trouve la cartouche Donjon Oublié dans une boîte pour tout ouvrir. Ta partie est gardée.","Revenir au jeu")};
 function entrer(zz,id){/* escaliers : fondu */trans={k:"f",a:0,go(){const o=z;if(zz===HUB){morts={};charS(HUB,"a",null,[88,88]);if(o!==HUB)sv.hp=Math.max(sv.hp,2)}else{const d=DJ[zz].rooms[id],i=d.m.replace(/\|/g,"").indexOf("u");charS(zz,id,null,[(i%9+1)*T+8,(Math.floor(i/9)+1)*T+8]);P.esc=1}musique(ZONES[zz].mu);if(zz!==HUB)ban={t:ZONES[zz].n.toUpperCase(),s:"ÉTAGE "+(zz+1),a:0}}};sfx("pad")}
 function resolu(){R.ferme=false;sv.ok[rid()]=1;for(const l of R.g)l.forEach((c,x)=>{if(c==="C"){l[x]="c";const y=R.g.indexOf(l);part(x*T+8,y*T+8,14,["#ffe45a","#fff"],70)}});/* si le coffre apparaît sous les pieds, on fait un pas de côté */
  if(boite(P.x,P.y,5,4,{j:1}))cherche:for(let r=3;r<40;r+=2)for(let i=0;i<16;i++){const q=i*.3927,x=P.x+Math.cos(q)*r,y=P.y+Math.sin(q)*r;if(x>20&&x<156&&y>20&&y<124&&!boite(x,y,5,4,{j:1})){P.x=x;P.y=y;break cherche}}
@@ -112,7 +115,7 @@ function joueur(dt){
  /* pics, escaliers, fontaine */
  const[tx,ty]=caseA(P.x,P.y+2),c=gc(tx,ty);
  if(c==="^"&&picOn()&&P.dash<=0)blesse(1,tx*T+8,ty*T+8);
- const esc=c==="u"||(z===HUB&&/[0-5]/.test(c||""));if(!esc)P.esc=0;else if(!P.esc&&!trans){P.esc=1;if(c==="u"){if(sv.inf)descend();else entrer(HUB,"a")}else{const n=+c;if(n<=sv.boss.length)entrer(n,"a");else{avis={t:"Fermé : bats d'abord le gardien "+n+".",a:0}}}}
+ const esc=c==="u"||(z===HUB&&/[0-5]/.test(c||""));if(!esc)P.esc=0;else if(!P.esc&&!trans){P.esc=1;if(c==="u"){if(sv.inf)descend();else entrer(HUB,"a")}else{const n=+c;if(n>0&&!libre())suite();else if(n<=sv.boss.length)entrer(n,"a");else{avis={t:"Fermé : bats d'abord le gardien "+n+".",a:0}}}}
  /* sortie par une porte */
  for(const q in DIRS){const o=q==="u"?P.y<5:q==="d"?P.y>RH*T-5:q==="l"?P.x<5:P.x>W-5;if(o&&R.d.doors[q]&&!trans){ox.clearRect(0,0,W,RH*T);scene(ox,true);const to=R.d.doors[q].to;charS(z,to,q);trans={k:"s",a:0,d:q};return}}
 }
