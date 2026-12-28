@@ -78,7 +78,7 @@ window.nbMur=function(){page('<h2>Les 100 Fondateurs</h2><p style="text-align:ce
 /* ---- au démarrage ---- */
 var q="";try{q=new URLSearchParams(location.search).get("joueur")||""}catch(e){}
 var pret=0,t=setInterval(function(){if(typeof NB==="undefined"||!NB.sbDone||!window.NBX)return;coque();if(!NB.sb)return;
- if(!pret){pret=1;ligne();rpc("nebula_fondateurs_liste").then(function(d){window.nbFond=d}).catch(function(){window.nbFond={reste:0,liste:[]}});if(q){nbPage(q.slice(0,20));try{history.replaceState(null,"",location.pathname)}catch(e){}}}
+ if(!pret){pret=1;ligne();setTimeout(nouvelles,4000);setInterval(function(){if(!document.hidden)nouvelles()},90000);rpc("nebula_fondateurs_liste").then(function(d){window.nbFond=d}).catch(function(){window.nbFond={reste:0,liste:[]}});if(q){nbPage(q.slice(0,20));try{history.replaceState(null,"",location.pathname)}catch(e){}}}
  if(NB.online&&NB.user&&NB._fo!==NB.user.id&&!$("nbSplash")){NB._fo=NB.user.id;compte()}},400);
 /* ---- le pactole du jour ---- */
 function mil(n){return String(n).replace(/\B(?=(\d{3})+$)/g,"\u202f")}
@@ -94,11 +94,45 @@ setInterval(function(){if(typeof NB!=="undefined"&&!document.hidden)ligne()},600
 function pactole(){var g=0;try{g=+localStorage.getItem("nbPacG")||0;localStorage.removeItem("nbPacG")}catch(e){}
  return (g&&Date.now()-g<9e5?rpc("nebula_pactole_prendre").catch(function(){return null}):Promise.resolve(null)).then(function(r){return rpc("nebula_pactole_voir",{p_lire:true}).then(function(p){ligne();p.pris=!!(r&&r.ok);p.rate=!!(r&&!r.ok);return p})}).catch(function(){return null})}
 function pacVu(p){if(!p||!p.montant)return false;
- if(p.gagne){boite("nbPc",PT+"<h2>Tu as gagné<br>"+mil(p.gagne)+" ✦</h2><p>Tu as gardé le pactole jusqu’au bout. Les étoiles sont sur ton compte.</p>"+'<button type="button" class="nbP-b" id="pcN">Super !</button>');$("pcN").onclick=function(){ferme("nbPc")};NB.refresh();return true}
+ if(p.gagne){boite("nbPc",PT+"<h2>Tu as gagné<br>"+mil(p.gagne)+" ✦</h2><p>Tu as gardé le pactole jusqu’au bout. Les étoiles sont sur ton compte."+(p.dernier&&p.dernier.p!==MQ?" Et tout le monde voit ton nom sur la bannière !":"")+"</p>"+'<button type="button" class="nbP-b" id="pcN">Super !</button>');$("pcN").onclick=function(){ferme("nbPc")};NB.refresh();return true}
  if(p.vole){boite("nbPc",PT+"<h2>"+E(p.vole.p)+"<br>t’a pris le pactole !</h2><p>Tu l’avais. Il vaut maintenant <b>"+mil(p.montant)+" ✦</b>. Tu as encore "+duree(p.reste)+" pour le reprendre.</p>"+'<button type="button" class="nbP-b" id="pcY">Je vais le reprendre</button><button type="button" class="nbP-t" id="pcN">Plus tard</button>');$("pcY").onclick=course;$("pcN").onclick=function(){ferme("nbPc")};return true}
  if(p.pris){nbPactole(p);return true}
  if(p.rate){toast("Trop tard, le pactole a déjà été repris.");return false}
  return false}
+/* ---- la bannière : le gagnant et les prises, vus par tout le monde à l’ouverture ---- */
+var MQ="Joueur masqué",nouv=[],tour=0;function nm(p){return p&&p!==MQ?p:"Un joueur mystère"}
+var bs=document.createElement("style");bs.textContent=`#nbBa{position:fixed;z-index:9400;left:0;right:0;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:center;pointer-events:none;animation:baT .7s cubic-bezier(.2,1.5,.4,1)}#nbBa.fin{transform:translateY(-170%);transition:transform .4s ease-in}
+#nbBa button{pointer-events:auto;position:relative;width:min(92vw,460px);border:4px solid #120726;border-radius:18px;outline:3px solid #fff3b0;box-shadow:0 7px 0 #120726,0 0 34px #ffcf40;padding:11px 14px 12px;cursor:pointer;color:#120726;text-align:center;font:800 16px/1.25 system-ui,sans-serif;background:linear-gradient(115deg,#ffe98a,#ffc21f 28%,#fff8cf 44%,#ffd23c 58%,#f5a60f);overflow-wrap:anywhere}
+#nbBa.def button{background:linear-gradient(#6a35e0,#3a148f);color:#fff;outline-color:#ffd35a;display:flex;align-items:center;gap:12px;text-align:left}#nbBa.def img{width:58px;flex:none}#nbBa.def b{color:#ffd35a;font-size:clamp(23px,6.6vw,30px)}
+#nbPg .ch{display:flex;align-items:center;gap:11px;width:100%;min-height:74px;margin-top:9px;padding:8px 11px;border:3px solid #120726;border-radius:14px;background:#1a0a3d;color:#fff;text-align:left;font:700 15px/1.3 system-ui}#nbPg .ch img{width:46px;flex:none}#nbPg .ch>span{flex:1;min-width:0;overflow-wrap:anywhere}#nbPg .ch b{display:block;font:400 20px/1.1 PopTitre,Impact,sans-serif;color:#ffd35a}#nbPg .ch.moi{background:linear-gradient(115deg,#ffe98a,#ffc21f 40%,#fff8cf 55%,#f5a60f);color:#120726}#nbPg .ch.moi b{color:#120726}#nbPg .ch button{flex:none;min-height:46px;padding:0 13px;border:3px solid #120726;border-radius:11px;background:linear-gradient(#ffe27a,#ffb11f);color:#120726;font:400 17px PopTitre,Impact,sans-serif;cursor:pointer}
+#nbBa.vol button{background:linear-gradient(#ff5aa8,#d81a6c);color:#fff;outline-color:#ffd35a}#nbBa b{display:block;font:400 clamp(27px,8vw,38px)/1.05 PopTitre,Impact,sans-serif}#nbBa i{position:absolute;top:0;width:9px;height:14px;animation:baC 2.6s ease-in infinite}
+@keyframes baT{from{transform:translateY(-170%)}}@keyframes baC{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(62vh) rotate(720deg);opacity:0}}@media(prefers-reduced-motion:reduce){#nbBa,#nbBa i{animation:none}#nbBa i{display:none}}.hr-tag{cursor:pointer}body:has(#nbPg) #pnmBtn{display:none!important}`;document.head.appendChild(bs);
+function pop(n,ok){ferme("nbBa");var o=document.createElement("div");o.id="nbBa";o.className=n.t;var h="";if(n.t==="or")for(var i=0;i<26;i++)h+='<i style="left:'+(i*3.9+1).toFixed(1)+"%;background:"+["#ff3fd0","#ffd35a","#37e0ff","#7dff6a","#fff"][i%5]+";animation-delay:"+(i*7%26/10).toFixed(1)+'s"></i>';
+ o.innerHTML=h+'<button type="button">'+n.h+"</button>";document.body.appendChild(o);var f=0;function fin(){if(f)return;f=1;o.classList.add("fin");setTimeout(function(){o.remove();ok()},420)}
+ o.querySelector("button").onclick=function(){fin();n.c?nbChampions():n.p&&n.p!==MQ?nbPage(n.p):nbPactole()};setTimeout(fin,n.t==="or"?7000:4500)}
+function libre(){return !document.hidden&&!$("nbSplash")&&!$("nbBv")&&!$("nbPg")&&!document.querySelector(".nbF")&&$("home")&&$("home").classList.contains("active")}
+function jeu(g){return (NBX.NEB20[g-1]||["ce jeu"])[0]}
+/* ---- la page des champions : le numéro 1 de chaque jeu, à battre ---- */
+window.nbChampions=function(){page('<h2>Les champions</h2><p style="text-align:center">Chargement…</p>');rpc("nebula_champions").then(function(l){if(!$("nbPg"))return;l=l||[];var pris={};l.forEach(function(c){pris[c.g]=1});
+ var vide=[];NBX.NEB20.forEach(function(n,i){if(!pris[i+1]&&i!==19)vide.push(i+1)});
+ page('<h2>Les champions</h2><p style="text-align:center">Le n° 1 de chaque jeu. Prends-lui la place !</p>'+l.map(function(c){return '<div class="ch'+(c.moi?" moi":"")+'"><img src="'+NBX.cartSrc(c.g)+'" alt=""><span><b>'+E(jeu(c.g))+"</b>"+(c.moi?"👑 C’est toi, "+mil(c.s):"👑 "+E(c.p)+", "+mil(c.s))+(c.j<1?" · nouveau":"")+"</span>"+(c.moi?"":'<button type="button" data-j="'+c.g+'">Battre</button>')+"</div>"}).join("")
+ +vide.map(function(g){return '<div class="ch"><img src="'+NBX.cartSrc(g)+'" alt=""><span><b>'+E(jeu(g))+'</b>Place libre !</span><button type="button" data-j="'+g+'">Prendre</button></div>'}).join(""));
+ $("nbPg").querySelectorAll("[data-j]").forEach(function(b){b.onclick=function(){joue(+b.dataset.j)}})}).catch(function(){page('<p style="text-align:center">Pas de connexion. Réessaie.</p>')})};
+function joue(g){if(g===25){course();return}if((NB.S&&NB.S.carts||[]).some(function(c){return c.game_id===g})){ferme("nbPg");startGame(g);return}toast("Il te faut la cartouche "+jeu(g)+". Ouvre une boîte !");ferme("nbPg");go("boxes")}
+(function(){var b=$("nbPlusCh");if(b)b.onclick=function(){$("nbPlusX").click();nbChampions()}})();
+function nouvelles(){if(!NB.sb)return;Promise.all([rpc("nebula_pactole_nouvelles"),rpc("nebula_champions").catch(function(){return []})]).then(function(z){var d=z[0],ch=(z[1]||[]).filter(function(c){return !c.moi});if(!d||!d.montant)return;var g=d.gagnant,v=d.prises&&d.prises[0],l=[],t=[];
+ if(g){l.push({t:"or",k:"g"+g.k,p:g.p,h:g.moi?"<b>🏆 Bravo "+E(g.p===MQ?"à toi":g.p)+" !</b>Tu as remporté le pactole : "+mil(g.m)+" ✦<br>"+(g.p===MQ?"":"Tout le monde voit ta bannière"):"<b>🏆 "+E(nm(g.p))+"</b>a remporté le pactole : "+mil(g.m)+" ✦"});t.push("🏆 "+nm(g.p)+" a gagné "+mil(g.m)+" ✦")}
+ if(v&&d.qui)l.push({t:"vol",k:"v"+v.k,h:"<b>💥 "+E(nm(v.par))+"</b>a pris le pactole à "+E(v.de===MQ?"un joueur mystère":v.de)+" !"});else if(d.qui)l.push({t:"vol",k:"q"+d.k,h:"<b>💰 "+E(nm(d.qui))+"</b>a attrapé le pactole. Qui va le lui reprendre ?"});
+ t.push(d.qui?"💰 "+(d.moi?"Tu as":nm(d.qui)+" a")+" le pactole":"💰 "+mil(d.montant)+" ✦ à prendre");
+ (d.prises||[]).slice(0,2).forEach(function(w){t.push("💥 "+nm(w.par)+" l’a pris à "+(w.de===MQ?"un inconnu":w.de))});nouv=t;
+ ch.forEach(function(c){t.push("👑 "+jeu(c.g)+" : "+c.p+" n° 1")});
+ var ouv=0;try{ouv=sessionStorage.getItem("nbBaCh")}catch(e){}
+ if(ch.length&&!ouv){var c=ch.find(function(q){return q.j<1})||ch[Math.floor(Math.random()*ch.length)];try{if(c.j<1&&localStorage.getItem("nbBaVu")===c.g+"-"+c.s)c=ch[Math.floor(Math.random()*ch.length)];localStorage.setItem("nbBaVu",c.g+"-"+c.s)}catch(e){}
+  l.push({t:"def",k:"Ch",c:c,h:'<img src="'+NBX.cartSrc(c.g)+'" alt=""><span><b>'+E(jeu(c.g))+"</b>👑 "+E(c.p)+" est n° 1 avec "+mil(c.s)+".<br>Tu fais mieux ?</span>"})}
+ l=l.filter(function(n){try{return !sessionStorage.getItem("nbBa"+n.k)}catch(e){return false}});
+ (function suite(){var n=l.shift();if(!n)return;var w=setInterval(function(){if(!libre())return;clearInterval(w);try{sessionStorage.setItem("nbBa"+n.k,"1")}catch(e){}pop(n,suite)},500)})()}).catch(function(){})}
+/* le ruban sous le titre donne les nouvelles à tour de rôle */
+(function(){var r=document.querySelector(".hr-tag");if(!r)return;var s=r.textContent;r.onclick=function(){/^👑/.test(r.textContent)?nbChampions():nbPactole()};setInterval(function(){if(!nouv.length||document.hidden)return;tour=(tour+1)%(nouv.length+1);r.textContent=tour?nouv[tour-1]:s},4000)})();
 function jour(p){if(!p||!p.montant||p.moi)return;var k=new Date().toDateString();try{if(localStorage.getItem("nbPacJ")===k)return;localStorage.setItem("nbPacJ",k)}catch(e){return}nbPactole(p)}
 function compte(){var pc=pactole();rpc("nebula_fondateur").then(function(f){
   if(!f||!f.num||!f.neuf)return false;
