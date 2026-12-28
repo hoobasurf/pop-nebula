@@ -41,5 +41,5 @@ var dk="";var _d=draw;draw=function(){var k=JSON.stringify(cur&&[cur.active&&[cu
 setInterval(function(){try{var t=document.querySelector(".hr-tag");if(!t)return;if(!t.dataset.o)t.dataset.o=t.textContent;var d=cur,txt=t.dataset.o,act=false;
  if(d&&d.active&&new Date(d.active.ends_at).getTime()>Date.now()+off){txt="🌀 VORTEX ! reste "+tl(d.active).trim()+" · TAPE ICI";act=true}
  else if(d&&d.upcoming){txt="🌀 VORTEX dans "+ts(d.upcoming)}
- if(t.textContent!==txt)t.textContent=txt;t.style.cursor=act?"pointer":"";t.onclick=act?open:null;t.style.pointerEvents="auto"}catch(e){}},1000);
+ if(t.textContent!==txt)t.textContent=txt;t.style.cursor=act?"pointer":"";t.onclick=act?open:d&&d.upcoming?null:window.nbRuban||null;t.style.pointerEvents="auto"}catch(e){}},1000);
 })();

@@ -19,9 +19,15 @@ var c=document.createElement("style");c.textContent=`
 .amb{position:relative;width:min(46vw,170px);margin:0 auto 10px;transform:rotate(-5deg);filter:drop-shadow(0 0 22px #ffd35a)}.amb img{width:100%;display:block}.amb b{position:absolute;left:4%;right:4%;top:52%;background:linear-gradient(#ffe27a,#ffb11f);border:3px solid #120726;color:#120726;font:400 clamp(20px,7vw,28px)/1.1 PopTitre,Impact,sans-serif;text-align:center;padding:3px 0;transform:rotate(-3deg)}
 .sko.sko-photo::before{display:none}.sko.sko-photo::after{background:url(assets/console-cadre.svg) center/100% 100% no-repeat,var(--nbImg) center/cover;opacity:1!important;mix-blend-mode:normal}.sko-photo.nb-con{filter:none}
 .sko.sko-dos::after{-webkit-mask-image:url(assets/console-dosmask.svg);mask-image:url(assets/console-dosmask.svg)}
-.sko.sko-or::before{background-image:url(assets/console-or.svg);filter:none}.nb-con.sko-or::before,.nb-hsk.sko-or::before{-webkit-mask:none;mask:none}
+.sko.sko-or::before{background-image:url(assets/console-or.svg);filter:none}.nb-con.sko-or::before{-webkit-mask:none;mask:none}
 .sko.sko-or::after{opacity:1!important;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%) 130% 0/260% 100% no-repeat;animation:nbOr 3.2s ease-in-out infinite}@keyframes nbOr{0%,35%{background-position:130% 0}75%,100%{background-position:-60% 0}}
-#nbHome2#nbHome2 .nb-hsk{position:absolute;inset:0;pointer-events:none;z-index:0;isolation:isolate}`;document.head.appendChild(c);
+#nbHome2#nbHome2 .hr-hero .nb3m{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0}
+#nbHome2#nbHome2 .hr-hero .hr-ec{z-index:4}#nbHome2#nbHome2 .hr-hero .nb-slots{z-index:6}
+.hr-hero .nb3-front::before,.hr-hero .nb3-back::before{content:"";position:absolute;left:-3.42%;right:-3.42%;top:-7.32%;bottom:-7.32%;background:url(assets/console-contour.svg) center/100% 100% no-repeat}
+.hr-hero .nb3-s{box-shadow:0 0 0 max(4px,.9vmin) #0d0520!important}
+@media(orientation:portrait){#nbHome2#nbHome2 .hr-title{margin-bottom:calc(34*var(--u))!important}#nbHome2#nbHome2 .hr-hero{width:calc(344*var(--u));margin-bottom:calc(8*var(--u))}
+#nbHome2#nbHome2 .hr-fan img,#nbHome2#nbHome2 .hr-fan img.c{bottom:auto!important;top:calc(4*var(--u))!important;width:calc(112*var(--u))!important}#nbHome2#nbHome2 .hr-fan img.c{top:0!important;width:calc(138*var(--u))!important}
+#nbHome2#nbHome2 .hr-fan img:nth-child(2){transform:translateX(-50%) translate(calc(-116*var(--u)),calc(12*var(--u))) rotate(-12deg)!important}#nbHome2#nbHome2 .hr-fan img:nth-child(4){transform:translateX(-50%) translate(calc(116*var(--u)),calc(12*var(--u))) rotate(12deg)!important}}`;document.head.appendChild(c);
 
 /* ---- image collée : elle reste sur l’appareil ---- */
 var KI="nbImgCon",KO="nbImgOn",img="";try{img=localStorage.getItem(KI)||""}catch(e){}
@@ -47,9 +53,11 @@ function boite(id,h){ferme(id);var o=document.createElement("div");o.id=id;o.cla
 function ferme(id){var o=$(id);if(o)o.remove()}
 function rpc(n,a){return NB.sb.rpc(n,a||{}).then(function(r){if(r.error)throw r.error;return r.data})}
 
-/* ---- l’accueil montre la console du joueur ---- */
-function coque(){var h=$("hrHero");if(!h||!window.NBX||!NB.S)return;var k=NB.S.player.console_skin,s=NBX.SKM[k],o=h.querySelector(".nb-hsk");if(!s){if(o)o.remove();return}
- if(o&&o.dataset.k===String(k))return;if(!o){o=document.createElement("div");h.insertBefore(o,h.querySelector(".hr-ec"))}o.dataset.k=k;o.className="nb-hsk"+NBX.skO(k);o.style.cssText="--f:"+NBX.skinFilter(k)+";--h:"+(s.h||0)+"deg;--g:"+(s.g||"#fff")+";--ad:"+(s.d||"3s")}
+/* ---- l’accueil : la console du joueur en 3D, elle tourne seule et se tourne au doigt ; un petit appui ouvre la partie ---- */
+function coque(){var h=$("hrHero");if(!h||!window.NBX||!NB.S||!h.offsetWidth)return;var p=NB.S.player,k=JSON.stringify([p.console_skin,p.sticker_slots,p.sticker_back,h.offsetWidth]);if(h.dataset.k===k)return;h.dataset.k=k;
+ var ec=h.querySelector(".hr-ec"),t=document.createElement("div"),sv=h.querySelector(":scope>svg"),old=h.querySelector(".nb3m"),ry=old&&old._s?old._s.ry:-20;if(sv)sv.remove();t.innerHTML=NBX.con3(p.console_skin,p.sticker_slots,p.sticker_back,"hro");
+ var n=t.firstChild;if(ec)h.appendChild(ec);if(old)old.remove();h.appendChild(n);NBX.hydrate3D(h);if(n._s){n._s.ry=ry;n._s.set()}var f=n.querySelector(".nb3-front .nb-con");if(ec&&f)f.appendChild(ec);
+ if(!h._t){h._t=1;var x0=0,y0=0,m=0;h.addEventListener("pointerdown",function(e){x0=e.clientX;y0=e.clientY;m=0},true);h.addEventListener("pointermove",function(e){if(Math.hypot(e.clientX-x0,e.clientY-y0)>9)m=1},true);h.addEventListener("click",function(e){if(m){e.stopImmediatePropagation();e.preventDefault()}},true)}}
 
 /* ---- page d’un joueur ---- */
 function page(h){ferme("nbPg");var o=document.createElement("div");o.id="nbPg";o.innerHTML='<div class="w"><button type="button" class="nbP-r" id="pgX" aria-label="Retour">‹</button>'+h+"</div>";document.body.appendChild(o);$("pgX").onclick=function(){ferme("nbPg")};return o}
@@ -78,7 +86,8 @@ window.nbMur=function(){page('<h2>Les 100 Fondateurs</h2><p style="text-align:ce
 /* ---- au démarrage ---- */
 var q="";try{q=new URLSearchParams(location.search).get("joueur")||""}catch(e){}
 var pret=0,t=setInterval(function(){if(typeof NB==="undefined"||!NB.sbDone||!window.NBX)return;coque();if(!NB.sb)return;
- if(!pret){pret=1;ligne();setTimeout(nouvelles,4000);setInterval(function(){if(!document.hidden)nouvelles()},90000);rpc("nebula_fondateurs_liste").then(function(d){window.nbFond=d}).catch(function(){window.nbFond={reste:0,liste:[]}});if(q){nbPage(q.slice(0,20));try{history.replaceState(null,"",location.pathname)}catch(e){}}}
+ if(!pret){pret=1;ligne();var h0=$("home"),la=true,nx=0;setTimeout(function(){nouvelles(1);nx=1},4000);setInterval(function(){if(!document.hidden)nouvelles()},90000);
+  if(h0)new MutationObserver(function(){var a=h0.classList.contains("active");if(a&&!la&&nx&&!$("nbBa"))setTimeout(function(){nouvelles(1)},500);la=a}).observe(h0,{attributes:true,attributeFilter:["class"]});rpc("nebula_fondateurs_liste").then(function(d){window.nbFond=d}).catch(function(){window.nbFond={reste:0,liste:[]}});if(q){nbPage(q.slice(0,20));try{history.replaceState(null,"",location.pathname)}catch(e){}}}
  if(NB.online&&NB.user&&NB._fo!==NB.user.id&&!$("nbSplash")){NB._fo=NB.user.id;compte()}},400);
 /* ---- le pactole du jour ---- */
 function mil(n){return String(n).replace(/\B(?=(\d{3})+$)/g,"\u202f")}
@@ -107,7 +116,7 @@ var bs=document.createElement("style");bs.textContent=`#nbBa{position:fixed;z-in
 #nbPg .ch{display:flex;align-items:center;gap:11px;width:100%;min-height:74px;margin-top:9px;padding:8px 11px;border:3px solid #120726;border-radius:14px;background:#1a0a3d;color:#fff;text-align:left;font:700 15px/1.3 system-ui}#nbPg .ch img{width:46px;flex:none}#nbPg .ch>span{flex:1;min-width:0;overflow-wrap:anywhere}#nbPg .ch b{display:block;font:400 20px/1.1 PopTitre,Impact,sans-serif;color:#ffd35a}#nbPg .ch.moi{background:linear-gradient(115deg,#ffe98a,#ffc21f 40%,#fff8cf 55%,#f5a60f);color:#120726}#nbPg .ch.moi b{color:#120726}#nbPg .ch button{flex:none;min-height:46px;padding:0 13px;border:3px solid #120726;border-radius:11px;background:linear-gradient(#ffe27a,#ffb11f);color:#120726;font:400 17px PopTitre,Impact,sans-serif;cursor:pointer}
 #nbBa.vol button{background:linear-gradient(#ff5aa8,#d81a6c);color:#fff;outline-color:#ffd35a}#nbBa b{display:block;font:400 clamp(27px,8vw,38px)/1.05 PopTitre,Impact,sans-serif}#nbBa i{position:absolute;top:0;width:9px;height:14px;animation:baC 2.6s ease-in infinite}
 @keyframes baT{from{transform:translateY(-170%)}}@keyframes baC{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(62vh) rotate(720deg);opacity:0}}@media(prefers-reduced-motion:reduce){#nbBa,#nbBa i{animation:none}#nbBa i{display:none}}.hr-tag{cursor:pointer}body:has(#nbPg) #pnmBtn{display:none!important}`;document.head.appendChild(bs);
-function pop(n,ok){ferme("nbBa");var o=document.createElement("div");o.id="nbBa";o.className=n.t;var h="";if(n.t==="or")for(var i=0;i<26;i++)h+='<i style="left:'+(i*3.9+1).toFixed(1)+"%;background:"+["#ff3fd0","#ffd35a","#37e0ff","#7dff6a","#fff"][i%5]+";animation-delay:"+(i*7%26/10).toFixed(1)+'s"></i>';
+function pop(n,ok){if($("nbBa"))return;ferme("nbBa");var o=document.createElement("div");o.id="nbBa";o.className=n.t;var h="";if(n.t==="or")for(var i=0;i<26;i++)h+='<i style="left:'+(i*3.9+1).toFixed(1)+"%;background:"+["#ff3fd0","#ffd35a","#37e0ff","#7dff6a","#fff"][i%5]+";animation-delay:"+(i*7%26/10).toFixed(1)+'s"></i>';
  o.innerHTML=h+'<button type="button">'+n.h+"</button>";document.body.appendChild(o);var f=0;function fin(){if(f)return;f=1;o.classList.add("fin");setTimeout(function(){o.remove();ok()},420)}
  o.querySelector("button").onclick=function(){fin();n.c?nbChampions():n.p&&n.p!==MQ?nbPage(n.p):nbPactole()};setTimeout(fin,n.t==="or"?7000:4500)}
 function libre(){return !document.hidden&&!$("nbSplash")&&!$("nbBv")&&!$("nbPg")&&!document.querySelector(".nbF")&&$("home")&&$("home").classList.contains("active")}
@@ -118,21 +127,20 @@ window.nbChampions=function(){page('<h2>Les champions</h2><p style="text-align:c
  page('<h2>Les champions</h2><p style="text-align:center">Le n° 1 de chaque jeu. Prends-lui la place !</p>'+l.map(function(c){return '<div class="ch'+(c.moi?" moi":"")+'"><img src="'+NBX.cartSrc(c.g)+'" alt=""><span><b>'+E(jeu(c.g))+"</b>"+(c.moi?"👑 C’est toi, "+mil(c.s):"👑 "+E(c.p)+", "+mil(c.s))+(c.j<1?" · nouveau":"")+"</span>"+(c.moi?"":'<button type="button" data-j="'+c.g+'">Battre</button>')+"</div>"}).join("")
  +vide.map(function(g){return '<div class="ch"><img src="'+NBX.cartSrc(g)+'" alt=""><span><b>'+E(jeu(g))+'</b>Place libre !</span><button type="button" data-j="'+g+'">Prendre</button></div>'}).join(""));
  $("nbPg").querySelectorAll("[data-j]").forEach(function(b){b.onclick=function(){joue(+b.dataset.j)}})}).catch(function(){page('<p style="text-align:center">Pas de connexion. Réessaie.</p>')})};
-function joue(g){if(g===25){course();return}if((NB.S&&NB.S.carts||[]).some(function(c){return c.game_id===g})){ferme("nbPg");startGame(g);return}toast("Il te faut la cartouche "+jeu(g)+". Ouvre une boîte !");ferme("nbPg");go("boxes")}
+function joue(g){if(g===25){course();return}ferme("nbPg");if(g<27&&!(NB.S&&NB.S.carts||[]).some(function(c){return c.game_id===g}))toast("Il te faut la cartouche "+jeu(g)+" pour prendre la place.");nbJoue(g)}
 (function(){var b=$("nbPlusCh");if(b)b.onclick=function(){$("nbPlusX").click();nbChampions()}})();
-function nouvelles(){if(!NB.sb)return;Promise.all([rpc("nebula_pactole_nouvelles"),rpc("nebula_champions").catch(function(){return []})]).then(function(z){var d=z[0],ch=(z[1]||[]).filter(function(c){return !c.moi});if(!d||!d.montant)return;var g=d.gagnant,v=d.prises&&d.prises[0],l=[],t=[];
+function nouvelles(montre){if(!NB.sb)return;Promise.all([rpc("nebula_pactole_nouvelles"),rpc("nebula_champions").catch(function(){return []})]).then(function(z){var d=z[0],ch=(z[1]||[]).filter(function(c){return !c.moi});if(!d||!d.montant)return;var g=d.gagnant,v=d.prises&&d.prises[0],l=[],t=[];
  if(g){l.push({t:"or",k:"g"+g.k,p:g.p,h:g.moi?"<b>🏆 Bravo "+E(g.p===MQ?"à toi":g.p)+" !</b>Tu as remporté le pactole : "+mil(g.m)+" ✦<br>"+(g.p===MQ?"":"Tout le monde voit ta bannière"):"<b>🏆 "+E(nm(g.p))+"</b>a remporté le pactole : "+mil(g.m)+" ✦"});t.push("🏆 "+nm(g.p)+" a gagné "+mil(g.m)+" ✦")}
  if(v&&d.qui)l.push({t:"vol",k:"v"+v.k,h:"<b>💥 "+E(nm(v.par))+"</b>a pris le pactole à "+E(v.de===MQ?"un joueur mystère":v.de)+" !"});else if(d.qui)l.push({t:"vol",k:"q"+d.k,h:"<b>💰 "+E(nm(d.qui))+"</b>a attrapé le pactole. Qui va le lui reprendre ?"});
  t.push(d.qui?"💰 "+(d.moi?"Tu as":nm(d.qui)+" a")+" le pactole":"💰 "+mil(d.montant)+" ✦ à prendre");
  (d.prises||[]).slice(0,2).forEach(function(w){t.push("💥 "+nm(w.par)+" l’a pris à "+(w.de===MQ?"un inconnu":w.de))});nouv=t;
  ch.forEach(function(c){t.push("👑 "+jeu(c.g)+" : "+c.p+" n° 1")});
- var ouv=0;try{ouv=sessionStorage.getItem("nbBaCh")}catch(e){}
- if(ch.length&&!ouv){var c=ch.find(function(q){return q.j<1})||ch[Math.floor(Math.random()*ch.length)];try{if(c.j<1&&localStorage.getItem("nbBaVu")===c.g+"-"+c.s)c=ch[Math.floor(Math.random()*ch.length)];localStorage.setItem("nbBaVu",c.g+"-"+c.s)}catch(e){}
-  l.push({t:"def",k:"Ch",c:c,h:'<img src="'+NBX.cartSrc(c.g)+'" alt=""><span><b>'+E(jeu(c.g))+"</b>👑 "+E(c.p)+" est n° 1 avec "+mil(c.s)+".<br>Tu fais mieux ?</span>"})}
- l=l.filter(function(n){try{return !sessionStorage.getItem("nbBa"+n.k)}catch(e){return false}});
- (function suite(){var n=l.shift();if(!n)return;var w=setInterval(function(){if(!libre())return;clearInterval(w);try{sessionStorage.setItem("nbBa"+n.k,"1")}catch(e){}pop(n,suite)},500)})()}).catch(function(){})}
-/* le ruban sous le titre donne les nouvelles à tour de rôle */
-(function(){var r=document.querySelector(".hr-tag");if(!r)return;var s=r.textContent;r.onclick=function(){/^👑/.test(r.textContent)?nbChampions():nbPactole()};setInterval(function(){if(!nouv.length||document.hidden)return;tour=(tour+1)%(nouv.length+1);r.textContent=tour?nouv[tour-1]:s},4000)})();
+ if(ch.length){var c=ch.find(function(q){return q.j<1}),vu="";try{vu=localStorage.getItem("nbBaVu")}catch(e){}if(!c||vu===c.g+"-"+c.s)c=ch[Math.floor(Math.random()*ch.length)];
+  l.push({t:"def",c:c,h:'<img src="'+NBX.cartSrc(c.g)+'" alt=""><span><b>'+E(jeu(c.g))+"</b>👑 "+E(c.p)+" est n° 1 avec "+mil(c.s)+".<br>Tu fais mieux ?</span>"})}
+ if(!montre||!l.length)return;var n=0;try{n=+sessionStorage.getItem("nbBaN")||0;sessionStorage.setItem("nbBaN",n+1)}catch(e){}if(n)l=[l[(n-1)%l.length]];
+ (function suite(){var n=l.shift();if(!n)return;var w=setInterval(function(){if(!libre())return;clearInterval(w);if(n.c)try{localStorage.setItem("nbBaVu",n.c.g+"-"+n.c.s)}catch(e){}pop(n,suite)},400)})()}).catch(function(){})}
+/* le ruban : le Vortex d’abord (s06.js) ; quand il n’y en a pas, les nouvelles à tour de rôle */
+(function(){var r=document.querySelector(".hr-tag");if(!r)return;var s=r.dataset.o||r.textContent;window.nbRuban=function(){/^👑/.test(r.textContent)?nbChampions():nbPactole()};setInterval(function(){if(!nouv.length||document.hidden)return;tour=(tour+1)%(nouv.length+1);r.dataset.o=tour?nouv[tour-1]:s},4000)})();
 function jour(p){if(!p||!p.montant||p.moi)return;var k=new Date().toDateString();try{if(localStorage.getItem("nbPacJ")===k)return;localStorage.setItem("nbPacJ",k)}catch(e){return}nbPactole(p)}
 function compte(){var pc=pactole();rpc("nebula_fondateur").then(function(f){
   if(!f||!f.num||!f.neuf)return false;
