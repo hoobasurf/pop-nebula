@@ -50,13 +50,15 @@ async function open(){
  if(document.getElementById("nbNews"))return;if(!loaded)await load();
  var o=document.createElement("div");o.id="nbNews";
  o.innerHTML='<button class="ov-x" type="button" aria-label="Fermer">✕</button><div class="nn"><h2>Notifications</h2>'+
-  (items.filter(function(i){return !i.read}).length?items.filter(function(i){return !i.read}).map(function(i){return '<div class="it'+(i.read?"":" un")+'"><b><span class="tg'+(i.kind==="tuto"?" t":"")+'">'+(i.kind==="tuto"?"TUTO":"NEWS")+'</span>'+esc(i.title)+'</b><p>'+esc(i.body)+'</p>'+(i.kind==="tuto"?'<button class="btn gold nnT" type="button" style="margin-top:10px;width:100%">▶ Voir le tuto en images</button>':'')+(i.at?'<small>'+fmt(i.at)+'</small>':'')+'</div>'}).join(""):'<div class="it"><p>Rien de nouveau pour le moment.</p><button class="btn gold nnT" type="button" style="margin-top:10px;width:100%">▶ Revoir le tuto en images</button></div>')+'</div>';
+  (items.filter(function(i){return !i.read}).length?items.filter(function(i){return !i.read}).map(function(i){return '<div class="it'+(i.read?"":" un")+'"><b><span class="tg'+(i.kind==="tuto"?" t":"")+'">'+(i.kind==="tuto"?"TUTO":"NEWS")+'</span>'+esc(i.title)+'</b><p>'+esc(i.body)+'</p>'+(i.kind==="tuto"?'<button class="btn gold nnT" type="button" style="margin-top:10px;width:100%">▶ Voir le film</button>':'')+(i.at?'<small>'+fmt(i.at)+'</small>':'')+'</div>'}).join(""):'<div class="it"><p>Rien de nouveau pour le moment.</p><button class="btn gold nnT" type="button" style="margin-top:10px;width:100%">▶ Revoir le film</button></div>')+'</div>';
  document.body.appendChild(o);
  var close=function(){o.remove();markAll()};
- o.querySelector(".ov-x").onclick=close;o.addEventListener("click",function(e){if(e.target===o)close()});o.querySelectorAll(".nnT").forEach(function(t){t.onclick=openTuto});
+ o.querySelector(".ov-x").onclick=close;o.addEventListener("click",function(e){if(e.target===o)close()});o.querySelectorAll(".nnT").forEach(function(t){t.onclick=function(){close();openTuto()}});
 }
 b.onclick=open;
-window.NBNews={open:open,reload:load,tuto:openTuto};
+/* le tuto est maintenant un film (film.js, chargé seulement quand on le lance) ; l’ancien reste en secours */
+var _vieux=openTuto;openTuto=function(op){op=op&&op.ok?op:{};if(typeof NB!=="undefined"&&!NB.online&&!op.ok){op.titre="Je prends ma place";op.ok=function(){window.nbWantLogin&&nbWantLogin()}}if(window.nbFilm)return nbFilm(op);var s=document.createElement("script");s.src="assets/js/film.js?v=1";s.onload=function(){nbFilm(op)};s.onerror=function(){_vieux()};document.head.appendChild(s)};
+window.nbLeFilm=openTuto;window.NBNews={open:open,reload:load,tuto:openTuto};
 load();
 setInterval(function(){
  if(typeof NB==="undefined"||!NB.sbDone)return;
