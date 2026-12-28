@@ -61,7 +61,8 @@ build("boxes","h-boxes","BUTINS","1 butin = 1 surprise",[
 ],"boxes");
 /* CERCLE */
 function tab(k,label){return function(){NB.tab=k;NB.srv=null;NB.sub=null;go("trades");openWin("trades","#nbServ,#nbSalon,#nbFriends,#nbMkt,#nbRank",label,"t-"+k)}}
-build("trades","h-trades","CERCLE","Amis, serveurs, marché",[
+window.nbCandidat=function(){NB.tab="serv";NB.srv=null;NB.sub={t:"apply"};go("trades");openWin("trades","#nbServ,#nbSalon,#nbFriends,#nbMkt,#nbRank","AMBASSADEUR","t-serv")};
+build("trades","h-trades","ÉCHANGES","Amis, serveurs, marché",[
  {n:"SERVEURS",ic:"chat",a:"#27c3c0",b:"#0a6f66",f:tab("serv","SERVEURS")},
  {n:"AMIS",ic:"friends",a:"#ff9a3c",b:"#d9442b",f:tab("amis","AMIS")},
  {n:"MARCHÉ",wide:1,ic:"coins",a:"#ffd35a",b:"#b8791a",f:tab("mkt","MARCHÉ")},
@@ -79,12 +80,12 @@ build("trades","h-trades","CERCLE","Amis, serveurs, marché",[
   else if(e.classList&&e.classList.contains("panel")&&/À propos/.test(e.textContent))k="rul";
   if(k)e.setAttribute("data-k",k)});
  function w(k,l){return function(){openWin("profile","[data-k="+k+"]",l,"p-"+k)}}
- build("profile","h-profile","MON QG","Ton compte et ta console",[
-  {n:"MON COMPTE",ic:"user",a:"#b45cff",b:"#5a2bb0",f:w("acc","MON QG")},
-  {n:"MA CONSOLE",ic:"frame",a:"#27c3c0",b:"#1a6fd0",f:function(){NB.tab="salon";NB.srv=null;NB.sub=null;go("trades");go("profile");var sa=$("nbSalon"),pr=$("profile");if(sa&&pr){pr.appendChild(sa);sa.setAttribute("data-k","cus");sa.style.display=""}window.__keepSalon=true;openWin("profile","[data-k=cus]","MON QG","p-cus");window.__keepSalon=false}},
-  {n:"AMBASSADEUR",ic:"crown",a:"#ffd35a",b:"#b8791a",f:w("amb","MON QG")},
-  {n:"RÉGLAGES",ic:"gear",a:"#8e8aa6",b:"#3b3560",f:w("set","MON QG")},
-  {n:"RÈGLES",ic:"scroll",a:"#ff9a3c",b:"#d9442b",f:w("rul","MON QG")},
+ build("profile","h-profile","MON COMPTE","Ton compte et ta console",[
+  {n:"MON COMPTE",ic:"user",a:"#b45cff",b:"#5a2bb0",f:w("acc","MON COMPTE")},
+  {n:"MA CONSOLE",ic:"frame",a:"#27c3c0",b:"#1a6fd0",f:function(){NB.tab="salon";NB.srv=null;NB.sub=null;go("trades");go("profile");var sa=$("nbSalon"),pr=$("profile");if(sa&&pr){pr.appendChild(sa);sa.setAttribute("data-k","cus");sa.style.display=""}window.__keepSalon=true;openWin("profile","[data-k=cus]","MON COMPTE","p-cus");window.__keepSalon=false}},
+  {n:"AMBASSADEUR",ic:"crown",a:"#ffd35a",b:"#b8791a",f:w("amb","MON COMPTE")},
+  {n:"RÉGLAGES",ic:"gear",a:"#8e8aa6",b:"#3b3560",f:w("set","MON COMPTE")},
+  {n:"RÈGLES",ic:"scroll",a:"#ff9a3c",b:"#d9442b",f:w("rul","MON COMPTE")},
   {n:"MENTIONS LÉGALES",ic:"scales",a:"#56b36a",b:"#1f7a6a",f:function(){window.nbLegal&&nbLegal(true)}}
  ],"profile");
 })();

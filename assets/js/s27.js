@@ -15,6 +15,7 @@ var c=document.createElement("style");c.textContent=`
 #nbPg .m{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-top:12px}#nbPg .m button,#nbPg .m span{min-height:48px;border:3px solid #120726;border-radius:12px;background:#1a0a3d;color:#fff;font:800 15px/1.2 system-ui;padding:6px 10px;text-align:left;display:flex;gap:8px;align-items:center;overflow:hidden}#nbPg .m button{cursor:pointer}#nbPg .m b{color:#ffd35a;min-width:26px}#nbPg .m .o{opacity:.55}
 .nbF{z-index:99985!important;background:rgba(8,4,24,.72);display:flex;align-items:center;justify-content:center;padding:16px}.nbF .b{width:100%;max-width:400px;max-height:100%;overflow:auto;box-sizing:border-box;background:linear-gradient(#5a22c4,#2a0f66);border:4px solid #120726;outline:3px solid #ffd35a;border-radius:20px;padding:20px 18px 12px;text-align:center}.nbF h2{font-size:34px}.nbF p{margin:10px 0 4px}.nbF .z{background:#1a0a3d;border-radius:12px;padding:11px 14px;margin-top:9px;text-align:left}.nbF .z b{color:#ffd35a}
 .nbF .or{display:block;width:min(70vw,270px);margin:0 auto 10px;filter:sepia(1) saturate(4) hue-rotate(-8deg) brightness(1.15) drop-shadow(0 0 14px #ffcf40)}
+.amb{position:relative;width:min(46vw,170px);margin:0 auto 10px;transform:rotate(-5deg);filter:drop-shadow(0 0 22px #ffd35a)}.amb img{width:100%;display:block}.amb b{position:absolute;left:4%;right:4%;top:52%;background:linear-gradient(#ffe27a,#ffb11f);border:3px solid #120726;color:#120726;font:400 clamp(20px,7vw,28px)/1.1 PopTitre,Impact,sans-serif;text-align:center;padding:3px 0;transform:rotate(-3deg)}
 .sko-photo::before{display:none}.sko-photo::after{background:var(--nbImg) center/cover;opacity:1}.sko-photo.nb-con{filter:none}
 #nbHome2#nbHome2 .nb-hsk{position:absolute;inset:0;pointer-events:none}`;document.head.appendChild(c);
 
@@ -30,6 +31,10 @@ var I=window.nbImg={on:function(){try{return !!img&&localStorage.getItem(KO)==="
     img=v.toDataURL("image/jpeg",.82);try{localStorage.setItem(KI,img)}catch(e){toast("Image trop lourde pour ce téléphone.")}pose();met()};
    m.onerror=function(){toast("Cette image ne s’ouvre pas. Essaie-en une autre.")};m.src=u}}};
 function met(){try{localStorage.setItem(KO,"1")}catch(e){}ferme("nbIm");NB.refresh().then(function(){if($("nbPg")&&NB.online)nbPage(NB.pseudo);toast("C’est collé !")})}
+
+/* ---- ambassadeur : une seule idée forte, montrée ---- */
+window.nbAmbVue=function(){boite("nbAb",'<div class="amb"><img src="assets/carts/cart-009.svg" alt=""><b>TON NOM</b></div><h2>Ta cartouche<br>à ton nom</h2><p>Tu as une chaîne TikTok, Twitch ou YouTube ? Parle du jeu, et on crée ensemble <b>ta</b> cartouche.</p><div class="z">👀 Tes réseaux affichés dans le jeu</div><div class="z">🎮 Ta console à ton style</div><button type="button" class="nbP-b" id="avY">Je veux la mienne</button><p style="font-size:14px;margin:9px 0 0">18 ans et plus. On choisit parmi les candidatures.</p><button type="button" class="nbP-t" id="avN">Plus tard</button>');
+ $("avN").onclick=function(){ferme("nbAb")};$("avY").onclick=function(){ferme("nbAb");try{localStorage.setItem("nbAmbV1","1")}catch(e){}if(!NB.online){window.nbAmbCand=true;nbWantLogin();return}nbCandidat()}};
 
 /* ---- petites fenêtres ---- */
 function boite(id,h){ferme(id);var o=document.createElement("div");o.id=id;o.className="nbF";o.setAttribute("role","dialog");o.innerHTML='<div class="b">'+h+"</div>";document.body.appendChild(o);return o}
