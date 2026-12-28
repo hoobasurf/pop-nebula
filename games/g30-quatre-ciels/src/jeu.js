@@ -163,6 +163,14 @@ let sj=null;function sa(v,i){if(v){sj=i;jt=.14;jp=1;bt.classList.add('on')}else{
 const la=e=>{if(joy&&e.pointerId===joy.i){joy=null;ptr.x=ptr.y=0;st.classList.remove('on');st.firstChild.style.transform='';st.style.left=st.style.top=''}if(e.pointerId===sj)sa(0)};addEventListener('pointerup',la);addEventListener('pointercancel',la);bt.addEventListener('pointerdown',e=>{e.preventDefault();son.go();sa(1,e.pointerId)});
 $('oe').addEventListener('pointerdown',e=>{e.preventDefault();oeil()});setInterval(()=>{$('oe').classList.toggle('vide',oeC>0)},200);
 const KY={};const kk=e=>{if(e.target&&e.target.tagName==='INPUT')return;const d=e.type==='keydown';if(e.repeat){if(/Arrow|Space/.test(e.code))e.preventDefault();return}KY[e.code]=d;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='Space'||(vue===0||vue===1||vue===3)&&/ArrowUp|KeyW|KeyZ/.test(e.code)&&!oei)d?sa(1,'k'):sa(0);if(d&&e.code==='KeyE')oeil();if(d&&/KeyF|ShiftLeft|ShiftRight/.test(e.code))FO.utiliser();ptr.x=(KY.ArrowRight||KY.KeyD?1:0)-(KY.ArrowLeft||KY.KeyA||KY.KeyQ?1:0);ptr.y=(KY.ArrowUp||KY.KeyW||KY.KeyZ?1:0)-(KY.ArrowDown||KY.KeyS?1:0);if(d&&(e.code==='Enter'||e.code==='Space')&&!$('tuto').hidden){e.preventDefault();$('tuto').querySelector('button').click()}else if(d&&(e.code==='Enter'||e.code==='Space')&&(!$('menu').hidden||!$('fin').hidden)){e.preventDefault();$('fin').hidden?$('go').click():jouer()}};addEventListener('keydown',kk);addEventListener('keyup',kk);
+/* dans la console PoP : la croix et les boutons de la console commandent le jeu */
+const CONS=/[?&]console=1/.test(location.search)&&parent!==window;
+if(CONS){document.body.classList.add('cons');qual=1.5;window.PNM={ensure:()=>son.go()};
+ addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data;if(!m)return;
+  if(m.t==='dir'){KY[{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[m.dir]]=m.down;ptr.x=(KY.ArrowRight?1:0)-(KY.ArrowLeft?1:0);ptr.y=(KY.ArrowUp?1:0)-(KY.ArrowDown?1:0)}
+  else if(m.t==='act'){if(et==='jeu'&&$('tuto').hidden){if(m.btn==='A')sa(1,'c');else if(m.btn==='Y')oeil();else FO.utiliser()}else if(m.btn==='A')kk({type:'keydown',code:'Enter',preventDefault(){}})}
+  else if(m.t==='rel'){if(m.btn==='A')sa(0)}
+  else if(m.t==='visible'){ps=!m.v;son.pause(ps);av=performance.now()}})}
 $('pou').onclick=()=>FO.galerie(1);$('gx').onclick=()=>FO.galerie(0);$('aid').onclick=()=>{son.go();aide()};$('go').onclick=()=>{son.go();carte('normal',()=>{F.mode='normal';jouer()})};$('re').onclick=()=>jouer();$('ac').onclick=()=>R.menu();$('so').onclick=()=>{$('so').textContent=son.bascule()?'♪':'✕'};
 document.addEventListener('visibilitychange',()=>{ps=document.hidden;if(ps&&W)garder();son.pause(ps);av=performance.now()});['gesturestart','contextmenu','selectstart','dblclick'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 taille();

@@ -254,7 +254,7 @@ function syncConsoleOrientation(initial){
  clearTimeout(pcOpenTimer);
  if(land){
   if(pcOpen)return;
-  pcOpenTimer=setTimeout(()=>{pcOpen=true;stage.classList.add("is-open");pcGamePost({t:"visible",v:true})},initial===true?500:180);
+  pcOpenTimer=setTimeout(()=>{pcOpen=true;stage.classList.add("is-open");pcGamePost({t:"visible",v:true});if(pcAttend){const a=pcAttend;pcAttend=0;if(a===pcInserted)setTimeout(()=>pcDansConsole(a),350)}},initial===true?500:180);
  }else{
   pcOpen=false;stage.classList.remove("is-open");pcGamePost({t:"visible",v:false});
  }
@@ -346,7 +346,7 @@ function insertCartridge(id){try{pcPrefetch(id)}catch(e){}
  pcBoot();
 }
 function ejectCartridge(){
- stopMiniGame();pcInserted=null;
+ stopMiniGame();pcInserted=null;pcAttend=0;
  renderDock();pcRefreshScreen();pcUpdateHint();
  $("nowPlaying").textContent="Cartouche retirée de la console.";
 }
@@ -443,7 +443,7 @@ function pcEndDrag(e){
   const down=e=>{e.preventDefault();b.classList.add("pressed");if(navigator.vibrate)try{navigator.vibrate(6)}catch(x){}
    if(realGame(activeGame)){if(dir)pcGamePost({t:"dir",dir,down:true});else gameAction(btn)}
    else if(btn)gameAction(btn)};
-  const up=()=>{b.classList.remove("pressed");if(dir&&realGame(activeGame))pcGamePost({t:"dir",dir,down:false})};
+  const up=()=>{b.classList.remove("pressed");if(realGame(activeGame)){if(dir)pcGamePost({t:"dir",dir,down:false});else pcGamePost({t:"rel",btn})}};
   b.addEventListener("pointerdown",down);
   ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,up));
  });
@@ -507,12 +507,36 @@ function launchGame(id){ // appelé depuis l’album : ouvre la console et insè
 window.NB_GAMES={1:"002-ocean-mysteria",2:"003-corsaires",3:"004-turbo-circuit",4:"005-atelier-robot",5:"006-soucoupes",10:"010-pyramide-perdue",6:"g06-gravite",9:"g21-nova3d",12:"g12-neige",15:"g15-tresor",19:"g19-verger",7:"g07-gemmes",8:"g24-rembobine",11:"g11-citadelle",13:"g13-express",14:"g14-manoir",16:"g16-neon",18:"g18-duel",20:"g20-quatuor",21:"aventure",22:"course",23:"g23-coop-obby",24:"g25-neon-drive",25:"g28-city-chaos",26:"g27-licornia",27:"g29-donjon",28:"g30-quatre-ciels"};
 function realGame(id){return !!(window.NB_GAMES&&window.NB_GAMES[id])}
 function pcGamePost(msg){const f=$("pcGame");if(f&&f.contentWindow){try{const w=f.contentWindow;if(w.PNM&&w.PNM.ensure)w.PNM.ensure()}catch(e){}try{f.contentWindow.postMessage(msg,"*")}catch(e){}}}
+/* ---------- jeux jouables dans la console ou en plein écran (leur propre page) ---------- */
+const PC_DEUX={25:"◀ ▶ tourner · A nitro · B pouvoir · X véhicule",27:"A épée · B pouvoir · X changer · Y carte",28:"A sauter · B pouvoir · Y vue du ciel"};
+let pcMode="",pcAttend=0;
+function pcPlein(id){if(window.nbTrack)nbTrack("play");location.href="games/"+NB_GAMES[id]+"/index.html?pop=1"+(id===25&&state.inventory[25]?"&own=1":"")}
+function pcDansConsole(id){
+ if($("console")&&!$("console").classList.contains("active"))go("console");
+ if(pcInserted!==id)insertCartridge(id);
+ if(!pcOpen){pcAttend=id;return toast("Tourne ton téléphone à l’horizontale : le jeu démarre tout seul.")}
+ pcAttend=0;pcMode="console";startGame(id);
+}
+function pcChoix(id){
+ const old=$("pcChoix");if(old)old.remove();
+ const g=games.find(x=>x.id===id),o=document.createElement("div");o.id="pcChoix";o.setAttribute("role","dialog");o.setAttribute("aria-label","Où veux-tu jouer ?");
+ o.innerHTML='<div class="cx"><h2>'+g.name+'</h2><p>Où veux-tu jouer ?</p><button type="button" class="cx-c">🎮 DANS LA CONSOLE<small>avec la croix et les boutons</small></button><button type="button" class="cx-p">⛶ EN PLEIN ÉCRAN<small>le jeu en grand</small></button><button type="button" class="cx-x">Annuler</button></div>';
+ const ferme=()=>o.remove();
+ o.onclick=e=>{if(e.target===o)ferme()};
+ o.querySelector(".cx-x").onclick=ferme;
+ o.querySelector(".cx-p").onclick=()=>{ferme();pcPlein(id)};
+ o.querySelector(".cx-c").onclick=()=>{ferme();pcDansConsole(id)};
+ (document.fullscreenElement||document.body).appendChild(o);
+}
+/* un gros jeu peut faire recharger la page sur un vieux téléphone : on le dit au retour, au lieu de laisser le joueur perdu */
+function pcLourd(id){try{id?sessionStorage.setItem("pcLourd",id):sessionStorage.removeItem("pcLourd")}catch(e){}}
+try{const l=+sessionStorage.getItem("pcLourd");if(l){pcLourd(0);setTimeout(()=>toast("Ce jeu est trop lourd dans la console sur ton téléphone. Joue-le en plein écran."),1200)}}catch(e){}
+addEventListener("pagehide",()=>pcLourd(0));
 function startGame(id){
  const g=games.find(x=>x.id===id);
  if(!g||!qty(id))return toast("Cette cartouche n’est pas dans ton album.");
- if(id===28){if(window.nbTrack)nbTrack("play");location.href="games/g30-quatre-ciels/index.html?pop=1";return} /* 3D : sa propre page, debout */
- if(id===27){if(window.nbTrack)nbTrack("play");location.href="games/g29-donjon/index.html?pop=1";return} /* format console de poche, debout */
- if(id===25){if(window.nbTrack)nbTrack("play");location.href="games/g28-city-chaos/index.html?pop=1"+(state.inventory[25]?"&own=1":"");return} /* gros jeu : sa propre page, sinon l’iPhone manque de mémoire */
+ if(PC_DEUX[id]&&pcMode!=="console")return pcChoix(id); /* ces jeux se jouent dans la console OU en plein écran : on demande */
+ pcMode="";
  if(!pcOpen)return toast("Tourne ton téléphone à l’horizontale pour jouer.");
  stopMiniGame();
  if(window.nbTrack)nbTrack("play");
@@ -521,6 +545,8 @@ function startGame(id){
  if(realGame(id)){ // le jeu s’affiche DANS l’écran de la console : croix = déplacement, A = remonter / démarrer
   $("nowPlaying").textContent=g.name+" en cours.";
   const f=$("pcGame");f.src="games/"+NB_GAMES[id]+"/index.html?console=1"+(window.NB&&NB.legend?"&legend=1":"");f.style.display="block";
+  f.classList.toggle("demi",id===28&&f.offsetWidth<620);
+  if(PC_DEUX[id]){pcLourd(id);toast(PC_DEUX[id])}
  }else{
   $("nowPlaying").textContent=g.name+" — mini-jeu de démonstration.";
   $("gameCanvas").style.display="block";
@@ -533,7 +559,7 @@ function stopMiniGame(){
  const c=$("gameCanvas"),q=$("pcQuit"),f=$("pcGame");
  if(c)c.style.display="none";if(q)q.style.display="none";if($("pcBig"))$("pcBig").style.display="none";if($("pcStage")&&$("pcStage").classList.contains("pc-big"))pcBigToggle();
  if(f&&f.style.display!=="none"){f.style.display="none";f.src="about:blank"}
- activeGame=null;
+ activeGame=null;pcLourd(0);
 }
 function exitOceanGame(){stopMiniGame()}
 /* ---------- essai gratuit des cartouches premium (3 min) ---------- */

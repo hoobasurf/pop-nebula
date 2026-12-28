@@ -9,8 +9,9 @@ const I={doigts:V('<circle cx="17" cy="30" r="14" fill="#ffffff30" stroke="#fff"
  violet:B('#8a4af0','#ffcf3a','<text x="30" y="38" text-anchor="middle" font-family="Titre,sans-serif" font-size="30" fill="#fff">?</text>'),or:B('#ff9a1a','#4fd85a',ETO),
  arbre:V('<path d="M27 50l1-20h5l2 20z" fill="#7a5a86" stroke="#fff" stroke-width="2"/><circle cx="19" cy="23" r="11" fill="#ff7ad0"/><circle cx="41" cy="23" r="11" fill="#b48cff"/><circle cx="30" cy="15" r="13" fill="#ff9ae0"/><path d="M15 33v7m30-7v7" stroke="#4ff5e0" stroke-width="3" stroke-linecap="round"/>'),
  coupe:V('<path d="M18 9h24v12q0 13-12 13T18 21z" fill="#ffd23a" stroke="#fff" stroke-width="3"/><path d="M18 13H9q0 13 11 13m22-13h9q0 13-11 13" fill="none" stroke="#ffd23a" stroke-width="4"/><path d="M30 34v7m-10 5h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/>')};
-const P={normal:{t:'TON BUT',l:[[I.doigts,'AVANCE ET SAUTE','Pouce gauche : bouger. Bouton orange : sauter.'],[I.tourne,'L’ÉCRAN TOURNE','4 vues à traverser jusqu’au grand arbre rose.'],[I.geant,'À LA FIN, COURS !','Un géant de pierre te poursuit.']],p:'Si tu tombes, l’oiseau te rattrape.'},
- folie:{t:'LES CAISSES',l:[[I.violet,'CAISSE VIOLETTE','Un pouvoir à lancer. Appuie sur le bouton violet.'],[I.or,'CAISSE DORÉE','Un pouvoir pour toi. Il part tout seul.'],[I.arbre,'DÉGOMME LES MONSTRES','Et va jusqu’au grand arbre rose.']],p:'Ton pouvoir dure 25 secondes. Après, trouve une autre caisse.'}};
+const CN=/[?&]console=1/.test(location.search);
+const P={normal:{t:'TON BUT',l:[[I.doigts,'AVANCE ET SAUTE',CN?'La croix : bouger. A : sauter.':'Pouce gauche : bouger. Bouton orange : sauter.'],[I.tourne,'L’ÉCRAN TOURNE','4 vues à traverser jusqu’au grand arbre rose.'],[I.geant,'À LA FIN, COURS !','Un géant de pierre te poursuit.']],p:'Si tu tombes, l’oiseau te rattrape.'},
+ folie:{t:'LES CAISSES',l:[[I.violet,'CAISSE VIOLETTE',CN?'Un pouvoir à lancer. Appuie sur B.':'Un pouvoir à lancer. Appuie sur le bouton violet.'],[I.or,'CAISSE DORÉE','Un pouvoir pour toi. Il part tout seul.'],[I.arbre,'DÉGOMME LES MONSTRES','Et va jusqu’au grand arbre rose.']],p:'Ton pouvoir dure 25 secondes. Après, trouve une autre caisse.'}};
 P.potes={t:'AVEC TES POTES',l:[P.folie.l[0],P.folie.l[1],[I.coupe,'LE PREMIER ARRIVÉ GAGNE','En équipe, vous avancez tous ensemble.']],p:'Les attaques entre joueurs ne font jamais perdre de cœur.'};
 /* montre la carte si elle n'a jamais été vue, puis continue */
 export function carte(k,go,force){if(!force&&lu(k)){go();return}const p=P[k],e=$('tuto');e.innerHTML='';const c=document.createElement('div');c.className='tu';c.innerHTML=`<h2>${p.t}</h2><ol>${p.l.map(a=>`<li>${a[0]}<div><b>${a[1]}</b><span>${a[2]}</span></div></li>`).join('')}</ol><p>${p.p}</p>`;const b=document.createElement('button');b.type='button';b.className='gr';b.textContent=force==='suite'?'SUITE':force?'COMPRIS':'C’EST PARTI !';b.onclick=()=>{e.hidden=true;note(k);go()};c.append(b);e.append(c);e.hidden=false}
@@ -19,10 +20,10 @@ export function aide(){carte('normal',()=>carte('potes',()=>{},'fin'),'suite')}
 const fait={};let vu='';
 export function consignes(){const e=$('cons');let t='';if(R.et==='jeu'&&F.dep<=0&&!F.gal&&!R.cd&&!R.rot){const f=F.on;
   if(Math.abs(ptr.x)>.3)fait.bouge=1;if(h.vy>5)fait.saut=1;
-  if(R.vue===0){if(!fait.bouge&&!lu('bouge'))t='👈 POUCE GAUCHE : AVANCE';else if(!fait.saut&&!lu('saut'))t='BOUTON ORANGE : SAUTE 👉';
+  if(R.vue===0){if(!fait.bouge&&!lu('bouge'))t=CN?'LA CROIX ▶ : AVANCE':'👈 POUCE GAUCHE : AVANCE';else if(!fait.saut&&!lu('saut'))t=CN?'BOUTON A : SAUTE':'BOUTON ORANGE : SAUTE 👉';
    else if(f&&!lu('caisse')&&!F.pv&&!F.soi)t='SAUTE DANS UNE CAISSE';
    else if(!f&&!lu('monstre')){const m=W.mon.find(m=>m.vie&&m.x>h.x&&m.x-h.x<7&&Math.abs(m.y-h.y)<2);if(m)t='SAUTE SUR LE MONSTRE !';if(W.mon.some(m=>!m.vie)){note('monstre')}}
    if(!t&&!lu('plane')&&h.x>49&&h.x<61){t='SAUTE ET GARDE LE DOIGT APPUYÉ : TU PLANES';fait.pl=1}if(fait.pl&&h.x>61.5&&h.sol)note('plane')}
   if(fait.bouge)note('bouge');if(fait.saut)note('saut');if(f&&(F.pv||F.soi))note('caisse');
-  if(f&&!t&&F.pv&&!lu('lance'))t='BOUTON VIOLET : LANCE !';if(f&&F.pv&&F.re>.5)note('lance')}
+  if(f&&!t&&F.pv&&!lu('lance'))t=CN?'BOUTON B : LANCE !':'BOUTON VIOLET : LANCE !';if(f&&F.pv&&F.re>.5)note('lance')}
  if(t!==vu){vu=t;e.textContent=t;e.className=t?'on':''}}
