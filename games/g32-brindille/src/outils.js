@@ -5,7 +5,9 @@ export const H=(a,b=0,c=0)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453
 export const C=h=>new T.Color(h);
 /* éclairage doux partagé : liseré de lumière sur les bords */
 export const U={rim:{value:C('#bfe9ff')},rk:{value:.5},t:{value:0},glow:{value:.2}};
-export function doux(m,k=1){m.onBeforeCompile=s=>{s.uniforms.uRim=U.rim;s.uniforms.uRk=U.rk;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uRim;uniform float uRk;').replace('#include <opaque_fragment>',`{float r=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);outgoingLight+=uRim*r*uRk*${k.toFixed(2)}*(.35+.65*diffuseColor.rgb);}\n#include <opaque_fragment>`)};return m}
+/* o=true : ce qui tombe du ciel se pose dessus (neige, sable…), selon le monde */
+export const DS={c:{value:C('#ffffff')},k:{value:0}};
+export function doux(m,k=1,o=false){m.onBeforeCompile=s=>{s.uniforms.uRim=U.rim;s.uniforms.uRk=U.rk;s.uniforms.uDc=DS.c;s.uniforms.uDk=DS.k;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uRim,uDc;uniform float uRk,uDk;').replace('#include <opaque_fragment>',`{float r=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);${o?'vec3 wn=inverseTransformDirection(normal,viewMatrix);float q=smoothstep(.3,.72,wn.y)*uDk;float li=dot(outgoingLight,vec3(1.))/max(dot(diffuseColor.rgb,vec3(1.)),.12);outgoingLight=mix(outgoingLight,vec3(li)*uDc,q);':''}outgoingLight+=uRim*r*uRk*${k.toFixed(2)}*(.35+.65*diffuseColor.rgb);}\n#include <opaque_fragment>`)};if(o)m.customProgramCacheKey=()=>'d'+k;else m.customProgramCacheKey=()=>'n'+k;return m}
 export const mat=()=>doux(new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));
 export const matLisse=()=>doux(new T.MeshLambertMaterial({vertexColors:true}));
 export class Geo{
@@ -38,3 +40,10 @@ export function lisse(g,lim=.35){const P=g.attributes.position,N=g.attributes.no
 /* Texture de bruit qui se répète */
 export function bruit(n=256){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n),f=(u,v,p,s)=>{const i=Math.floor(u),j=Math.floor(v),a=es(u-i),b=es(v-j),h=(q,w)=>H((q+p)%p,(w+p)%p,s);return L(L(h(i,j),h(i+1,j),a),L(h(i,j+1),h(i+1,j+1),a),b)};
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){let v=0,w=.5,p=4;for(let o=0;o<6;o++){v+=w*f(i/n*p,j/n*p,p,o+2);w*=.5;p*=2}const k=(j*n+i)*4;d.data[k]=d.data[k+1]=d.data[k+2]=v*255;d.data[k+3]=255}x.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+/* relief */
+export const sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},di=(x,z,a,b)=>Math.hypot(x-a,z-b),ond=(x,z)=>Math.sin(x*.13+1)*Math.cos(z*.11)+.5*Math.sin(x*.29+z*.21);
+export const base=(x,z,R0=57,b=5,o=.45)=>{const d=Math.hypot(x,z),t=Math.atan2(z,x),e=R0+4*Math.sin(3*t+1)+2.5*Math.sin(5*t+2)-d;return-3+b*sm(-7,10,e)+o*ond(x,z)*sm(6,16,e)};
+export const pl=(h,x,z,c,r1,r2,H)=>L(h,H,1-sm(r1,r2,di(x,z,c[0],c[1])));
+export const segd=(x,z,a,b,c,d)=>{const u=c-a,v=d-b,t=cl(((x-a)*u+(z-b)*v)/(u*u+v*v));return[Math.hypot(x-a-u*t,z-b-v*t),t]};
+export const rampe=(h,x,z,x0,z0,h0,x1,z1,h1,w=3)=>{const[d,t]=segd(x,z,x0,z0,x1,z1),k=1-sm(w*.85,w*1.45,d);return k>0?L(h,L(h0,h1,t),k*(t<=0||t>=1?1-sm(0,w*1.2,d):1)):h};
+export const DJ={y:-100};
