@@ -14,7 +14,7 @@ function lance(neu){const o=!neu&&charge();sv=o||neuf();morts={};scoreSalles=0;P
 function menu(){mode="titre";const o=charge();$("cont").hidden=!o||!(o.intro);$("cont").textContent=o?"CONTINUER ("+o.boss.length+"/6 gardiens)":"";$("jouer").textContent=o&&o.intro?"NOUVELLE PARTIE":"JOUER";$("menu").hidden=false;$("part").hidden=true;const i=chargeInf(),r=record();$("inf").textContent=i?"INFINI : ÉTAGE "+i.etage:"DONJON INFINI"+(r?" (record "+r+")":"");document.documentElement.classList.remove("joue");try{PNM.stop()}catch(e){}}
 $("cont").onclick=()=>lance(false);$("jouer").onclick=()=>{const o=charge();if(o&&o.intro&&!$("jouer").dataset.sur){$("jouer").dataset.sur=1;$("jouer").textContent="EFFACER L'ANCIENNE ? OUI";return}$("jouer").dataset.sur="";localStorage.removeItem(KEY);lance(true)};
 $("inf").onclick=()=>libre()?lanceInf(false):suite();$("part").onclick=defie;
-$("ret").onclick=()=>{if(mode==="titre")location.href="../../index.html";else{if(mode!=="mort")save();menu()}};
+$("ret").onclick=()=>{if(mode==="titre")nbRetour();else{if(mode!=="mort")save();menu()}};
 /* ---------- commandes ---------- */
 const appui=(n,v)=>{if(n==="A"){if(v){if(!K.A){K.A=1;boutonA()}}else if(K.A){K.A=0;relacheA()}}else if(v)({B:boutonB,X:boutonX,Y:boutonY})[n]()};
 const CL={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",KeyW:"up",KeyS:"down",KeyA:"left",KeyD:"right"},CB={Space:"A",KeyK:"A",Enter:"A",KeyX:"B",KeyL:"B",ShiftLeft:"B",ControlLeft:"B",KeyC:"X",Tab:"X",KeyM:"Y",KeyV:"Y"};

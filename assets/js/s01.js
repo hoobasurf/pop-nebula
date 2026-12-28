@@ -512,6 +512,7 @@ const PC_DEUX={25:"◀ ▶ tourner · A nitro · B pouvoir · X véhicule",27:"A
 let pcMode="",pcAttend=0;
 function pcPlein(id){if(window.nbTrack)nbTrack("play");location.href="games/"+NB_GAMES[id]+"/index.html?pop=1"+(id===25&&state.inventory[25]?"&own=1":"")}
 function pcDansConsole(id){
+ const av=$("nbAv");if(av)av.hidden=true;try{sessionStorage.removeItem("nbAvR")}catch(e){}/* sinon la page Grandes aventures reste par-dessus la console */
  if($("console")&&!$("console").classList.contains("active"))go("console");
  if(pcInserted!==id)insertCartridge(id);
  if(!pcOpen){pcAttend=id;return toast("Tourne ton téléphone à l’horizontale : le jeu démarre tout seul.")}
@@ -546,7 +547,7 @@ function startGame(id){
   $("nowPlaying").textContent=g.name+" en cours.";
   const f=$("pcGame");f.src="games/"+NB_GAMES[id]+"/index.html?console=1"+(window.NB&&NB.legend?"&legend=1":"");f.style.display="block";
   f.classList.toggle("demi",id===28&&f.offsetWidth<620);
-  if(PC_DEUX[id]){pcLourd(id);toast(PC_DEUX[id])}
+  if(PC_DEUX[id]){pcLourd(id);if(id!==25)toast(PC_DEUX[id])}
  }else{
   $("nowPlaying").textContent=g.name+" — mini-jeu de démonstration.";
   $("gameCanvas").style.display="block";

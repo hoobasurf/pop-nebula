@@ -12,11 +12,13 @@ const d=document.createElement("div");d.id="hrPortes";
 d.innerHTML='<button type="button" class="pt av" id="ptAv"><i style="background-image:url('+I+'ciel.jpg)"></i><b>GRANDES<br>AVENTURES</b></button><button type="button" class="pt mi" id="ptMi"><i><img src="assets/carts/cart-015.svg" alt=""><img src="assets/carts/cart-012.svg" alt=""><img src="assets/carts/cart-001.svg" alt=""></i><b>MINI-JEUX</b><small>parties rapides</small></button>';
 ur.after(d);
 const p=document.createElement("div");p.id="nbAv";p.hidden=true;p.setAttribute("role","dialog");p.setAttribute("aria-label","Grandes aventures");document.body.appendChild(p);
-function joue(id){if(Q(id)&&window.pcChoix)pcChoix(id);else pcPlein(id)}
+/* en quittant le jeu, on retrouve cette page */
+const R=v=>{try{v?sessionStorage.setItem("nbAvR",1):sessionStorage.removeItem("nbAvR")}catch(e){}};
+function joue(id){R(1);if(Q(id)&&window.pcChoix)pcChoix(id);else pcPlein(id)}
 function ouvre(){
  p.innerHTML='<div class="av-h"><button type="button" class="av-x" aria-label="Retour">‹</button><h2>GRANDES AVENTURES</h2></div><div class="av-l">'+AV.map(a=>'<article><button type="button" class="av-im" data-id="'+a.id+'" tabindex="-1" aria-hidden="true" style="background-image:url('+I+a.i+')"><em class="'+(P(a.id)?"ok":"")+'">'+(P(a.id)?"✓ TU AS LA CARTOUCHE":a.debut)+'</em></button><div class="av-t"><h3>'+a.n+'</h3><p>'+a.p+'</p><div class="av-b"><span>'+a.t.join(" · ")+'</span><button type="button" data-id="'+a.id+'">JOUER</button></div></div></article>').join("")+'</div>';
  p.hidden=false;p.scrollTop=0;p.querySelector(".av-x").onclick=ferme;p.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>joue(+b.dataset.id))}
-function ferme(){p.hidden=true}
+function ferme(){p.hidden=true;R(0)}
 document.getElementById("ptAv").onclick=ouvre;document.getElementById("ptMi").onclick=()=>document.getElementById("hrPlay").click();
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!p.hidden)ferme()});
 const st=document.createElement("style");st.textContent=`
@@ -46,7 +48,8 @@ const st=document.createElement("style");st.textContent=`
 #nbAv .av-t{padding:11px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}#nbAv h3{margin:0;font:400 27px/1.05 PopTitre,Impact,sans-serif}#nbAv p{margin:0;font-size:16px;line-height:1.35;color:#ece2ff}
 #nbAv .av-b{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:5px}#nbAv .av-b span{font-size:14px;font-weight:700;color:#cdb8ff}#nbAv .av-b button{min-height:48px;padding:0 26px;border:3px solid #0d0520;border-radius:12px;background:linear-gradient(#ff8a4d,#e8232a);color:#fff;font:400 22px/1 PopTitre,Impact,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #0d0520}`;
 document.head.appendChild(st);
-window.nbAventures=ouvre;
+window.nbAventures=ouvre;try{if(sessionStorage.getItem("nbAvR")){R(0);if(!/boite=1/.test(location.search))ouvre()}}catch(e){}
+addEventListener("pageshow",e=>{if(e.persisted)R(0)});
 /* les jeux lisent ici les cartouches de ce joueur ; ?boite=1 : on vient d'un jeu pour ouvrir une boîte */
 const note=()=>{try{localStorage.setItem("nbOwn",JSON.stringify(AV.map(a=>a.id).filter(id=>state.inventory[id]>0)))}catch(e){}};note();setInterval(note,2500);addEventListener("pagehide",note);
 /* début gratuit terminé dans un jeu : le serveur note l'aventure, 1 chance sur 4 de trouver sa cartouche */
