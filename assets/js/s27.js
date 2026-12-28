@@ -25,9 +25,9 @@ var c=document.createElement("style");c.textContent=`
 #nbHome2#nbHome2 .hr-hero .hr-ec{z-index:4}#nbHome2#nbHome2 .hr-hero .nb-slots{z-index:6}
 .hr-hero .nb3-front::before,.hr-hero .nb3-back::before{content:"";position:absolute;left:-3.42%;right:-3.42%;top:-7.32%;bottom:-7.32%;background:url(assets/console-contour.svg) center/100% 100% no-repeat}
 .hr-hero .nb3-s{box-shadow:0 0 0 max(4px,.9vmin) #0d0520!important}
-@media(orientation:portrait){#nbHome2#nbHome2 .hr-title{margin-bottom:calc(34*var(--u))!important}#nbHome2#nbHome2 .hr-hero{width:calc(344*var(--u));margin-bottom:calc(8*var(--u))}
-#nbHome2#nbHome2 .hr-fan img,#nbHome2#nbHome2 .hr-fan img.c{bottom:auto!important;top:calc(4*var(--u))!important;width:calc(112*var(--u))!important}#nbHome2#nbHome2 .hr-fan img.c{top:0!important;width:calc(138*var(--u))!important}
-#nbHome2#nbHome2 .hr-fan img:nth-child(2){transform:translateX(-50%) translate(calc(-116*var(--u)),calc(12*var(--u))) rotate(-12deg)!important}#nbHome2#nbHome2 .hr-fan img:nth-child(4){transform:translateX(-50%) translate(calc(116*var(--u)),calc(12*var(--u))) rotate(12deg)!important}}`;document.head.appendChild(c);
+@media(orientation:portrait){#nbHome2#nbHome2{--ca:min(calc(142*var(--u)),calc(var(--fh,300px)*.345))}#nbHome2#nbHome2 .hr-title{margin-bottom:calc(30*var(--u))!important}#nbHome2#nbHome2 .hr-hero{width:min(calc(344*var(--u)),calc(var(--fh,300px)*1.12));margin-bottom:calc(8*var(--u))}
+#nbHome2#nbHome2 .hr-fan img,#nbHome2#nbHome2 .hr-fan img.c{bottom:auto!important;top:calc(5*var(--u))!important;width:calc(var(--ca)*.82)!important}#nbHome2#nbHome2 .hr-fan img.c{top:0!important;width:var(--ca)!important}
+#nbHome2#nbHome2 .hr-fan img:nth-child(2){transform:translateX(-50%) translateX(calc(var(--ca)*-1.02)) rotate(-9deg)!important}#nbHome2#nbHome2 .hr-fan img:nth-child(4){transform:translateX(-50%) translateX(calc(var(--ca)*1.02)) rotate(9deg)!important}}`;document.head.appendChild(c);
 
 /* ---- image collée : elle reste sur l’appareil ---- */
 var KI="nbImgCon",KO="nbImgOn",img="";try{img=localStorage.getItem(KI)||""}catch(e){}

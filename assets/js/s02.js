@@ -609,7 +609,7 @@ function openItem(kind,id,vo){
  $("itvX").onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
  const bb=$("itvBuy");if(bb)bb.onclick=async()=>{try{await B().buy(kind,id);if(kind==="skin")await B().equip(layout(S().player.sticker_slots),id,layoutB(S().player.sticker_back));toast("Acheté !");close();await NB.refresh()}catch(e){toast(e.message)}};
  const qb=$("itvEq");if(qb)qb.onclick=async()=>{try{await B().equip(layout(S().player.sticker_slots),eq?0:id,layoutB(S().player.sticker_back));close();await NB.refresh()}catch(e){toast(e.message)}}}
-const _oi=openItem;openItem=function(k,id){if(k==="cart"&&id===25)return openCart3D(25);return _oi.apply(this,arguments)};
+const _oi=openItem;openItem=function(k,id){if(k==="cart"&&(id===25||qty(id)>0))return openCart3D(id);return _oi.apply(this,arguments)};
 window.nbOpenItem=openItem;
 function renderShopN(){
  const el=$("nbShop");if(!el)return;const s=S();
