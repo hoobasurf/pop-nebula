@@ -4,3 +4,5 @@ p/*.jpg : cartes des planètes par Solar System Scope (https://www.solarsystemsc
 v/iss.glb : Station spatiale internationale, modèle 3D de la NASA (github.com/nasa/NASA-3D-Resources), libre de droits. Allégé.
 La NASA ne parraine pas ce jeu.
 Le Soleil est dessiné en code.
+
+Sons du vaisseau, laser et explosion (games/g28-city-chaos/son/vaisseau*.wav, fx-laser.wav, fx-explo.wav) : Sci-Fi Sounds de Kenney (www.kenney.nl), CC0, mixés et adoucis.
