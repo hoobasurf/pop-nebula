@@ -39,7 +39,8 @@ function mobileFS(){return matchMedia("(pointer:coarse)").matches}
 o.fit=()=>{const r=cv.parentNode.getBoundingClientRect(),nw=Math.round(r.width),nh=Math.round(r.height);if(!nw||!nh)return;const cs=getComputedStyle(el),px=v=>parseFloat(v)||0;w=nw;h=nh;o.P=h>w;o.W=o.P?500:Math.round(460*w/h);o.H=o.P?Math.round(500*h/w):460;if(!o.P&&o.W<620){o.W=620;o.H=Math.round(620*h/w)}
  const u=o.W/w;o.u=u;o.ix=px(cs.paddingLeft)*u;o.ir=px(cs.paddingRight)*u;o.it=px(cs.paddingTop)*u;o.cH=(192+px(cs.paddingBottom))*u;o.jW=176*u;PN.W=o.W;PN.H=o.H;const k=Math.min(2,w*Math.min(2,devicePixelRatio||1)/o.W);cv.width=Math.round(o.W*k);cv.height=Math.round(o.H*k);cv.getContext("2d").setTransform(cv.width/o.W,0,0,cv.height/o.H,0,0);
  const a=w/h;o.rh=Math.round(Math.sqrt(BUD/a)/2)*2;o.rw=Math.round(o.rh*a/2)*2;PN.fov=o.P?20:a>1.8?-5:0};
-o.tick=dt=>{const off=G.menu||G.over||!PN.running;if(el.classList.contains("off")!==off){el.classList.toggle("off",off);if(off)rel()}
+/* si le téléphone a vidé la mémoire du dessin, l'échelle repasse à zéro et les textes restent collés à l'écran : on répare aussitôt */
+const g2=cv.getContext("2d");o.tick=dt=>{if(g2.getTransform&&Math.abs(g2.getTransform().a-cv.width/o.W)>.02){o.fit();o.rep=(o.rep||0)+1}const off=G.menu||G.over||!PN.running;if(el.classList.contains("off")!==off){el.classList.toggle("off",off);if(off)rel()}
  ar[3].style.visibility=G.chaos&&!((o.pc||window.VITE)&&G.veh>=5)?"hidden":"";if(okInit&&(cvs3.width!==o.rw||cvs3.height!==o.rh)){ren.setSize(o.rw,o.rh,false);cam.aspect=o.rw/o.rh;cam.updateProjectionMatrix()}
  /* téléphone qui peine : image un peu moins fine plutôt qu'un jeu au ralenti */
  if(okInit&&!off&&dt){fr++;if(fr>120){slow=dt>(BUD>620e3?.024:.036)?slow+1:Math.max(0,slow-1);if(slow>70&&BUD>140e3){BUD*=.72;slow=0;fr=0;o.fit()}}}};

@@ -74,7 +74,7 @@ function update(dt){
  orbs.forEach(o=>{if(!o.userData.on)return;o.rotation.y+=dt*3;if(Math.abs(o.position.x-car.x)<CH.reach()&&Math.abs(o.position.z-car.z)<CH.reach()){o.userData.on=false;o.visible=false;G.score+=G.chaos?2:10;G.nitro=Math.min(100,G.nitro+6);if(!G.chaos)PN.score=Math.floor(G.score);try{PNM.sfx("coin")}catch(e){}}});
  if(orbs.every(o=>!o.userData.on))spawnOrbs();
  /* trafic */
- traffic.forEach((t,ti)=>{if(G.chaos&&ti>15){t.x=t.z=9999;return}t.s+=t.dir*t.v*dt;const lim=NR*CELL+30;if(Math.abs(t.s)>lim)t.dir*=-1;
+ traffic.forEach((t,ti)=>{if(G.chaos&&ti>(G.zen?29:15)){t.x=t.z=9999;return}t.s+=t.dir*t.v*dt;const lim=NR*CELL+30;if(Math.abs(t.s)>lim)t.dir*=-1;
   const prev=t.s-t.dir*t.v*dt;if(Math.floor((t.s+CELL/2)/CELL)!==Math.floor((prev+CELL/2)/CELL)&&Math.random()<.4&&RS.has(Math.round(t.s/CELL))){const nr=Math.round(t.s/CELL),old=t.r;t.r=Math.max(-NR,Math.min(NR,nr));t.s=old*CELL;t.axis^=1}
   if(Math.hypot(t.x-car.x,t.z-car.z)>(mobile?280:350))respawnTraffic(t);placeTraffic(t);{const ia=Math.round(t.x/CELL),ib=Math.round(t.z/CELL);if(rbAt(ia,ib)){const ax=ia*CELL,az=ib*CELL;let dx=t.x-ax,dz=t.z-az,d=Math.hypot(dx,dz);if(d<13){if(d<.1){dx=1;d=1}t.x=ax+dx/d*13;t.z=az+dz/d*13;t.g.position.set(t.x,0,t.z)}}}if(t.hit>0)t.hit-=dt;
   const dx=car.x-t.x,dz=car.z-t.z,d=Math.hypot(dx,dz);const RR=G.veh===3?3.4:6.2;if(G.chaos&&CH.traf(t,d))return;if((G.veh<3||(G.veh===3&&(G.z||0)<3))&&d<RR&&d>0){const nx=dx/d,nz=dz/d;car.x=t.x+nx*RR;car.z=t.z+nz*RR;car.vx=car.vx*.55+nx*10;car.vz=car.vz*.55+nz*10;if(t.hit<=0){t.hit=.8;shake=.3;G.t=Math.max(0,G.t-.7);G.combo=0;try{PNM.sfx("stomp")}catch(e){}}}});
@@ -84,7 +84,7 @@ function update(dt){
    if(onDeck&&Math.abs(across)<2.7&&Math.abs(a0-(t.p-dp))<24.5){if(dp){if(al)car.x+=dp;else car.z+=dp}if(t.w<=0){const q=(al?car.x:car.z)-t.p;const cq=Math.max(-23.5,Math.min(23.5,q));if(al)car.x=t.p+cq;else car.z=t.p+cq;const ca=Math.max(-2.5,Math.min(2.5,across));if(al)car.z=t.L.r*CELL+ca;else car.x=t.L.r*CELL+ca}if(G.ride!==t){G.ride=t;say("Dans le métro ! B : sauter",2)}}
    else if(G.ride===t)G.ride=null}});
  /* passants */
- peds.forEach((p,pi)=>{if(G.chaos&&pi>7){p.near=false;return}if(p.hop>0){p.hop-=dt}else{p.s+=p.dir*p.v*dt;const lim=NR*CELL+30;if(Math.abs(p.s)>lim)p.dir*=-1;const prev=p.s-p.dir*p.v*dt;if(Math.floor((p.s+CELL/2)/CELL)!==Math.floor((prev+CELL/2)/CELL)&&Math.random()<.3&&RS.has(Math.round(p.s/CELL))){const nr=Math.round(p.s/CELL),old=p.r;p.r=Math.max(-NR,Math.min(NR,nr));p.s=old*CELL;p.axis^=1}}
+ peds.forEach((p,pi)=>{if(G.chaos&&pi>(G.zen?13:7)){p.near=false;return}if(p.hop>0){p.hop-=dt}else{p.s+=p.dir*p.v*dt;const lim=NR*CELL+30;if(Math.abs(p.s)>lim)p.dir*=-1;const prev=p.s-p.dir*p.v*dt;if(Math.floor((p.s+CELL/2)/CELL)!==Math.floor((prev+CELL/2)/CELL)&&Math.random()<.3&&RS.has(Math.round(p.s/CELL))){const nr=Math.round(p.s/CELL),old=p.r;p.r=Math.max(-NR,Math.min(NR,nr));p.s=old*CELL;p.axis^=1}}
   if(Math.hypot(p.x-car.x,p.z-car.z)>260)respawnPed(p);placePed(p);const dd=Math.hypot(car.x-p.x,car.z-p.z);p.near=dd<150;if(p.near&&p.mix)p.mix.update(dt);
   if(!G.chaos&&G.veh<3&&car.v>7&&dd<4.2&&p.hop<=0){p.hop=.6;p.dir*=-1;G.combo=0;G.score=Math.max(0,G.score-15);PN.score=Math.floor(G.score);say("Attention aux piétons ! -15",1.6);shake=.25;try{PNM.sfx("stomp")}catch(e){}}});
  G.nearP=G.veh===3&&nearParked()>=0;
