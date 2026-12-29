@@ -7,7 +7,7 @@ const P=id=>{try{return state.inventory[id]>0}catch(e){return false}};
 const AV=[
  {id:28,n:"Quatre Ciels",i:"ciel.jpg",p:"Lance du feu, de la glace, et change tes amis en poules !",t:["1 à 5 joueurs","3D"],debut:"LE 1ER CIEL EST GRATUIT"},
  {id:27,n:"Donjon Oublié",i:"donjon.jpg",p:"58 salles, 6 gardiens, des pouvoirs à gagner. Tu iras jusqu’en bas ?",t:["Solo","Rétro"],debut:"LE 1ER DONJON EST GRATUIT"},
- {id:25,n:"Ultimate Race",i:"race.jpg",p:"Vole le coffre et survis : la ville devient folle toutes les 20 secondes.",t:["1 ou 2 joueurs","3 minutes"],debut:"7 JOURS POUR LA GAGNER"}];
+ {id:25,n:"Ultimate Race",i:"race.jpg",p:"Vole le coffre dans une ville folle, ou fais la course dans l’espace.",t:["1 ou 2 joueurs","3 minutes"],debut:"7 JOURS POUR LA GAGNER"}];
 const d=document.createElement("div");d.id="hrPortes";
 d.innerHTML='<button type="button" class="pt av" id="ptAv"><i style="background-image:url('+I+'ciel.jpg)"></i><b>GRANDES<br>AVENTURES</b></button><button type="button" class="pt mi" id="ptMi"><i><img src="assets/carts/cart-015.svg" alt=""><img src="assets/carts/cart-012.svg" alt=""><img src="assets/carts/cart-001.svg" alt=""></i><b>MINI-JEUX</b><small>parties rapides</small></button>';
 ur.after(d);
