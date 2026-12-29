@@ -254,17 +254,27 @@ function syncConsoleOrientation(initial){
  clearTimeout(pcOpenTimer);
  if(land){
   if(pcOpen)return;
-  pcOpenTimer=setTimeout(()=>{pcOpen=true;stage.classList.add("is-open");pcGamePost({t:"visible",v:true});if(pcAttend){const a=pcAttend;pcAttend=0;if(a===pcInserted)setTimeout(()=>pcDansConsole(a),350)}},initial===true?500:180);
+  pcOpenTimer=setTimeout(()=>{pcOpen=true;stage.classList.add("is-open");pcGamePost({t:"visible",v:true});
+   /* d'abord la console finit de s'ouvrir et se dessine, ENSUITE le jeu se charge : sinon l'iPhone reste bloqué sur une console invisible avec le son */
+   setTimeout(()=>{if(!pcOpen)return;pcPose();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(pcOpen&&pcAttend){const a=pcAttend;pcAttend=0;if(a===pcInserted)pcDansConsole(a)}}))},560)},initial===true?500:180);
  }else{
-  pcOpen=false;stage.classList.remove("is-open");pcGamePost({t:"visible",v:false});
+  pcOpen=false;stage.classList.remove("is-open","pose");pcGamePost({t:"visible",v:false});
  }
 }
+/* console ouverte : plus aucune animation dessus, et on oblige le téléphone à la redessiner */
+function pcPose(){
+ const st=$("pcStage"),o=$("pcOpen");if(!st||!o||!pcOpen)return;
+ pcLayout();st.classList.add("pose");
+ o.style.transform="translateZ(0)";requestAnimationFrame(()=>requestAnimationFrame(()=>{o.style.transform=""}));
+}
+["orientationchange","resize","pageshow"].forEach(e=>window.addEventListener(e,()=>[400,1200,3000].forEach(t=>setTimeout(pcPose,t))));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(pcPose,200)});
 function openConsoleExperience(){
  const section=$("console"),stage=$("pcStage");
  const already=section.classList.contains("console-fullscreen");
  section.classList.add("console-fullscreen");
  document.body.classList.add("console-experience-active");
- if(!already){pcOpen=false;stage.classList.remove("is-open","dragging","hover");}
+ if(!already){pcOpen=false;stage.classList.remove("is-open","pose","dragging","hover");}
  try{
   if(!document.fullscreenElement&&section.requestFullscreen){const r=section.requestFullscreen();if(r&&r.catch)r.catch(()=>{});}
  }catch(e){}
@@ -546,7 +556,7 @@ function startGame(id){
  if(realGame(id)){ // le jeu s’affiche DANS l’écran de la console : croix = déplacement, A = remonter / démarrer
   $("nowPlaying").textContent=g.name+" en cours.";
   const f=$("pcGame");f.src="games/"+NB_GAMES[id]+"/index.html?console=1"+(window.NB&&NB.legend?"&legend=1":"");f.style.display="block";
-  f.classList.toggle("demi",id===28&&f.offsetWidth<620);
+  f.onload=()=>{setTimeout(pcPose,60);setTimeout(pcPose,1500)};f.classList.toggle("demi",id===28&&f.offsetWidth<620);
   if(PC_DEUX[id]){pcLourd(id);if(id!==25)toast(PC_DEUX[id])}
  }else{
   $("nowPlaying").textContent=g.name+" — mini-jeu de démonstration.";
