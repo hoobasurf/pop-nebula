@@ -40,7 +40,7 @@ const card=()=>'<div class="sn"><div class="sn-rays"></div><div class="sn-halo">
  +'<img class="sn-o sn-plane" src="img/avion.webp" alt=""><img class="sn-o sn-heli" src="img/helico.webp" alt=""><img class="sn-o sn-car" src="img/voiture.webp" alt=""><img class="sn-o sn-chest" src="img/coffre.webp" alt="">'
  +[[88,50,0,20],[78,46,.8,15],[97,56,1.5,14],[70,38,2.1,12]].map(p=>'<em class="sn-coin" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[3]*.36+'%;animation-delay:-'+p[2]+'s"></em>').join("")
  +'<b class="sn-fire" role="img" aria-label="Ultime"></b>'+[[12,14,0],[50,10,1.3],[95,48,2.2],[30,90,1.8]].map(p=>'<s class="sn-st" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:-'+p[2]+'s"></s>').join("")+'</div></div>';
-o.card=()=>o.lite()?'<div class="sn sn-lite"><img src="../../assets/carts/cart-025.svg" alt="Ultime" style="width:100%;display:block"></div>':card();
+o.card=()=>window.VITE&&!(window.PN&&PN.consoleMode)?'<div class="sn sn-lite"><img src="img/cartouche-mini.webp?v=1" alt="Ultimate Race, cartouche Ultime" style="width:100%;display:block"></div>':o.lite()?'<div class="sn sn-lite"><img src="../../assets/carts/cart-025.svg" alt="Ultime" style="width:100%;display:block"></div>':card();
 const css=document.createElement("style");css.textContent=`
 .snM{display:flex;flex-direction:column;align-items:center;gap:10px}.snL{width:min(62vw,250px)}.snR{display:flex;flex-direction:column;gap:9px;align-items:center}.snM h1{display:none}
 @media(orientation:landscape){.snM{flex-direction:row;gap:7vw}.snL{width:min(30vw,58vh)}.snM h1{display:block}}
