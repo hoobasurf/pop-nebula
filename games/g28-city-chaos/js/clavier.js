@@ -25,7 +25,7 @@ const cx=document.getElementById("cv").getContext("2d"),mem=new Map(),tr=t=>{if(
 const MV={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",KeyW:"up",KeyS:"down",KeyA:"left",KeyD:"right",Numpad8:"up",Numpad2:"down",Numpad5:"down",Numpad4:"left",Numpad6:"right"},dn={};let clim=0;
 const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||""),fly=()=>G.veh>=5,menu=()=>{const m=q("#dlOv");return m&&m.style.display==="flex"};
 const arrows=()=>{const i=q("#jy").querySelectorAll("i");["left","right","down","up"].forEach((d,n)=>i[n].classList.toggle("h",!!dn[d]))};
-const up=v=>{if(G.chaos){dn.up=v;if(!v)clearInterval(clim),clim=0;else if(!clim){const f=()=>{if(PN.running&&!G.menu&&G.chaos&&fly())btn("A")};f();clim=setInterval(f,220)}}else K.up=dn.up=v};
+const up=v=>{if(window.MONDE&&MONDE.ici&&fly()||!v&&FS.ky){dn.up=v;FS.ky=v?1:0;return}if(G.chaos){dn.up=v;if(!v)clearInterval(clim),clim=0;else if(!clim){const f=()=>{if(PN.running&&!G.menu&&G.chaos&&fly())btn("A")};f();clim=setInterval(f,220)}}else K.up=dn.up=v};
 const stop=()=>{clearInterval(clim);clim=0;for(const d in dn){dn[d]=0}K.up=K.down=K.left=K.right=0;arrows()};
 addEventListener("keydown",e=>{if(e.ctrlKey&&e.code!=="ControlLeft"&&e.code!=="ControlRight"||e.metaKey)return;const c=e.code;
  if(typing(e)){if(c!=="Enter"&&c!=="NumpadEnter")e.stopImmediatePropagation();else if(e.target.id==="dI"){e.stopImmediatePropagation();const j=q("#dJ");if(j&&!e.repeat)j.click()}return}
