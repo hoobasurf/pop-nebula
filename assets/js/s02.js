@@ -477,7 +477,7 @@ async function shareCart(id,g,r,gold){
 window.shareCart=shareCart;
 function stageSync(){
  const open=$("pcOpen");if(!open)return;let l=open.querySelector(".nb-slots");if(!l){l=document.createElement("div");l.className="nb-slots";open.appendChild(l)}
- const p=S().player;l.innerHTML=slotsHTML(p.sticker_slots);const im=open.querySelector("img");if(im)im.style.cssText=skImg(p.console_skin);open.className=open.className.replace(/ ?\b(sko|sko-\S+|ska-\S+)\b/g,"").trim()+skO(p.console_skin);const sv=skV(p.console_skin);if(sv)open.setAttribute("style",(open.getAttribute("style")||"").replace(/--(h|g|f|ad):[^;]*;?/g,"")+sv.slice(8,-1));else open.style.cssText=open.style.cssText.replace(/--(h|g|f|ad):[^;]*;?/g,"");document.querySelectorAll("#pcClosed .pc-half img").forEach(i=>i.style.cssText=skinCss(p.console_skin));
+ const p=S().player;l.innerHTML=slotsHTML(p.sticker_slots);const im=open.querySelector("img");if(im)im.style.cssText=skImg(p.console_skin);/* on retire les classes de skin une par une : l'ancien remplacement coupait « pc-open » en « pc-open-or » et la console disparaissait */open.className=["pc-open"].concat(open.className.split(/\s+/).filter(c=>c&&c!=="pc-open"&&!/^(pc-open-.*|sko|sko-.*|ska-.*)$/.test(c))).join(" ")+skO(p.console_skin);const sv=skV(p.console_skin);if(sv)open.setAttribute("style",(open.getAttribute("style")||"").replace(/--(h|g|f|ad):[^;]*;?/g,"")+sv.slice(8,-1));else open.style.cssText=open.style.cssText.replace(/--(h|g|f|ad):[^;]*;?/g,"");document.querySelectorAll("#pcClosed .pc-half img").forEach(i=>i.style.cssText=skinCss(p.console_skin));
 }
 
 /* ---------- boîtes ---------- */
