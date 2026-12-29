@@ -37,6 +37,7 @@ o.update=dt=>{if(o.cool>0)o.cool-=dt;if(o.ammo<3&&(o.rel+=dt)>3){o.rel=0;o.ammo+
  if(o.safe>0)o.safe-=dt;if(o.fall>0){o.fall-=dt;car.vx*=.8;car.vz*=.8;if(o.fall<=0){CH.setVeh(2);G.alt=6;o.safe=2;CH.toastMsg("Un hélico te repêche !","#7ff4ff")}}else if(!Q)o.safe=.9};
 o.safe=.9;
 const fogOff=()=>{fg=0;if(save){scene.fog.near=save.n;scene.fog.far=save.f;scene.fog.color=save.c;scene.background=save.b;skyDome.visible=save.s;clouds.forEach(c=>c.visible=true);save=null}};
+o.brume=()=>fg;
 o.place=dt=>{const S=e=>CH.ev===e&&CH.evOn;
  booms.forEach(b=>{if(b.t>=1.1){b.g.visible=false;return}b.t+=dt;const k=Math.min(1,b.t/.45),e=1-(1-k)*(1-k);b.a.scale.setScalar(2+e*12);b.b.scale.setScalar(1+e*7);b.a.material.opacity=.9*Math.max(0,1-b.t/.7);b.b.material.opacity=.95*Math.max(0,1-b.t/.4);b.r.scale.set(3+e*18,1,3+e*18);b.r.material.opacity=.8*Math.max(0,1-b.t/.6);b.d.forEach(q=>{q.q.position.set(Math.cos(q.a)*q.v*b.t,Math.max(0,q.u*b.t-32*b.t*b.t),Math.sin(q.a)*q.v*b.t);q.q.rotation.x+=dt*8})});
  craters.forEach(c=>{if(c.t>0){c.t-=dt;if(c.t<=0)c.m.visible=false}});
