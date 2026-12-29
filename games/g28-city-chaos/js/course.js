@@ -81,17 +81,17 @@ function pose(p){const q=rep(p.d),w=sur(q,p.lat||0,HV);p.q=q;p.x=w[0]+CX;p.y=w[1
 /* ---- mon vaisseau : il colle à la route, même la tête en bas ---- */
 function rail(dt,mx){const c=M.crs,go=c.go;let q=rep(R.s),x=R.x;if(go&&c.stun<=0){R.vx+=(mx*92-R.vx)*Math.min(1,dt*7)}else R.vx*=1-Math.min(1,dt*4);
  const t=G.boostT>0,vm=!go?0:c.stun>0?130:R.fin?170:t?565:380;R.v+=(vm-R.v)*Math.min(1,dt*(vm<R.v?1.7:t?3:1.15));R.st=(R.st||0)+(mx-(R.st||0))*Math.min(1,dt*8);
- if(R.fin)R.vx=-R.x*1.2;x+=R.vx*dt-cl(q.c*R.v*R.v*.085,-46,46)*dt*(R.fin?0:1);const B=W-8;if(Math.abs(x)>B){x=Math.sign(x)*B;if(R.vx*x>0)R.vx*=.2;R.v-=R.v*Math.min(1,dt*(R.v>270?1.15:0));if(go&&!R.fin&&performance.now()-(R.fr||0)>420){R.fr=performance.now();sfx("hit");shake=Math.max(shake,.25)}R.bo=.25}else if(R.bo>0)R.bo-=dt;
+ if(R.fin)R.vx=-R.x*1.2;x+=R.vx*dt-cl(q.c*R.v*R.v*.085,-46,46)*dt*(R.fin?0:1);const B=W-8;if(Math.abs(x)>B){x=Math.sign(x)*B;if(R.vx*x>0)R.vx*=.2;R.v-=R.v*Math.min(1,dt*(R.v>270?1.15:0));if(go&&!R.fin&&!(R.bo>0)){sfx("bord");shake=Math.max(shake,.15)}R.bo=.6}else if(R.bo>0)R.bo-=dt;
  const s0=R.s;R.s+=R.v*dt;const tr=((R.s%LONG)+LONG)%LONG,t0=((s0%LONG)+LONG)%LONG;if(go&&!R.fin)PADS.forEach(p=>{if(t0<=p.d&&tr>p.d&&tr-t0<200&&Math.abs(x-p.x)<17){G.boostT=Math.max(G.boostT,1.25);G.nitro=Math.min(100,G.nitro+18);G.score+=2;sfx("turbo")}});
  /* on se pousse entre vaisseaux, sans se bloquer */
- if(go&&!R.fin)P.forEach(p=>{if(p.parti)return;const dd=p.d-R.s,dl=p.lat-x;if(Math.abs(dd)<15&&Math.abs(dl)<14){const k=dl>0?-1:1;x+=k*40*dt;R.vx+=k*60*dt;if(p.bot)p.lat-=k*40*dt;if(!(R.ch>performance.now())){R.ch=performance.now()+500;sfx("hit")}}});
+ if(go&&!R.fin)P.forEach(p=>{if(p.parti)return;const dd=p.d-R.s,dl=p.lat-x;if(Math.abs(dd)<15&&Math.abs(dl)<14){const k=dl>0?-1:1;x+=k*40*dt;R.vx+=k*60*dt;if(p.bot)p.lat-=k*40*dt;if(!(R.ch>performance.now())){R.ch=performance.now()+900;sfx("pousse")}}});
  R.x=cl(x,-B,B);q=rep(R.s);R.q=q;R.h=Math.sin(performance.now()/420)*.35;const w=sur(q,R.x,HV+R.h);return{x:w[0]+CX,y:w[1],z:w[2]+CZ,a:Math.atan2(q.t[0],q.t[2]),p:Math.asin(cl(q.t[1],-1,1)),v:R.v}}
 /* la caméra roule sur la route, derrière moi : le monde bascule dans les loopings */
 let MM=null,V=null;const QX=(g,q,tz,ty)=>{MM=MM||new cam.matrix.constructor();V=V||cam.position.constructor;MM.makeBasis(new V(-q.g[0],-q.g[1],-q.g[2]),new V(...q.u),new V(...q.t));g.quaternion.setFromRotationMatrix(MM);if(ty)g.rotateY(ty);if(tz)g.rotateZ(tz)};
 function camera(dt){if(!R||!R.q)return;const q=R.q,g=G.veh===6?planeG:heliG,w=sur(q,R.x,HV+R.h);g.position.set(w[0]+CX,w[1],w[2]+CZ);QX(g,q,(R.st||0)*.5+(R.rl>0?R.rl*9:0),-(R.st||0)*.16);const n=sur(q,R.x,.7);ombre.position.set(...n);QX(ombre,q);ombre.scale.set(34,1,40);ombre.material.opacity=.55+.25*(G.boostT>0?1:0);
  const L=30+R.v*.012+(G.boostT>0?5:0),b=rep(R.s-L),f=rep(R.s+34);R.cx=R.cx==null?R.x:R.cx+(R.x-R.cx)*Math.min(1,dt*6);const c=sur(b,R.cx*.86,HV+10.5),l=sur(f,R.cx*.8,5);let u=uni(v3(b.u,q.u,1));R.up=R.up?uni(v3(R.up.map(v=>v*(1-Math.min(1,dt*14))),u,Math.min(1,dt*14))):u;const j=shake>0?(Math.random()-.5)*shake*3:0;cam.up.set(...R.up);cam.position.set(c[0]+CX+j,c[1]+j,c[2]+CZ);cam.lookAt(l[0]+CX,l[1],l[2]+CZ);camYaw=car.a;const fo=(G.boostT>0?84:70)+(PN.fov||0);cam.fov+=(fo-cam.fov)*Math.min(1,dt*3);cam.updateProjectionMatrix()}
 const touche=(p,par)=>{p.stun=1.6;p.rl=1.6;if(par)CH.toastMsg("TOUCHÉ ! "+p.n+" ralentit","#7dff6a");G.score+=5};
-const recu=()=>{if(M.crs&&M.crs.stun<=0&&!R.fin&&M.crs.go){M.crs.stun=1.1;R.rl=1.1;shake=.6;sfx("hit");CH.toastMsg("TU ES TOUCHÉ !","#ff6a5a")}};
+const recu=()=>{if(M.crs&&M.crs.stun<=0&&!R.fin&&M.crs.go){M.crs.stun=1.1;R.rl=1.1;shake=.6;sfx("touche");CH.toastMsg("TU ES TOUCHÉ !","#ff6a5a")}};
 const toi={r:12,maj:c=>{c.x=car.x;c.y=G.alt;c.z=car.z},touche:()=>{if(Math.abs((M.manche()[0]))>.55&&Math.random()<.75){CH.toastMsg("ESQUIVÉ !","#7dff6a");return}recu()}};
 const menace=p=>{if(R.al)return;toi.maj(toi);M.trait(p.x,p.y,p.z,[0,0,1],760,toi,"#ff4a3a",1);R.al=1.4;sfx("missile")};
 M.rivaux=()=>R&&M.crs&&!R.fin?P.filter(p=>!p.parti).map(p=>{p.touche=()=>{if(p.reel)emet({t:"hit",a:p.id});touche(p,1)};return p}):[];
