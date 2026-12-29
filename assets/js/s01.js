@@ -520,7 +520,7 @@ function pcGamePost(msg){const f=$("pcGame");if(f&&f.contentWindow){try{const w=
 /* ---------- jeux jouables dans la console ou en plein écran (leur propre page) ---------- */
 const PC_DEUX={25:"◀ ▶ tourner · A nitro · B pouvoir · X véhicule",27:"A épée · B pouvoir · X changer · Y carte",28:"A sauter · B pouvoir · Y vue du ciel"};
 let pcMode="",pcAttend=0;
-function pcPlein(id){if(window.nbTrack)nbTrack("play");location.href="games/"+NB_GAMES[id]+"/index.html?pop=1"+(id===25&&state.inventory[25]?"&own=1":"")}
+function pcPlein(id){try{stopMiniGame()}catch(e){}if(window.nbTrack)nbTrack("play");location.href="games/"+NB_GAMES[id]+"/index.html?pop=1"+(id===25&&state.inventory[25]?"&own=1":"")}
 function pcDansConsole(id){
  const av=$("nbAv");if(av)av.hidden=true;try{sessionStorage.removeItem("nbAvR")}catch(e){}/* sinon la page Grandes aventures reste par-dessus la console */
  if($("console")&&!$("console").classList.contains("active"))go("console");

@@ -1,9 +1,9 @@
 "use strict";
 /* L'ENTRÉE : la cartouche arrive de loin, s'écrase sur l'écran, la vitre casse, puis la cartouche va se ranger en haut du menu.
    On attend un toucher : c'est la seule façon d'avoir le bruit sur iPhone. */
-(()=>{const rideau=()=>{const e=document.getElementById("itC");if(e)e.remove()};const Q=new URLSearchParams(location.search);let rep=null;try{rep=sessionStorage.getItem("ur_reprise")}catch(e){}
+(()=>{const rideau=()=>{const e=document.getElementById("itC");if(e)e.remove()};const Q=new URLSearchParams(location.search);let rep=null;try{rep=window.UR_REP||sessionStorage.getItem("ur_intro");sessionStorage.setItem("ur_intro","1")}catch(e){}/* une seule fois par visite, jamais après un plantage */
 if(!window.VITE||PN.consoleMode||rep||Q.get("appel")||Q.has("live")||Q.has("d")||Q.get("sans")==="1"||matchMedia("(prefers-reduced-motion:reduce)").matches){rideau();return}
-const cv=document.createElement("canvas"),D=Math.min(2,devicePixelRatio||1);cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:200;touch-action:none;background:#07020f";document.body.appendChild(cv);setTimeout(rideau,60);const x=cv.getContext("2d");let W,H,C;const taille=()=>{W=cv.width=Math.round(innerWidth*D);H=cv.height=Math.round(innerHeight*D);C=[W/2,H*.47]};taille();
+const cv=document.createElement("canvas"),D=Math.min(1.5,devicePixelRatio||1);cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:200;touch-action:none;background:#07020f";document.body.appendChild(cv);setTimeout(rideau,60);const x=cv.getContext("2d");let W,H,C;const taille=()=>{W=cv.width=Math.round(innerWidth*D);H=cv.height=Math.round(innerHeight*D);C=[W/2,H*.47]};taille();
 const im=u=>{const i=new Image();i.src=u;return i},fond=im("img/v-course.webp?v=4"),car=im("img/cartouche-ultime.webp?v=1"),pret=i=>i.complete&&i.naturalWidth>0;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
 /* bruits : le premier toucher les autorise */
@@ -16,7 +16,7 @@ function peinsFond(c,z){const i=fond,k=Math.max(W/i.naturalWidth,H/i.naturalHeig
 const LC=()=>Math.min(W*.96,H*.62*car.naturalWidth/car.naturalHeight);
 function carte(px,py,l,a,rz,om){const h=l*car.naturalHeight/car.naturalWidth,s=Math.cos(a),ep=Math.abs(Math.sin(a))*l*.07;x.save();x.translate(px,py);x.rotate(rz||0);if(ep>1){x.fillStyle="#1b0d48";x.fillRect(-Math.abs(s)*l*.36-ep,-h*.42,Math.abs(s)*l*.72+ep*2,h*.84);x.fillStyle="#ff3f9a";x.fillRect((s>0?1:-1)*(Math.abs(s)*l*.36)+(s>0?0:-ep),-h*.42,ep,h*.84)}x.scale(Math.max(.02,Math.abs(s)),1);x.drawImage(car,-l/2,-h/2,l,h);x.restore()}
 const T1=.8,T2=1.95,T3=.85;let t0=0,ph=0,tm=performance.now(),vite=0,choc=0,but=null;
-const fini=()=>{cv.remove();document.body.classList.remove("itr");removeEventListener("resize",taille);if(ac)setTimeout(()=>{try{ac.close()}catch(e){}},2500)};document.body.classList.add("itr");
+const fini=()=>{cv.remove();cv.width=cv.height=0;if(scene){scene.width=scene.height=0;scene=null}ec=[];document.body.classList.remove("itr");removeEventListener("resize",taille);if(ac)setTimeout(()=>{try{ac.close()}catch(e){}},2500)};document.body.classList.add("itr");
 const st=document.createElement("style");st.textContent="body.itr #dlOv .snL{opacity:0}body.itr #pcI{visibility:hidden}";document.head.appendChild(st);
 let go=0;const touche=e=>{e.preventDefault&&e.cancelable&&e.preventDefault();if(go){if(ph>=2)vite=1;return}if(!(pret(fond)&&pret(car)))return;go=1;const part=()=>{if(go===1){go=2;t0=performance.now();bruit("arrive",.7)}};try{if(ac&&ac.state!=="running"){ac.resume().then(part,part);setTimeout(part,250)}else part()}catch(q){part()}};
 ["touchend","click"].forEach(n=>cv.addEventListener(n,touche));
@@ -24,7 +24,9 @@ function casse(k){/* la vitre fendue : morceaux un peu décalés, reflets et tra
  ec.forEach(e=>{if(e.d>k)return;x.save();x.beginPath();e.q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.clip();x.drawImage(scene,e.dx,e.dy);if(e.cl>.55){x.fillStyle="rgba(255,255,255,"+(e.cl-.5)*.34+")";x.fillRect(0,0,W,H)}x.restore()});
  traits(k,1)}
 function traits(k,al){x.save();x.globalAlpha=al;x.lineJoin="round";[["rgba(7,2,15,.6)",4*D,1.6*D],["rgba(240,248,255,.96)",2*D,0]].forEach(s=>{x.strokeStyle=s[0];x.lineWidth=s[1];x.beginPath();ec.forEach(e=>{if(e.d>k)return;e.q.forEach((p,i)=>i?x.lineTo(p[0]+s[2],p[1]+s[2]):x.moveTo(p[0]+s[2],p[1]+s[2]));x.closePath()});FI.forEach(f=>{if(f.d>k)return;f.L.forEach((p,i)=>i?x.lineTo(p[0]+s[2],p[1]+s[2]):x.moveTo(p[0]+s[2],p[1]+s[2]))});x.stroke()});x.restore()}
-function eclats(){scene.g=ec.map(e=>{const xs=e.q.map(p=>p[0]),ys=e.q.map(p=>p[1]),a=Math.max(-20,Math.floor(Math.min(...xs))),b=Math.max(-20,Math.floor(Math.min(...ys))),w=Math.min(W+20,Math.ceil(Math.max(...xs)))-a,h=Math.min(H+20,Math.ceil(Math.max(...ys)))-b;if(w<2||h<2)return null;const c=document.createElement("canvas");c.width=w;c.height=h;const y=c.getContext("2d");y.beginPath();e.q.forEach((p,i)=>i?y.lineTo(p[0]-a,p[1]-b):y.moveTo(p[0]-a,p[1]-b));y.closePath();y.save();y.clip();y.drawImage(scene,-a,-b);if(e.cl>.5){y.fillStyle="rgba(255,255,255,.16)";y.fillRect(0,0,w,h)}y.restore();y.strokeStyle="rgba(235,245,255,.95)";y.lineWidth=1.6*D;y.stroke();return{c,x:a+w/2,y:b+h/2,e}}).filter(Boolean)}
+function eclats(){/* aucun morceau n'a sa propre image : on découpe la même image à chaque fois, sinon la mémoire du téléphone sature */
+ scene.g=ec.map(e=>{const xs=e.q.map(p=>p[0]),ys=e.q.map(p=>p[1]),a=Math.max(0,Math.floor(Math.min(...xs))),b=Math.max(0,Math.floor(Math.min(...ys))),w=Math.min(W,Math.ceil(Math.max(...xs)))-a,h=Math.min(H,Math.ceil(Math.max(...ys)))-b;if(w<2||h<2)return null;return{a,b,w,h,x:a+w/2,y:b+h/2,e}}).filter(Boolean)}
+const eclat=g=>{const e=g.e;x.beginPath();e.q.forEach((p,i)=>i?x.lineTo(p[0]-g.x,p[1]-g.y):x.moveTo(p[0]-g.x,p[1]-g.y));x.closePath();x.save();x.clip();x.drawImage(scene,g.a,g.b,g.w,g.h,-g.w/2,-g.h/2,g.w,g.h);if(e.cl>.5){x.fillStyle="rgba(255,255,255,.16)";x.fillRect(-g.w/2,-g.h/2,g.w,g.h)}x.restore();x.strokeStyle="rgba(235,245,255,.95)";x.lineWidth=1.6*D;x.stroke()};
 function image(n){if(!cv.isConnected)return;requestAnimationFrame(image);
  if(ph===0){if(!(pret(fond)&&pret(car))){if(n-tm>6000){fini();return}x.fillStyle="#07020f";x.fillRect(0,0,W,H);x.fillStyle="#ffcf3f";x.fillRect(W*.3,H*.5,W*.4*((n-tm)%1200)/1200,3*D);return}
   /* attente : la cartouche flotte au loin et on invite à toucher */
@@ -37,7 +39,7 @@ function image(n){if(!cv.isConnected)return;requestAnimationFrame(image);
   /* un reflet passe sur la cartouche */
   x.restore();if(t<.32){x.fillStyle="rgba(255,255,255,"+Math.pow(1-t/.32,2)*.95+")";x.fillRect(0,0,W,H)}
   if(t>T2||vite&&t>.55){eclats();ph=3;t0=n;bruit("eclats",.95);const b=document.querySelector("#dlOv .snL img");but=b&&b.offsetWidth?b.getBoundingClientRect():null;cv.style.background="transparent"}return}
- x.clearRect(0,0,W,H);const p=cl(t/T3,0,1);scene.g.forEach(g=>{const e=g.e,q=t-e.t;let X=g.x+e.dx,Y=g.y+e.dy,r=0,z=1;if(q>0){X+=(e.n[0]*.25+e.vx)*W*q;Y+=(e.n[1]*.12)*H*q+H*1.9*q*q;r=e.vr*q;z=1+q*.5}if(Y-g.c.height>H*1.1)return;x.save();x.translate(X,Y);x.rotate(r);x.scale(z,z*(q>0?Math.max(.15,Math.cos(e.vr*q*1.4)):1));x.drawImage(g.c,-g.c.width/2,-g.c.height/2);x.restore()});
+ x.clearRect(0,0,W,H);const p=cl(t/T3,0,1);scene.g.forEach(g=>{const e=g.e,q=t-e.t;let X=g.x+e.dx,Y=g.y+e.dy,r=0,z=1;if(q>0){X+=(e.n[0]*.25+e.vx)*W*q;Y+=(e.n[1]*.12)*H*q+H*1.9*q*q;r=e.vr*q;z=1+q*.5}if(Y-g.h>H*1.1)return;x.save();x.translate(X,Y);x.rotate(r);x.scale(z,z*(q>0?Math.max(.15,Math.cos(e.vr*q*1.4)):1));eclat(g);x.restore()});
  const q=cl((t-.10)/.55,0,1),e=q*q*(3-2*q),l=LC(),bx=but?(but.left+but.width/2)*D:W*.88,by=but?(but.top+but.height/2)*D:H*.06,bl=but?but.width*D:W*.16;carte(C[0]+(bx-C[0])*e,C[1]+(by-C[1])*e-Math.sin(q*3.14)*H*.05,l+(bl-l)*e,q<1?e*6.2832:0,-.05*(1-e)+.087*e);
  if(p>=1&&t>1)fini()}
 addEventListener("resize",taille);requestAnimationFrame(image)})();
