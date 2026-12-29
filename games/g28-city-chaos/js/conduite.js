@@ -30,23 +30,29 @@ function collideB(){for(const b of builds){if(G.veh>=5&&(G.alt||0)>=b.h-.1)conti
   if(m===dx0){car.x=b.x0-2;car.vx=-Math.abs(car.vx)*.3}else if(m===dx1){car.x=b.x1+2;car.vx=Math.abs(car.vx)*.3}else if(m===dz0){car.z=b.z0-2;car.vz=-Math.abs(car.vz)*.3}else{car.z=b.z1+2;car.vz=Math.abs(car.vz)*.3}
   const sp=Math.hypot(car.vx,car.vz);if(sp>14&&G.veh!==3&&G.crash<=0){G.crash=.5;shake=.45;G.t=Math.max(0,G.t-1);try{PNM.sfx("stomp")}catch(e){}}car.vx*=.7;car.vz*=.7;G.combo=0}}
   for(const q of islands){const dx=car.x-q.x,dz=car.z-q.z,d=Math.hypot(dx,dz),R=q.r+1.8;if(d<R&&d>0){const nx=dx/d,nz=dz/d;car.x=q.x+nx*R;car.z=q.z+nz*R;const vn=car.vx*nx+car.vz*nz;if(vn<0){car.vx-=vn*nx*1.3;car.vz-=vn*nz*1.3}car.vx*=.9;car.vz*=.9}}
-  const l=2300;if(Math.abs(car.x)>l){car.x=Math.sign(car.x)*l;car.vx*=-.3}if(Math.abs(car.z)>l){car.z=Math.sign(car.z)*l;car.vz*=-.3}}
+  const l=VITE?1e5:2300;if(Math.abs(car.x)>l){car.x=Math.sign(car.x)*l;car.vx*=-.3}if(Math.abs(car.z)>l){car.z=Math.sign(car.z)*l;car.vz*=-.3}}
+/* coincé contre un mur : la voiture se tourne toute seule vers la rue la plus proche */
+function degage(k,st,dt){if(G.veh>1||st||!k.up||CH.stun>0){G.blk=0;G.deg=null;return}G.blkT=Math.hypot(car.vx,car.vz)<7?(G.blkT||0)+dt:0;if(G.blkT>2.6){G.blkT=0;G.deg=null;const p=v=>RL.reduce((a,r)=>Math.abs(r*CELL-v)<Math.abs(a-v)?r*CELL:a,1e9),x=p(car.x),z=p(car.z);if(Math.abs(x-car.x)<Math.abs(z-car.z)){car.x=x;car.a=Math.cos(car.a)>=0?0:Math.PI}else{car.z=z;car.a=Math.sin(car.a)>=0?Math.PI/2:-Math.PI/2}return}
+ if(G.deg==null){G.blk=Math.hypot(car.vx,car.vz)<8?(G.blk||0)+dt:0;if(G.blk<.28)return;G.blk=0;
+  const libre=a=>[5,10,17,26].every(q=>{const x=car.x+Math.sin(a)*q,z=car.z+Math.cos(a)*q;return onLand(x,z)&&!builds.some(b=>b.h>CH.y+.6&&x>b.x0-2&&x<b.x1+2&&z>b.z0-2&&z<b.z1+2)}),d=a=>Math.abs(Math.atan2(Math.sin(a-car.a),Math.cos(a-car.a)));
+  const L=[];for(let i=0;i<16;i++){const a=i*Math.PI/8;if(libre(a))L.push(a)}L.sort((a,b)=>d(a)-d(b)+((a%(Math.PI/2)>.01)-(b%(Math.PI/2)>.01))*.25);G.deg=L.length?L[0]:car.a+Math.PI}
+ const e=Math.atan2(Math.sin(G.deg-car.a),Math.cos(G.deg-car.a));car.a+=Math.sign(e)*Math.min(Math.abs(e),6*dt);if(Math.abs(e)<.06)G.deg=null}
 function update(dt){
  if(G.over||G.menu)return;const k=G.chaos?CH.keys():PN.keys;if(G.chaos){if(CH.update(dt))return}else if(!G.free)G.t-=dt;else G.t=9999;if(G.msgT>0)G.msgT-=dt;if(G.crash>0)G.crash-=dt;if(G.phase)G.fareT=(G.fareT||0)+dt;if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0}
  if(G.t<=0){G.t=0;G.over=true;PN.score=Math.floor(G.score);if(G.mode){net.send({t:"d",s:Math.floor(G.score)});const me=Math.floor(G.score),ot=G.otherSc;PN.score=0;PN.over((me>ot?"VICTOIRE !":me<ot?"DÉFAITE…":"ÉGALITÉ")+" Toi "+me+" – Ami "+ot)}else if(G.ai){const me=Math.floor(G.score),ot=Math.floor(G.aiSc||0);PN.over((me>ot?"VICTOIRE !":me<ot?"DÉFAITE…":"ÉGALITÉ")+" Toi "+me+" – Ordinateur "+ot)}else PN.over("Temps écoulé ! Livraisons : "+G.deliv);return}
  const fx=Math.sin(car.a),fz=Math.cos(car.a);let fv=car.vx*fx+car.vz*fz,lv=car.vx*fz-car.vz*fx;
  const V=VEH[G.veh],sc=G.veh===2,boost=G.boostT>0;if(boost)G.boostT-=dt;const top=G.chaos?CH.top(boost):boost?(sc?36:G.veh===3?28:58):V.top;
- const airC=G.veh>=5,gas=airC?1:(k.up?1:0),brk=airC?0:(k.down?1:0);if(airC&&(k.up||k.down))G.altT=Math.max(0,Math.min(560,(G.altT||0)+(k.up?1:-1)*50*dt));if(G.chaos&&airC)CH.lookout();
+ const airC=G.veh>=5,gas=airC?(G.zen&&G.veh===5&&FS.on&&!FS.pc&&!FS.tou?0:1):(k.up?1:0),brk=airC?0:(k.down?1:0);if(airC&&(k.up||k.down))G.altT=Math.max(0,Math.min(560,(G.altT||0)+(k.up?1:-1)*50*dt));if(G.chaos&&airC)CH.lookout();
  if(gas){fv+=(boost?70:V.acc)*dt}else if(brk){fv-=(fv>0?80:30)*dt}else fv*=Math.pow(G.veh===3?.002:.55,dt);
  if(G.veh===6&&(G.alt||0)>3&&!brk)fv=Math.max(fv,40);fv=Math.max(G.veh===6?0:-18,Math.min(top,fv));if(fv>top-4&&!boost)fv-=20*dt;
  if(G.veh===3&&G.chute&&!brk)fv=Math.max(fv,13);
- const st=((k.right?1:0)-(k.left?1:0))*(PN.an||1);car.steer+=(st-car.steer)*Math.min(1,dt*(G.chaos?7:10));if(G.chaos)CH.assist(st,dt);
+ const st=((k.right?1:0)-(k.left?1:0))*(PN.an||1);car.steer+=(st-car.steer)*Math.min(1,dt*(VITE?16:G.chaos?7:10));if(G.chaos)CH.assist(st,dt);
  const sp=Math.abs(fv);car.a-=car.steer*((G.chaos?2.15:V.turn)*Math.min(1,(G.veh===3||G.veh===5)?1:sp/16)*(G.veh===3?1:Math.max(.85,1-sp/320)))*((fv>=0||G.veh>=5)?1:-1)*dt*(G.driftT>0?1.35:1);
  if(G.driftT>0)G.driftT-=dt;
  const grip=G.driftT>0?1.6:9;lv*=Math.exp(-grip*dt);
  const nfx=Math.sin(car.a),nfz=Math.cos(car.a);car.vx=nfx*fv+nfz*lv;car.vz=nfz*fv-nfx*lv;
  if(sc){if(G.z>0||G.vy>0){G.vy-=38*dt;G.z+=G.vy*dt;G.spin+=st*9*dt;if(G.z<=0){G.z=0;if(Math.abs(G.spin)>5.5){const n=Math.round(Math.abs(G.spin)/6.28)||1,g=40*n;G.score+=g;PN.score=Math.floor(G.score);G.nitro=Math.min(100,G.nitro+15);say("TRICK ! +"+g,1.6);try{PNM.sfx("life")}catch(e){}}G.spin=0;G.vy=0}}}else if(G.veh!==3){G.z=0;G.spin=0}
- const px0=car.x,pz0=car.z;car.x+=car.vx*dt;car.z+=car.vz*dt;car.v=Math.hypot(car.vx,car.vz);collideB();
+ const px0=car.x,pz0=car.z;car.x+=car.vx*dt;car.z+=car.vz*dt;car.v=Math.hypot(car.vx,car.vz);collideB();if(VITE&&G.chaos)degage(k,st,dt);
  if(G.veh===3){
   if(G.lift){const l=G.lift;l.t+=dt/1.5;const e=Math.min(1,l.t),k=e*e*(3-2*e);car.x=l.x0+(l.x1-l.x0)*k;car.z=l.z0+(l.z1-l.z0)*k;G.z=l.h0+(l.h1-l.h0)*k;G.vy=0;car.vx=car.vz=0;car.v=0;if(e>=1){G.lift=null;G.liftLock=true}}
   else{const gh=groundH(car.x,car.z);

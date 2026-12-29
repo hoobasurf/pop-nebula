@@ -27,7 +27,7 @@ const hook=()=>{const k=document.querySelector("#dlOv #dK");if(!k||k.dataset.tu|
 const m0=window.showMenu;window.showMenu=function(){m0.apply(this,arguments);hook()};hook();
 /* consignes pendant la première partie */
 const h=document.createElement("div");h.id="tuH";document.body.appendChild(h);
-setInterval(()=>{let t="";if(guide&&PN.running&&!G.menu&&!G.over&&G.chaos&&!G.mode){const O=CH.obj;
+setInterval(()=>{let t="";if(guide&&!G.zen&&PN.running&&!G.menu&&!G.over&&G.chaos&&!G.mode){const O=CH.obj;
   if(CH.t>75)guide=false;else if(CH.ev||CH.stun>0)t="";else if(CH.t<4.5)t=(PC?"← → ":"◀ ▶ ")+X.t;
   else if(O)t=O.k==="race"?X.r:O.k==="gems"?X.g:!O.own?X.f:O.own==="me"?X.k:X.v((O.own.n||"").toUpperCase())}
  if(h.textContent!==t)h.textContent=t;h.style.display=t?"block":"none"},200);

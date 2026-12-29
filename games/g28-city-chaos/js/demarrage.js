@@ -9,8 +9,8 @@ function ovEl(){let e=document.getElementById("dlOv");if(!e){e=document.createEl
 function menuHTML(h){const e=ovEl();e.innerHTML='<div class="dlg2">'+h+'</div>';e.style.display="flex";return e}
 function hideMenu(){const e=document.getElementById("dlOv");if(e)e.style.display="none";G.menu=false}
 function showMenu(){G.menu=true;const t=SN.state();const e=menuHTML('<div class="snM"><div class="snL">'+SN.card()+'</div><div class="snR"><h1>ULTIMATE RACE</h1>'+SN.bar()+(t.lock?'<button id="dR" class="k2">REJOINDRE UN AMI</button>':'<button id="dK" class="k">'+(ARV.first()?'▶ JOUER':'JOUER SEUL')+'</button><button id="dD" class="k2">JOUER À DEUX</button>')+(ARV.first()?'<a href="../../index.html?regles=1" style="color:#ffe9b0;font:600 12px system-ui">Gratuit · Règles et mentions légales</a></div></div>':'<button id="dH" class="g">MES MAISONS · '+MZ.bank()+' €</button><button id="dS" class="g">VILLE LIBRE</button></div></div>'));SN.live(e);
- const $=q=>e.querySelector(q);if(!t.lock){$("#dK").onclick=()=>{ARV.track("play");SN.begin();G.mode=null;G.ai=false;hideMenu();CH.want=true;startRun()};$("#dD").onclick=()=>{ARV.track("play");SN.begin();duoMenu()}}else $("#dR").onclick=()=>duoMenu(true);
- if($("#dH"))$("#dH").onclick=()=>MZ.homes();if($("#dS"))$("#dS").onclick=()=>{G.mode=null;G.ai=false;hideMenu();startRun()}}
+ const $=q=>e.querySelector(q);if(!t.lock){$("#dK").onclick=()=>{ARV.track("play");SN.begin();G.mode=null;G.ai=false;G.zen=false;hideMenu();CH.want=true;startRun()};$("#dD").onclick=()=>{G.zen=false;ARV.track("play");SN.begin();duoMenu()}}else $("#dR").onclick=()=>duoMenu(true);
+ if($("#dH"))$("#dH").onclick=()=>MZ.homes();if($("#dS")){if(VITE)$("#dS").textContent="BALADE LIBRE";$("#dS").onclick=()=>{G.mode=null;G.ai=false;G.zen=VITE;if(VITE)CH.want=true;hideMenu();startRun()}}}
 function duoMenu(inv){inv=inv===true;const back=()=>{net.close();duoMenu(inv)},e=menuHTML('<h1>À DEUX</h1><p>'+(inv?'Entre le code de ton ami : lui a la cartouche, tu joues avec lui.':'Chacun sur son téléphone, même ville, même chaos.')+'</p><button id="dC" class="k"'+(inv?' style="display:none"':'')+'>CRÉER UNE SALLE</button><div><input id="dI" inputmode="numeric" maxlength="4" placeholder="Code"> <button id="dJ" style="min-width:120px">REJOINDRE</button></div><button class="g" id="dB">Retour</button>');
  const wait=(c,host,p)=>{const e2=menuHTML('<h1>'+(host?'Code : ':'Salle ')+c+'</h1><p id="dM">'+p+'</p><button class="g" id="dB">Annuler</button>');e2.querySelector("#dB").onclick=back;connect(c,host,t=>{const m=document.getElementById("dM");if(m)m.textContent=t})};
  e.querySelector("#dB").onclick=showMenu;e.querySelector("#dC").onclick=()=>wait(String(1000+Math.random()*9000|0),true,"Donne ce code à ton ami. En attente…");
@@ -19,7 +19,7 @@ function startRun(){G.menu=false;if(!PN.running){G.skip=true;PN.start();return}i
 function startRunSoon(){G.menu=false;if(okInit)resetGame();else G.pending=true}
 async function connect(code,host,say){
  let tj=0,seed=1+Math.random()*900|0;
- const go=sd=>{if(G.mode)return;G.ai=false;clearInterval(tj);G.mode=host?"host":"guest";G.seed=sd;G.lost=false;hideMenu();CH.want=true;startRun()};
+ const go=sd=>{if(G.mode)return;G.ai=false;clearInterval(tj);G.mode=host?"host":"guest";G.zen=false;G.seed=sd;G.lost=false;hideMenu();CH.want=true;startRun()};
  const onm=m=>{
   if(m.t==="join"&&host){net.send({t:"go",seed});go(seed)}else if(m.t==="go"&&!host)go(m.seed);
   else if(m.t==="p"){G.other={x:m.x,z:m.z,a:m.a,y:m.y,g:m.g,m:m.m,k:m.k};G.otherSc=m.s;G.otherT=performance.now();G.lost=false}
