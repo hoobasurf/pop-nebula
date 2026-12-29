@@ -1,0 +1,26 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Choisis ton jeu — PoP Nebula</title><meta name="description" content="Le Dernier Trône, Ultimate Race et PoP Nebula : des jeux gratuits, sans téléchargement."><meta property="og:title" content="Choisis ton jeu — PoP Nebula"><meta property="og:description" content="Le Dernier Trône, Ultimate Race et PoP Nebula. Gratuit, sans téléchargement."><meta property="og:image" content="https://pop-nebula.pages.dev/games/g32-brindille/apercu.jpg?v=2"><meta name="theme-color" content="#2a0f52">
+<style>
+@font-face{font-family:Titre;src:url(../assets/titre.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box;margin:0}html{background:#2a0f52}
+body{min-height:100svh;display:flex;flex-direction:column;gap:10px;max-width:1160px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));color:#fff;font:600 16px/1.3 system-ui,sans-serif}
+h1{font:400 30px/1.1 Titre,sans-serif;text-align:center;text-transform:uppercase}
+main{flex:1;display:grid;grid-auto-rows:minmax(168px,1fr);gap:10px}
+a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:12px 14px;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;background:#1b0a38 center/cover;border:3px solid var(--c);-webkit-tap-highlight-color:transparent}
+a:before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,#12052ad9 88%)}
+a>*{position:relative}a:active{transform:scale(.985)}a:focus-visible{outline:4px solid #fff;outline-offset:2px}
+h2{font:400 clamp(30px,9vw,42px)/1 Titre,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 #12052a}
+p{padding-right:104px;text-shadow:0 1px 3px #000}
+b{position:absolute;right:12px;bottom:12px;padding:10px 18px 11px;border-radius:12px;background:var(--c);color:#1b0a38;font:400 20px/1 Titre,sans-serif}
+i{position:absolute;left:12px;top:12px;padding:5px 11px 6px;border-radius:9px;background:var(--c);color:#1b0a38;font:400 15px/1 Titre,sans-serif}
+@media(min-width:800px){body{justify-content:center}h1{font-size:44px;margin-bottom:10px}main{flex:none;grid-template-columns:1fr 1fr 1fr;grid-auto-rows:420px}h2{font-size:38px}}
+</style></head><body><h1>Choisis ton jeu</h1><main>
+<a id="t" href="../games/g32-brindille/" style="--c:#ffcf3f;background-image:url(trone.jpg)"><i>NOUVEAU</i><h2>Le Dernier Trône</h2><p>5 mondes, 5 rois à battre</p><b>JOUER</b></a>
+<a id="r" href="../race.html" style="--c:#ff8a3c;background-image:url(race.jpg)"><h2>Ultimate Race</h2><p>La ville devient folle !</p><b>JOUER</b></a>
+<a id="p" href="../" style="--c:#ff7ad1;background-image:url(pop.jpg)"><h2>PoP Nebula</h2><p>Plus de 25 jeux gratuits</p><b>JOUER</b></a>
+</main><script>
+var u=navigator.userAgent+" "+document.referrer,d=(new URLSearchParams(location.search).get("de")||"").replace(/[^a-z0-9]/gi,"").slice(0,16)||(/tiktok|musical_ly|bytedance|bytelocale/i.test(u)?"tiktok":/youtube/i.test(u)?"youtube":/facebook|fban|fbav/i.test(u)?"facebook":/instagram/i.test(u)?"instagram":"lien");
+t.href+="?de="+d;r.href+="?de="+d;
+/* compteur anonyme : identifiant au hasard, aucun nom */
+try{if(!sessionStorage.nbTJ){sessionStorage.nbTJ=1;var v=localStorage.getItem("nbVid");if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,"").slice(0,32);localStorage.setItem("nbVid",v)}
+fetch("https://xhlbeaqntiejtvecmpxc.supabase.co/rest/v1/rpc/nebula_track",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:"sb_publishable_a25dHJnDL1KMOSbGMkUGwg_Av3WijQ3"},body:JSON.stringify({p_vid:v,p_event:"open",p_ref:"jouer-"+d,p_w:Math.round(screen.width||0),p_lang:(navigator.language||"").slice(0,10),p_pwa:false})}).catch(function(){})}}catch(e){}
+</script></body></html>
