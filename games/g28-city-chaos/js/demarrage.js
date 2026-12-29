@@ -41,7 +41,7 @@ function btn(b){if(!car||G.over)return;if(G.chaos){CH.btn(b);return}
  else if((b==="A"||b==="Y")&&G.veh===2){if(G.z<=0){G.vy=15;G.z=.01;try{PNM.sfx("jump")}catch(e){}}}
  else if(b==="A"||b==="Y"){const ct=G.veh===3?12:30;if(G.nitro>=ct&&G.boostT<=0){G.nitro-=ct;G.boostT=G.veh===3?1.4:1.4;try{PNM.sfx("fire")}catch(e){}}}
  else if(b==="B"||b==="X"){cycleVeh()}}
-if(/[?&]pop=1/.test(location.search)){const a=document.createElement("a");a.id="ret";a.href="../../index.html";a.textContent="‹ PoP";a.onclick=e=>{e.preventDefault();ARV.on?location.href=a.href:nbRetour(a.href)};document.body.appendChild(a)}
+const POPQ=/[?&]pop=1/.test(location.search);if(POPQ||window.VITE&&!PN.consoleMode){const a=document.createElement("a");a.id="ret";a.href="../../index.html";a.textContent="‹ PoP";a.onclick=e=>{e.preventDefault();ARV.on||!POPQ?location.href=a.href:nbRetour(a.href)};a.setAttribute("aria-label","Retour à l’accueil de PoP");document.body.appendChild(a)}
 /* dans la console PoP : menu compact, et A lance la partie */
 if(PN.consoleMode){const st=document.createElement("style");st.textContent="#dlOv #lvB,#dlOv #tuQ,#dlOv #pcK,.console-mode #nbp,.console-mode #nbi{display:none!important}#rdB{zoom:.55}#dlOv .snM{gap:5vw}#dlOv .snR{gap:min(7px,1.4vh)}#dlOv .snR button{padding:min(7px,2vh) 12px;font-size:min(16px,6.4vh)}#dlOv .snB{font-size:min(12px,5vh)}";document.head.appendChild(st);
  addEventListener("message",e=>{const m=e.data;if(e.source!==parent||!m||m.t!=="act"||m.btn!=="A")return;const d=document.getElementById("dlOv"),k=d&&d.style.display==="flex"&&(d.querySelector("#dK")||d.querySelector("button"));if(k){e.stopImmediatePropagation();k.click()}},true)}
