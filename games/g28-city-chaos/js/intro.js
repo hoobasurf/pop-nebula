@@ -2,7 +2,7 @@
 /* L'ENTRÉE : la cartouche arrive de loin, s'écrase sur l'écran, la vitre casse, puis la cartouche va se ranger en haut du menu.
    On attend un toucher : c'est la seule façon d'avoir le bruit sur iPhone. */
 (()=>{const rideau=()=>{const e=document.getElementById("itC");if(e)e.remove()};const Q=new URLSearchParams(location.search);let rep=null;try{rep=sessionStorage.getItem("ur_reprise")}catch(e){}
-if(!window.VITE||PN.consoleMode||rep||Q.get("appel")||Q.has("live")||Q.has("defi")||Q.get("sans")==="1"||matchMedia("(prefers-reduced-motion:reduce)").matches){rideau();return}
+if(!window.VITE||PN.consoleMode||rep||Q.get("appel")||Q.has("live")||Q.has("d")||Q.get("sans")==="1"||matchMedia("(prefers-reduced-motion:reduce)").matches){rideau();return}
 const cv=document.createElement("canvas"),D=Math.min(2,devicePixelRatio||1);cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:200;touch-action:none;background:#07020f";document.body.appendChild(cv);setTimeout(rideau,60);const x=cv.getContext("2d");let W,H,C;const taille=()=>{W=cv.width=Math.round(innerWidth*D);H=cv.height=Math.round(innerHeight*D);C=[W/2,H*.47]};taille();
 const im=u=>{const i=new Image();i.src=u;return i},fond=im("img/v-course.webp?v=4"),car=im("img/cartouche-ultime.webp?v=1"),pret=i=>i.complete&&i.naturalWidth>0;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
