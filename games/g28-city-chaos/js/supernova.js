@@ -24,7 +24,7 @@ const SH="M12 2 H104 Q114 2 114 12 V128 Q114 138 104 138 H90 V112 H26 V138 H12 Q
  MASK='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 140"><path d="'+SH+'"/></svg>')+'")';
 const scr=(x,y,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><circle r="5.6" fill="#000" opacity=".45"/><circle r="4.8" fill="url(#uG)" stroke="#2a0608" stroke-width=".8"/><path d="M0 -3.2 L.9 -.9 L3.2 0 L.9 .9 L0 3.2 L-.9 .9 L-3.2 0 L-.9 -.9Z" fill="#2a0608"/></g>';
 /* dans la console PoP : une simple image, la vraie 3D est dans la collection */
-o.lite=()=>window.PN&&PN.consoleMode||(typeof C3!=='undefined'&&C3.fail);
+o.lite=()=>window.VITE||window.PN&&PN.consoleMode||(typeof C3!=='undefined'&&C3.fail);
 const card=()=>'<div class="sn"><div class="sn-rays"></div><div class="sn-halo"></div><div class="sn-3d"><div class="sn-face"><svg viewBox="0 0 116 140"><defs>'
  +'<linearGradient id="uG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#ffc83a"/><stop offset=".55" stop-color="#ff5a1f"/><stop offset=".8" stop-color="#ffd95a"/><stop offset="1" stop-color="#8a1a08"/></linearGradient>'
  +'<linearGradient id="uB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a1428"/><stop offset=".35" stop-color="#3a0814"/><stop offset=".62" stop-color="#1a040c"/><stop offset="1" stop-color="#5a0c18"/></linearGradient>'
