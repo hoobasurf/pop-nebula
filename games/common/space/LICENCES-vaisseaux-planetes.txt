@@ -1,0 +1,3 @@
+v/*.glb : vaisseaux "Ultimate Spaceships" par Quaternius, CC0 1.0 (https://quaternius.com). Allégés pour le jeu.
+p/*.jpg : cartes des planètes par Solar System Scope (https://www.solarsystemscope.com/textures/), licence CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/), d'après les données de la NASA. Images réduites ; nuages ajoutés sur la Terre.
