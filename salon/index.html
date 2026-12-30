@@ -44,4 +44,10 @@ HTMLCanvasElement.prototype.getContext=function(t){var c=g.apply(this,arguments)
 function free(){try{ctxs.forEach(function(c){var e=c.getExtension&&c.getExtension("WEBGL_lose_context");if(e)e.loseContext()});document.querySelectorAll("canvas").forEach(function(k){k.width=1;k.height=1;k.remove()})}catch(e){}}
 window.addEventListener("pagehide",free);window.addEventListener("unload",free);window.__freeGl=free})();
 </script>
+<div id="aide" style="display:none;position:fixed;inset:0;background:rgba(15,8,35,.86);align-items:center;justify-content:center;padding:18px;z-index:8"><div style="width:min(100%,380px);background:#2a1258;border:4px solid #fff;border-radius:22px;padding:20px 18px;font:800 19px/1.35 system-ui">
+<div style="display:flex;gap:14px;align-items:center;margin-bottom:16px"><span style="font-size:40px">👆</span><span>Touche le sol pour marcher</span></div>
+<div style="display:flex;gap:14px;align-items:center;margin-bottom:16px"><span style="font-size:40px">💬</span><span>Écris en bas pour parler à la pièce</span></div>
+<div style="display:flex;gap:14px;align-items:center;margin-bottom:18px"><span style="font-size:40px">🤫</span><span>Ne donne jamais ton vrai nom ni ton adresse</span></div>
+<button id="aideX" type="button" style="width:100%;min-height:56px;border:4px solid #120726;border-radius:14px;background:linear-gradient(#ffe27a,#ffb11f);color:#120726;font:900 21px system-ui">J’ai compris</button></div></div>
+<script>(function(){var k="nbSalonAide",d=document.getElementById("aide"),v=0;try{v=localStorage.getItem(k)}catch(e){}if(v)return;d.style.display="flex";document.getElementById("aideX").onclick=function(){d.style.display="none";try{localStorage.setItem(k,"1")}catch(e){}}})()</script>
 <script src="salon.js"></script></body></html>

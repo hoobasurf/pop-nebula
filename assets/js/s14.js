@@ -21,6 +21,7 @@ gear:'<svg class="hb-ic" viewBox="0 0 64 64"><g '+D+'><circle cx="32" cy="32" r=
 scroll:'<svg class="hb-ic" viewBox="0 0 64 64"><g '+D+'><path d="M14 8h34a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#fff"/><path d="M22 20h22M22 28h22M22 36h14" fill="none"/><path d="M14 8a6 6 0 0 0-6 6c0 3 2 4 6 4" fill="#ffd35a"/></g></svg>',
 scales:'<svg class="hb-ic" viewBox="0 0 64 64"><g '+D+'><path d="M32 6v48M20 56h24M10 18h44" fill="none"/><path d="M10 18l-6 18h16zM54 18l-6 18h16z" fill="#ffd35a"/><path d="M4 36a8 6 0 0 0 16 0zM44 36a8 6 0 0 0 16 0z" fill="#fff"/></g></svg>'
 };
+window.NBIC=IC;
 var DECO={
 boxes:'<svg class="hb-deco" viewBox="0 0 390 150" preserveAspectRatio="none"><path d="M0 150V96h30V70h40v26h20V80h34V60h36v36h24V76h30V90h40V54h36v42h26V84h30V66h44v84z" fill="#12051f"/></svg>',
 trades:'<svg class="hb-deco" viewBox="0 0 390 150" preserveAspectRatio="none"><path d="M0 150V100Q40 60 90 100T190 96T290 100T390 88V150z" fill="#031615"/></svg>',
@@ -46,21 +47,28 @@ function openWin(view,keepSel,label,w){
  v.scrollTop=0;
 }
 $("nbWinBack").onclick=closeAll;
-var _g=window.go;window.go=function(id){closeAll();return _g.apply(this,arguments)};
-var _nb=window.nbBack;window.nbBack=function(){if(document.body.classList.contains("nb-win")){closeAll();return}return _nb&&_nb.apply(this,arguments)};
+/* plus de page intermédiaire : Amis et Mon compte s’ouvrent directement */
+var LB={serv:"SERVEURS",salon:"CONSOLES",amis:"AMIS",mkt:"MARCHÉ",rank:"CLASSEMENT"};
+var _g=window.go;window.go=function(id){closeAll();if(id==="trades"&&!LB[NB.tab])NB.tab="amis";var r=_g.apply(this,arguments);
+ if(id==="trades"){openWin("trades","#nbDuo,#nbServ,#nbSalon,#nbFriends,#nbMkt,#nbRank",LB[NB.tab],"t-"+NB.tab);duo()}
+ if(id==="profile")openWin("profile","[data-k=acc],[data-k=set],#nbLiens","ACCUEIL","p-acc");return r};
+function duo(){var d=$("nbDuo"),v=$("trades");if(!d){d=document.createElement("div");d.id="nbDuo";d.innerHTML='<button type="button" data-t="amis">'+IC.friends+'Mes amis</button><button type="button" data-t="mkt">'+IC.coins+'Marché</button>';v.insertBefore(d,v.firstChild);d.querySelectorAll("button").forEach(function(b){b.onclick=function(){tab(b.dataset.t,LB[b.dataset.t])()}})}
+ var on=NB.tab==="amis"||NB.tab==="mkt";d.style.display=on?"":"none";if(on)d.setAttribute("data-keep","1");d.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.dataset.t===NB.tab)})}
+var _nb=window.nbBack;window.nbBack=function(){if(document.body.classList.contains("nb-win")){var w=document.querySelector(".view.nb-w"),k=w&&w.getAttribute("data-w")||"";if(k==="p-rul"||k==="p-amb")return go("profile");closeAll();if(k.charAt(1)==="-")go("home");return}return _nb&&_nb.apply(this,arguments)};
 function S(){return window.NB&&NB.S&&NB.S.player?NB.S:null}
 function T(m){window.toast&&toast(m)}
 /* BOITES */
-build("boxes","h-boxes","BUTINS","1 butin = 1 surprise",[
+build("boxes","h-boxes","CADEAUX","1 boîte = 1 surprise",[
  {n:"CARTOUCHE",ic:"gift",a:"#ffb02e",b:"#e0457b",bid:"cart",f:function(){if(window.nbGuestMax&&nbGuestMax("cart"))return nbGuestEnd();var s=S();if(s&&s.player.cart_stock<1)return T("Plus de boîte cartouche pour l’instant.");if(window.openPack)openPack()}},
  {n:"STICKERS",ic:"star",a:"#b45cff",b:"#5a2bb0",bid:"st",f:function(){if(window.nbGuestMax&&nbGuestMax("st"))return nbGuestEnd();var s=S();if(s&&s.player.sticker_stock<1)return T("Plus de boîte stickers pour l’instant.");var b=$("nbOpenSt");if(b)b.click()}},
- {n:"BONUS DU JOUR",ic:"sun",a:"#ffd35a",b:"#f08a10",bid:"daily",f:function(){openWin("boxes","#nbBoxes","BUTINS","daily")}},
- {n:"MISSIONS",ic:"target",a:"#27c3c0",b:"#1a6fd0",f:function(){openWin("boxes","#nbBoxes","BUTINS","mis")}},
- {n:"ROUE",ic:"wheel",a:"#ff4f8b",b:"#8d1f6a",f:function(){openWin("boxes","#nbBoxes","BUTINS","wheel")}},
- {n:"GUIDE",ic:"book",a:"#56b36a",b:"#1f7a6a",f:function(){window.nbGuide&&nbGuide()}}
+ {n:"BONUS DU JOUR",ic:"sun",a:"#ffd35a",b:"#f08a10",bid:"daily",f:function(){openWin("boxes","#nbBoxes","CADEAUX","daily")}},
+ {n:"MISSIONS",ic:"target",a:"#27c3c0",b:"#1a6fd0",f:function(){openWin("boxes","#nbBoxes","CADEAUX","mis")}},
+ {n:"ROUE",ic:"wheel",a:"#ff4f8b",b:"#8d1f6a",f:function(){openWin("boxes","#nbBoxes","CADEAUX","wheel")}},
+ {n:"PACTOLE",ic:"coins",a:"#56b36a",b:"#1f7a6a",f:function(){window.nbPactole&&nbPactole()}}
 ],"boxes");
 /* CERCLE */
-function tab(k,label){return function(){NB.tab=k;NB.srv=null;NB.sub=null;go("trades");openWin("trades","#nbServ,#nbSalon,#nbFriends,#nbMkt,#nbRank",label,"t-"+k)}}
+function tab(k,label){return function(){NB.tab=k;NB.srv=null;NB.sub=null;go("trades")}}
+window.nbClassement=tab("rank","CLASSEMENT");
 window.nbCandidat=function(){NB.tab="serv";NB.srv=null;NB.sub={t:"apply"};go("trades");openWin("trades","#nbServ,#nbSalon,#nbFriends,#nbMkt,#nbRank","AMBASSADEUR","t-serv")};
 build("trades","h-trades","ÉCHANGES","Amis, serveurs, marché",[
  {n:"SERVEURS",ic:"chat",a:"#27c3c0",b:"#0a6f66",f:tab("serv","SERVEURS")},
@@ -80,7 +88,11 @@ build("trades","h-trades","ÉCHANGES","Amis, serveurs, marché",[
   else if(e.classList&&e.classList.contains("panel")&&/À propos/.test(e.textContent))k="rul";
   if(k)e.setAttribute("data-k",k)});
  function w(k,l){return function(){openWin("profile","[data-k="+k+"]",l,"p-"+k)}}
- build("profile","h-profile","MON COMPTE","Ton compte et ta console",[
+ window.nbRegles=w("rul","MON COMPTE");
+ var li=document.createElement("div");li.id="nbLiens";li.innerHTML='<button type="button">🥇 Fondateurs</button><button type="button">👑 Ambassadeur</button><button type="button">📜 Règles</button><button type="button">⚖️ Mentions légales</button>';v.appendChild(li);
+ [function(){nbMur()},function(){nbAmbVue()},function(){nbRegles()},function(){window.nbLegal&&nbLegal(true)}].forEach(function(f,i){li.children[i].onclick=f});
+ window.nbCouleurs=function(){hubs[1].f()};
+ var hubs;build("profile","h-profile","MON COMPTE","Ton compte et ta console",hubs=[
   {n:"MON COMPTE",ic:"user",a:"#b45cff",b:"#5a2bb0",f:w("acc","MON COMPTE")},
   {n:"MA CONSOLE",ic:"frame",a:"#27c3c0",b:"#1a6fd0",f:function(){NB.tab="salon";NB.srv=null;NB.sub=null;go("trades");go("profile");var sa=$("nbSalon"),pr=$("profile");if(sa&&pr){pr.appendChild(sa);sa.setAttribute("data-k","cus");sa.style.display=""}window.__keepSalon=true;openWin("profile","[data-k=cus]","MON COMPTE","p-cus");window.__keepSalon=false}},
   {n:"AMBASSADEUR",ic:"crown",a:"#ffd35a",b:"#b8791a",f:w("amb","MON COMPTE")},
