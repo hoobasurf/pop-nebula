@@ -639,7 +639,7 @@ function selectBoxVisualOnly(){
   el.classList.toggle("selected",selected);el.setAttribute("aria-pressed",selected?"true":"false");
  });
 }
-const SHELF=[["Aventure","#ffb347",[1,2,9,10,15]],["Course & Vol","#ff6f91",[3,12,13,24,25]],["Espace","#7c8cff",[5,6,20]],["Puzzle & Réflexion","#38d6a8",[4,7,8]],["Combat & Défense","#e8374f",[11,18]],["Arcade & Mystère","#c47bff",[14,16,19]],["Quêtes & Coop","#ffd24d",[21,22,23]]];
+const SHELF=[["Aventure","#ffb347",[1,2,9,10,15,26]],["Course & Vol","#ff6f91",[3,12,13,24,25]],["Espace","#7c8cff",[5,6,20]],["Puzzle & Réflexion","#38d6a8",[4,7,8]],["Combat & Défense","#e8374f",[11,18]],["Arcade & Mystère","#c47bff",[14,16,19]],["Quêtes & Coop","#ffd24d",[21,22,23,27,28]]];
 let shelfF="all";
 function isPlat(id){try{return !!((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id&&c.plat)}catch(e){return false}}
 function isGold(id){try{return !!((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id&&(c.is_gold||c.gold))}catch(e){return false}}
@@ -803,7 +803,7 @@ function movePlayer(dir){if(!activeGame||realGame(activeGame))return;let d=10;if
 document.querySelectorAll("[data-move]").forEach(b=>{let timer;const start=()=>{movePlayer(b.dataset.move);timer=setInterval(()=>movePlayer(b.dataset.move),120)},stop=()=>clearInterval(timer);b.addEventListener("pointerdown",e=>{e.preventDefault();start()});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop))});
 function gameAction(btn){if(!activeGame)return;if(realGame(activeGame)){pcGamePost({t:"act",btn:btn||"A"});return}toast("Action "+(btn||"A")+" · "+(games.find(g=>g.id===activeGame)?.name||"jeu"))}
 function saveName(){state.name=$("playerName").value.trim();persist();toast("Pseudo enregistré sur cet appareil.")}
-async function resetDemo(){if(await nbAsk("Effacer les données locales de cette démonstration ?")){localStorage.removeItem("popNebulaState");state={coins:500,inventory:{},packs:5,lastPack:0,trades:[],name:"",selectedBox:"vintage",pendingOpening:null};boxOpeningLock=false;pendingBoxDraw=null;activeGame=null;$("gameOverlay").style.display="grid";$("nowPlaying").textContent="Aucun jeu inséré.";persist();go("home")}}
+async function resetDemo(){if(await nbAsk("Effacer la partie sans compte enregistrée sur cet appareil ? Un compte, lui, n’est pas touché.")){localStorage.removeItem("popNebulaState");try{localStorage.removeItem("nebV11Local")}catch(e){}if(window.NB&&NB.refresh)setTimeout(()=>NB.refresh(),50);state={coins:500,inventory:{},packs:5,lastPack:0,trades:[],name:"",selectedBox:"vintage",pendingOpening:null};boxOpeningLock=false;pendingBoxDraw=null;activeGame=null;$("gameOverlay").style.display="grid";$("nowPlaying").textContent="Aucun jeu inséré.";persist();go("home")}}
 function toast(msg){let n=document.querySelector(".notice");if(n)n.remove();n=document.createElement("div");n.className="notice";n.textContent=msg;document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
 renderShop();updateUI();renderAlbum();renderDock();selectBoxVisualOnly();
 drawAllHandArt();

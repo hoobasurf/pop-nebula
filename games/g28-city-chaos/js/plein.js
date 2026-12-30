@@ -30,7 +30,7 @@ const mv=e=>{o.tou=1;const r=jy.getBoundingClientRect(),R=r.width/2;let x=(e.cli
 jy.addEventListener("pointerdown",e=>{e.preventDefault();pid=e.pointerId;try{jy.setPointerCapture(pid)}catch(q){}mv(e)});jy.addEventListener("pointermove",e=>{if(e.pointerId===pid)mv(e)});["pointerup","pointercancel","lostpointercapture"].forEach(v=>jy.addEventListener(v,e=>{if(e.pointerId===pid)rel()}));
 ["touchend","touchcancel"].forEach(n=>addEventListener(n,e=>{if(!e.touches.length&&pid!==null)rel()},true));
 const bt=(q,f,g)=>{const b=$(q);b.addEventListener("pointerdown",e=>{e.preventDefault();if(PN.running)f()});if(g)["pointerup","pointercancel","pointerleave"].forEach(v=>b.addEventListener(v,g))};
-bt("#fA",()=>btn("A"));bt("#fB",()=>btn("B"));bt("#fV",()=>{if(G.chaos)K.up=1;else btn("Y")},()=>{if(G.chaos)K.up=0});
+bt("#fA",()=>btn("A"));bt("#fB",()=>btn("B"));bt("#fV",()=>{if(G.chaos){K.up=1}else btn("Y")},()=>{if(!G.chaos||!K.up)return;let n=0;const w=()=>{if(++n<4)requestAnimationFrame(w);else K.up=0};w()});/* un appui très bref compte aussi */
 /* bloque le défilement élastique de Safari */
 document.addEventListener("touchmove",e=>{if(PN.running&&!G.menu)e.preventDefault()},{passive:false});
 o.lab=(a,b,v)=>{[["#fA",a],["#fB",b],["#fV",v]].forEach(q=>{if(G.chaos&&q[0]==="#fV")$("#fV").style.display="";const s=$(q[0]+" small");if(s.textContent!==q[1])s.textContent=q[1]})};

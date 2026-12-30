@@ -80,7 +80,7 @@ c=>`<circle r="9" fill="${c}"/><circle cx="-3.2" cy="-2" r="1.5" fill="#2b1362"/
 c=>`<polygon points="-5,-9 5,-9 10,0 5,9 -5,9 -10,0" fill="${c}"/>`,
 c=>`<path d="M-11 2Q-6 -6 0 2T11 2V9H-11Z" fill="${c}"/>`,
 c=>`<ellipse rx="14" ry="4" fill="none" stroke="${c}" stroke-width="2.4" transform="rotate(-20)"/><circle r="6.5" fill="${c}"/>`];
-function tx(t,x,y,size,fill,maxW,sw){const w=Math.min(maxW,t.length*size*.62);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${w.toFixed(1)}" lengthAdjust="spacingAndGlyphs" font-family="'Arial Black','Impact','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="${size}" fill="${fill}" stroke="${D}" stroke-width="${sw||3.4}" stroke-linejoin="round" paint-order="stroke">${t.replace("&","&amp;")}</text>`}
+function tx(t,x,y,size,fill,maxW,sw){const w=Math.min(maxW,t.length*size*.62);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" textLength="${w.toFixed(1)}" lengthAdjust="spacingAndGlyphs" font-family="'Arial Black','Impact','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="${size}" fill="${fill}" stroke="${fill===D?"#ffffff":D}" stroke-width="${sw||3.4}" stroke-linejoin="round" paint-order="stroke">${t.replace("&","&amp;")}</text>`}
 function gl(k,x,y,s,c){return `<g transform="translate(${x} ${y}) scale(${s})" stroke="${D}" stroke-width="${(1.7/s).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${GL[k%GL.length](c)}</g>`}
 const SW=`stroke="${D}" stroke-width="4" stroke-linejoin="round"`;
 function brand(i){const n=BN[i%BN.length],p=BP[(i*5+Math.floor(i/14))%BP.length],M=p[0],A=p[1],L=p[2],g=(i*7+3)%GL.length,t=i%10;let s="";
@@ -223,6 +223,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad=n=>String(n).padStart(3,"0");
 const cartSrc=(id,gold)=>"assets/carts/cart-"+pad(id)+(gold?"-or":"")+".svg";window.NEB20=NEB20;
+const NCART=NEB20.length-1;/* la n° 17 a été retirée du jeu : elle ne compte dans aucun total */
+const LOGB='<p style="margin:12px 0 0"><button class="btn gold" type="button" onclick="nbWantLogin()">Créer mon compte</button></p>';
 const SLOTS=[[24,80,-8],[36,90,6],[64,90,-5],[84,88,9],[80,10,-7],[33,9,5]];
 const TITRES=[[20,"Gardien du Sanctuaire"],[10,"Légende de Nebula"],[5,"Maître cartouche"],[1,"Collectionneur"],[0,"Explorateur"]];
 const titreDe=n=>(TITRES.find(t=>n>=t[0])||TITRES[4])[1];
@@ -258,7 +260,7 @@ const L={
  claim(kind){const s=ltick(lget()),p=s.player;let got=[],dust=0;
   if(kind==="cart"){if(p.cart_stock<1)throw new Error("Plus de boîte cartouche.");if(p.cart_stock>=CART_MAX)p.cart_last=Date.now();p.cart_stock--;
    const has=s.carts.some(c=>c.game_id===25);let fd=has;try{const u=JSON.parse(localStorage.getItem("cc_ultime"))||{};fd=has||!!(u.t0||u.won||localStorage.getItem("cc_found"))}catch(e){}if(!fd){try{localStorage.setItem("cc_found","1")}catch(e){}lsave(s);return{got:[{kind:"cart",id:25,new:true,up:null,trial:true}],dust:0}}
-   let g;do{g=1+Math.floor(Math.random()*NEB20.length)}while(g===25&&!has);try{const w=(JSON.parse(localStorage.getItem("nbEnvie"))||[]).filter(i=>(i===27||i===28)&&!s.carts.some(c=>c.game_id===i));if(w.length&&Math.random()<.25)g=w[Math.floor(Math.random()*w.length)]}catch(e){}const ec=s.carts.find(c=>c.game_id===g),isnew=!ec;if(isnew)s.carts.push({game_id:g,gold:false,qty:1});else ec.qty=(ec.qty||1)+1;const x=Math.random(),cc=s.carts.find(c=>c.game_id===g);let up=null;if(x<.005){if(!cc.plat){cc.gold=true;cc.plat=true;up="plat"}}else if(x<.035&&!cc.gold){cc.gold=true;up="gold"}if(up)addItem(s,"skin",g);got=[{kind:"cart",id:g,new:isnew,up}]}
+   let g;do{g=1+Math.floor(Math.random()*NEB20.length)}while(g===17||g===25&&!has);try{const w=(JSON.parse(localStorage.getItem("nbEnvie"))||[]).filter(i=>(i===27||i===28)&&!s.carts.some(c=>c.game_id===i));if(w.length&&Math.random()<.25)g=w[Math.floor(Math.random()*w.length)]}catch(e){}const ec=s.carts.find(c=>c.game_id===g),isnew=!ec;if(isnew)s.carts.push({game_id:g,gold:false,qty:1});else ec.qty=(ec.qty||1)+1;const x=Math.random(),cc=s.carts.find(c=>c.game_id===g);let up=null;if(x<.005){if(!cc.plat){cc.gold=true;cc.plat=true;up="plat"}}else if(x<.035&&!cc.gold){cc.gold=true;up="gold"}if(up)addItem(s,"skin",g);got=[{kind:"cart",id:g,new:isnew,up}]}
   else{if(p.sticker_stock<1)throw new Error("Plus de boîte stickers.");if(p.sticker_stock>=STICK_MAX)p.sticker_last=Date.now();p.sticker_stock--;
    for(let i=0;i<5;i++){const id=pickSticker(),isnew=addItem(s,"sticker",id);got.push({kind:"sticker",id,new:isnew})}}
   p.star_dust+=dust;lsave(s);return{got,dust}},
@@ -275,7 +277,7 @@ const L={
   lsave(s);return{ok:true,collectible:col,gold_unlocked:gold}},
  recycle(id,all){const s=ltick(lget()),it=s.items.find(i=>i.kind==="sticker"&&i.id===id);if(!it||(it.qty||1)<2)throw new Error("Pas de double à recycler.");const n=all?it.qty-1:1;it.qty-=n;s.player.star_dust+=n*dustOf(id);lsave(s);return{dust:n*dustOf(id)}},
  recycleCart(id){const s=ltick(lget()),c=s.carts.find(c=>c.game_id===id);if(!c||(c.qty||1)<2)throw new Error("Pas de double à recycler.");c.qty--;s.player.star_dust+=30;lsave(s);return{dust:30}},
- fuseCarts(ids){const s=ltick(lget());if(!ids||ids.length!==4)throw new Error("Il faut 4 doubles.");const t=RAR[ids[0]-1];if(ids.some(i=>RAR[i-1]!==t))throw new Error("Même rareté requise.");if(t>=5)throw new Error("Rareté maximale.");const need={};ids.forEach(i=>need[i]=(need[i]||0)+1);for(const k in need){const c=s.carts.find(c=>c.game_id==k);if(!c||(c.qty||1)<need[k]+1)throw new Error("Doubles insuffisants.")}for(const k in need)s.carts.find(c=>c.game_id==k).qty-=need[k];const cand=RAR.map((r,i)=>r===t+1?i+1:0).filter(Boolean),g=cand[Math.floor(Math.random()*cand.length)],ec=s.carts.find(c=>c.game_id===g);if(ec)ec.qty=(ec.qty||1)+1;else s.carts.push({game_id:g,gold:false,qty:1});lsave(s);return{id:g,new:!ec}},
+ fuseCarts(ids){const s=ltick(lget());if(!ids||ids.length!==4)throw new Error("Il faut 4 doubles.");const t=RAR[ids[0]-1];if(ids.some(i=>RAR[i-1]!==t))throw new Error("Même rareté requise.");if(t>=5)throw new Error("Rareté maximale.");const need={};ids.forEach(i=>need[i]=(need[i]||0)+1);for(const k in need){const c=s.carts.find(c=>c.game_id==k);if(!c||(c.qty||1)<need[k]+1)throw new Error("Doubles insuffisants.")}for(const k in need)s.carts.find(c=>c.game_id==k).qty-=need[k];const cand=RAR.map((r,i)=>r===t+1&&i!==16&&i!==24?i+1:0).filter(Boolean),g=cand[Math.floor(Math.random()*cand.length)],ec=s.carts.find(c=>c.game_id===g);if(ec)ec.qty=(ec.qty||1)+1;else s.carts.push({game_id:g,gold:false,qty:1});lsave(s);return{id:g,new:!ec}},
  forgeCart(g,t){const s=ltick(lget()),c=s.carts.find(c=>c.game_id===g);if(!c)throw new Error("Cartouche non possédée.");const d=s.player.star_dust;if(t==="gold"){if(c.gold)throw new Error("Déjà en Or.");if((c.qty||1)<2)throw new Error("Il te faut un double.");if(d<600)throw new Error("Pas assez de poussière (600 ✦).");s.player.star_dust-=600;c.qty--;c.gold=true;addItem(s,"skin",g)}else{if(!c.gold)throw new Error("Il faut d’abord l’Or.");if(c.plat)throw new Error("Déjà Platine Diamant.");if(d<2500)throw new Error("Pas assez de poussière (2500 ✦).");s.player.star_dust-=2500;c.plat=true}lsave(s);return{ok:true}},
  missions(){throw new Error("Connexion requise.")},missionClaim(){throw new Error("Connexion requise.")},lucky(){throw new Error("Connexion requise.")},
  dailyClaim(){const s=ltick(lget()),p=s.player,td=todayFR(),y=new Date(Date.now()-864e5).toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});if(p.daily_last===td)throw new Error("Bonus déjà pris aujourd’hui.");const st=p.daily_last===y?Math.min((p.daily_streak||0)+1,7):1,g=60+(st-1)*20;p.star_dust+=g;p.daily_last=td;p.daily_streak=st;lsave(s);return{dust:g,streak:st}},
@@ -407,10 +409,11 @@ function mount3(host,d,o){o=o||{};const mini=!!o.mini,W=host.clientWidth||300,D=
   for(let q=0;q<pts.length;q++){const a=pts[q],b=pts[(q+1)%pts.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<1e-5)continue;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,th=Math.atan2(dy,dx)*180/Math.PI,nyv=-dx/len,top=Math.max(0,-(dx/len)),f=.62+.5*Math.max(0,Math.min(1,.5+(-dy*0+ -(dx))/len*.5));const shade=.6+.55*Math.max(0,Math.min(1,.55-(-dx)/len*.45));const col=skRgb(d.skin,[Math.min(255,Math.round(91*shade)),Math.min(255,Math.round(42*shade)),Math.min(255,Math.round(154*shade))]);
    side+=`<i class="nb3-w" style="left:${((mx-len/2)*100).toFixed(3)}%;width:${(len*100).toFixed(3)}%;top:calc(${(my/Hn*100).toFixed(3)}% - ${(D/2).toFixed(2)}px);height:${D}px;background:${col};transform:rotateZ(${th.toFixed(2)}deg) rotateX(90deg)"></i>`}
   const rim=skRgb(d.skin,[240,183,60]);[-D/2,D/2].forEach(z=>{side+=`<i class="nb3-s" style="transform:translateZ(${z.toFixed(2)}px);background:transparent;box-shadow:inset 0 0 0 2px ${rim}"></i>`})}
- host.classList.add("on");host.innerHTML=`<div class="nb3-scene"><div class="nb3-obj">${side}<div class="nb3-back" style="transform:translateZ(${(-D/2-.4).toFixed(2)}px) rotateY(180deg)">${backHTML(d.skin,d.back)}</div><div class="nb3-front" style="transform:translateZ(${(D/2+.4).toFixed(2)}px)">${conHTML(d.skin,d.slots)}</div></div></div>`;
- const ob=host.querySelector(".nb3-obj");
+ host.classList.add("on");host.innerHTML=`<div class="nb3-scene"><div class="nb3-obj">${side}<div class="nb3-back" style="transform:translateZ(${(-D/2-.4).toFixed(2)}px) rotateY(180deg)">${backHTML(d.skin,d.back)}</div><div class="nb3-front" style="transform:translateZ(${(D/2+.4).toFixed(2)}px)">${conHTML(d.skin,[])}</div></div></div>${(d.slots||[]).some(Boolean)?`<div class="nb3-scene nb3-dev"><div class="nb3-obj"><div class="nb3-front" style="transform:translateZ(${(D/2+.4).toFixed(2)}px)"><div class="nb-con"><div class="nb-slots">${slotsHTML(d.slots)}</div></div></div></div></div>`:""}`;
+ /* les stickers de la face sont sur leur propre calque 3D, devant : l’épaisseur de la console ne les coupe plus */
+ const ob=host.querySelector(".nb3-obj"),ob2=host.querySelector(".nb3-dev .nb3-obj");
  const st={host,vis:true,rx:-8,ry:o.ry0==null?-24:o.ry0,vx:0,vy:0,drag:null,idle:2,tw:null,
-  set(){ob.style.transform=`rotateX(${st.rx.toFixed(1)}deg) rotateY(${st.ry.toFixed(1)}deg)`},
+  set(){ob.style.transform=`rotateX(${st.rx.toFixed(1)}deg) rotateY(${st.ry.toFixed(1)}deg)`;if(ob2)ob2.style.transform=ob.style.transform},
   step(dt){if(st.tw){const k=Math.min(1,(performance.now()-st.tw.t0)/450),e=1-Math.pow(1-k,3);st.ry=st.tw.a+st.tw.d*e;st.rx=st.tw.b0+(st.tw.b-st.tw.b0)*e;if(k>=1)st.tw=null;st.set();return}
    if(st.drag)return;st.ry+=st.vy;st.rx=clampN(st.rx+st.vx,-70,70);st.vy*=.9;st.vx*=.9;st.idle+=dt;
    if(st.idle>1.2){if(Math.abs(st.vy)<.1)st.ry+=(o.spin||26)*dt;st.rx+=(-8-st.rx)*Math.min(1,dt*1.5)}st.set()},
@@ -487,7 +490,7 @@ const PACK_SVG=`<svg class="nb-pack" viewBox="0 0 120 160" aria-label="Boîte de
 
 async function renderMissions(){
  const el=$("nbMis");if(!el)return;
- if(!NB.online){el.innerHTML='<h2>🎯 Missions du jour</h2><p class="smalltxt">Connexion requise.</p>';return}
+ if(!NB.online){el.innerHTML='<h2>🎯 Missions du jour</h2><p class="smalltxt">Crée ton compte gratuit : 3 petites missions chaque jour te rapportent de la poussière ✦.</p>'+LOGB+'';return}
  let m;try{m=await B().missions()}catch(e){el.innerHTML='<h2>🎯 Missions du jour</h2><p class="smalltxt">'+esc(e.message)+'</p>';return}
  const done=m.list.filter(x=>x.claimed).length;
  el.innerHTML=`<div class="row between"><h2>🎯 Missions du jour</h2><span class="tag">${done}/3</span></div><p class="nb-sub">Nouvelles missions chaque jour (minuit, heure de Paris). Récompense en poussière ✦.</p>
@@ -591,10 +594,10 @@ window.nbGuide=function(){
 function renderCollections(){
  const el=$("nbCollections");if(!el)return;
  let tot=0;
- const rows=NEB20.map((g,i)=>{const id=i+1,c=cartOwned(id),n=colCount(id);tot+=n;
+ const rows=NEB20.map((g,i)=>{const id=i+1,c=cartOwned(id),n=colCount(id);if(id===17&&!c)return"";tot+=n;
   return `<div class="nb-col"><div class="cartimg ${c?(c.plat?"nb-gold nb-plat":c.gold?"nb-gold":""):"off"}"><img src="${cartSrc(id,c&&c.gold&&!c.plat)}" alt="">${c&&c.plat?'<span class="nb-ribbon p">PLATINE</span>':c&&c.gold?'<span class="nb-ribbon">OR</span>':""}</div><div><b>${esc(g[0])}</b> <span class="smalltxt">${n}/6 ${esc(g[1].toLowerCase())}</span><div class="nb-items">${[0,1,2,3,4,5].map(k=>itemSVG(id,k,!owned("collectible",(id-1)*6+k))).join("")}</div></div></div>`}).join("");
  const pc=(S().carts||[]).filter(c=>c.plat).length;
- el.innerHTML=`<div class="nb-panel nb-exc"><h2>✨ Cartouches d’exception</h2><div class="nb-exrow"><div class="nb-ex g"><b>★ OR</b><span>${goldCount()}/${NEB20.length}</span></div><div class="nb-ex p"><b>💎 PLATINE DIAMANT</b><span>${pc}/${NEB20.length}</span></div></div><p class="nb-sub">Les plus rares du jeu. Tu peux les décrocher dans les boîtes, les forger avec ta poussière ✦ ou en jouant.</p><button class="btn gold" type="button" onclick="nbGuide()">📖 Comment les obtenir ?</button></div><div class="row between"><div><h2>Collections</h2><span class="smalltxt">${tot}/${NEB20.length*6} objets · ${goldCount()}/${NEB20.length} cartouches Or</span></div><span class="tag">${goldCount()} OR</span></div><p class="nb-sub">Joue à un jeu : à partir de ${COLLECT_AT} points, tu trouves un objet. Les 6 objets d’un jeu = cartouche Or.</p>${rows}`;
+ el.innerHTML=`<div class="nb-panel nb-exc"><h2>✨ Cartouches d’exception</h2><div class="nb-exrow"><div class="nb-ex g"><b>★ OR</b><span>${goldCount()}/${NCART}</span></div><div class="nb-ex p"><b>💎 PLATINE DIAMANT</b><span>${pc}/${NCART}</span></div></div><p class="nb-sub">Les plus rares du jeu. Tu peux les décrocher dans les boîtes, les forger avec ta poussière ✦ ou en jouant.</p><button class="btn gold" type="button" onclick="nbGuide()">📖 Comment les obtenir ?</button></div><div class="row between"><div><h2>Collections</h2><span class="smalltxt">${tot}/${NCART*6} objets · ${goldCount()}/${NCART} cartouches Or</span></div><span class="tag">${goldCount()} OR</span></div><p class="nb-sub">Joue à un jeu : à partir de ${COLLECT_AT} points, tu trouves un objet. Les 6 objets d’un jeu = cartouche Or.</p>${rows}`;
 }
 /* ---------- boutique poussière ---------- */
 function openItem(kind,id,vo){
@@ -692,7 +695,7 @@ function renderCustom(){
  ${con3(p.console_skin,p.sticker_slots,p.sticker_back,"mini")}
  <p class="nb-sub">Les stickers se posent depuis l’accueil : glisse-les où tu veux.</p>
  <button class="btn gold" type="button" id="nbGoDeco">Décorer ma console</button>
- <div class="nb-chips"><button class="nb-chip ${!p.console_skin?"on":""}" data-skin="0" type="button">Classique</button>${skins.map(k=>`<button class="nb-chip ${p.console_skin===k?"on":""}" data-skin="${k}" type="button">${esc(skinName(k))}</button>`).join("")}<button class="nb-chip ${p.console_skin===201?"on":""}" id="nbMonImg" type="button">🖼️ Mon image</button></div>${skins.length<=1?`<button class="btn small" type="button" id="nbSkShop" style="margin-top:8px">🎨 Débloquer des skins néon</button>`:""}`;
+ <div class="nb-chips"><button class="nb-chip ${!p.console_skin?"on":""}" data-skin="0" type="button">Classique</button>${skins.map(k=>`<button class="nb-chip ${p.console_skin===k?"on":""}" data-skin="${k}" type="button">${esc(skinName(k))}</button>`).join("")}<button class="nb-chip ${p.console_skin===201?"on":""}" id="nbMonImg" type="button">🖼️ Mon image</button></div>${skins.length<=1?`<button class="btn small" type="button" id="nbSkShop" style="margin-top:8px;color:#fff!important">🎨 Débloquer des skins néon</button>`:""}`;
  {const sb=$("nbSkShop");if(sb)sb.onclick=()=>go("shop");}
  hydrate3D(el);$("nbGoDeco").onclick=()=>{go("home");setTimeout(startDeco,60)};
  el.querySelectorAll("[data-skin]").forEach(b=>b.onclick=async()=>{try{await B().equip(layout(S().player.sticker_slots),+b.dataset.skin,layoutB(S().player.sticker_back));await NB.refresh()}catch(e){toast(e.message)}});
@@ -713,15 +716,15 @@ function renderHomeCon(force){
  if(D&&D.on&&!force)return;
  if(!D){if(NB._decoOff){NB._decoOff();NB._decoOff=null}
   const n=layout(p.sticker_slots).length+layoutB(p.sticker_back).length;
-  el.innerHTML=`<div class="row between"><div><h2>Ma console</h2><span class="smalltxt">${n?n+" sticker"+(n>1?"s":"")+" posé"+(n>1?"s":""):"Aucun sticker posé"} · face et dos · v2</span></div></div>
+  el.innerHTML=`<div class="row between"><div><h2>Ma console</h2><span class="smalltxt">${n?n+" sticker"+(n>1?"s":"")+" posé"+(n>1?"s":""):"Aucun sticker posé"} · face et dos</span></div></div>
    ${con3(p.console_skin,p.sticker_slots,p.sticker_back,"home")}
    <div class="nb-hcbar"><button class="btn gold" type="button" id="hcEdit">🎨 Décorer</button><button class="btn" type="button" id="hcPhoto">📷 Photo</button><button class="btn" type="button" id="hcSalon">💬 Au Salon</button><button class="btn" type="button" id="hc3d">⛶ Plein écran 3D</button></div>`;
   $("hcEdit").onclick=startDeco;$("hcPhoto").onclick=nbPhoto;$("hcSalon").onclick=()=>{NB.tab="salon";go("trades")};$("hc3d").onclick=open3D;hydrate3D(el);return}
  const owned=(S().items||[]).filter(i=>i.kind==="sticker").map(i=>i.id).sort((a,b)=>a-b),list=owned.filter(id=>D.cat==="all"||catOf(id)===D.cat);
  el.innerHTML=`<div class="row between"><h2>Décore ta console</h2><button class="btn gold small" type="button" id="hcDone">Terminé</button></div>
   <div class="nb-faces"><button type="button" data-face="f" class="${D.face==="f"?"on":""}">Face (${D.lists.f.length})</button><button type="button" data-face="b" class="${D.face==="b"?"on":""}">Dos (${D.lists.b.length})</button></div>
-  <p class="nb-sub">Touche un sticker en bas pour l’ajouter, puis glisse-le où tu veux. ${D.face==="f"?"Tu le vois en entier pendant que tu le places ; ce qui tombe dans les zones rouges (écran, boutons) sera caché une fois terminé. ":"Le dos est libre : colle-en autant que tu veux (40 max). "}Deux doigts : taille et rotation.</p>
-  ${D.face==="f"?`<div class="nb-con nb-edit${skO(p.console_skin)}" id="hcCon"${skV(p.console_skin)}><img src="assets/console-open.svg" alt="" style="${skImg(p.console_skin)}" draggable="false"><svg class="nb-noz" viewBox="0 0 100 100" preserveAspectRatio="none"><g>${ZN.map(z=>z.t==="r"?`<rect x="${z.x0}" y="${z.y0}" width="${z.x1-z.x0}" height="${z.y1-z.y0}" rx="2"/>`:`<ellipse cx="${z.cx}" cy="${z.cy}" rx="${z.rx}" ry="${z.ry}"/>`).join("")}</g></svg><div class="nb-slots">${slotsHTML(D.list)}</div></div>`
+  <p class="nb-sub">Touche un sticker en bas pour l’ajouter, puis glisse-le où tu veux. ${D.face==="f"?"Ta console sera exactement comme ça. Pendant une partie, l’écran et les boutons passent devant. ":"Le dos est libre : colle-en autant que tu veux (40 max). "}Deux doigts : taille et rotation.</p>
+  ${D.face==="f"?`<div class="nb-con nb-edit${skO(p.console_skin)}" id="hcCon"${skV(p.console_skin)}><img src="assets/console-open.svg" alt="" style="${skImg(p.console_skin)}" draggable="false"><div class="nb-slots">${slotsHTML(D.list)}</div></div>`
   :`<div class="nb-con nb-edit nb-backc${p.console_skin===201?" sko sko-photo sko-dos":""}" id="hcCon"><svg class="nb-bk" viewBox="0 0 1752 820" style="${skinCss(p.console_skin)}">${backHTML(p.console_skin,[]).match(/<svg[\s\S]*?<\/svg>/)[0].replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg><div class="nb-slots">${slotsHTML(D.list,true)}</div></div>`}
   <div class="nb-tools" id="hcTools"></div>
   <div class="nb-chips">${CATS.map(c=>`<button class="nb-chip ${D.cat===c[0]?"on":""}" data-cat="${c[0]}" type="button">${c[1]}</button>`).join("")}<button class="nb-chip" id="hcClear" type="button">Tout retirer</button></div>
@@ -794,7 +797,7 @@ const fmtT=sec=>sec<=0?"terminé":sec>=86400?Math.floor(sec/86400)+" j "+Math.fl
 const minBid=a=>a.bid==null?a.start:a.bid+Math.max(5,Math.ceil(a.bid*.05));
 async function renderMarket(){
  const el=$("nbMkt");if(!el)return;
- if(!NB.online){el.innerHTML='<div class="nb-panel"><h2>Marché</h2><p class="smalltxt">Connecte-toi dans Plus → Mon compte avec un pseudo pour échanger avec tes amis et participer aux enchères.</p></div>';return}
+ if(!NB.online){el.innerHTML='<div class="nb-panel"><h2>Marché</h2><p class="smalltxt">Il te faut un compte (gratuit) pour échanger avec tes amis et participer aux enchères.</p>'+LOGB+'</div>';return}
  el.innerHTML=`<div class="nb-panel"><h2>⇄ Échanger</h2><p class="nb-sub">Propose une cartouche ou un sticker à un ami : il voit les visuels et accepte ou refuse.</p><button class="btn gold" type="button" id="mkFr">Échanger avec un ami</button></div>
  <div class="nb-panel"><h2>⚡ Fusion</h2><p class="nb-sub">4 doubles de même rareté contre 1 cartouche de rareté supérieure (déjà obtenue ou nouvelle).</p><button class="btn gold" type="button" id="mkFz">Fusionner 4 doubles</button></div>
  <div class="nb-panel"><div class="row between"><h2>🔨 Enchères</h2><button class="btn small gold" type="button" id="mkSell">＋ Mettre en vente</button></div><p class="nb-sub">Enchères : le plus offrant gagne à la fin. Prix fixe : le premier qui paie l’emporte. Frais de vente 5 %. Seuls les doubles se vendent.</p><div id="mkList">Chargement…</div><button class="nb-chip" type="button" id="mkRef" style="margin-top:8px">↻ Actualiser</button></div>`;
@@ -840,7 +843,7 @@ async function renderSalon(){
  const el=$("nbSalon");if(!el)return;
  const p=S().player;
  const comp=NB.online?`<div class="nb-panel"><h2>Présenter ma console</h2>${con3(p.console_skin,p.sticker_slots,p.sticker_back,"mini")}<input class="nb-field" id="slCap" maxlength="140" placeholder="Un mot sur ta console (facultatif)"><button class="btn gold" type="button" id="slPub">Publier ma console</button><p class="nb-sub">Les autres peuvent la voir, aimer et commenter. Tu gardes tes 3 dernières publications. Une toutes les 5 minutes.</p></div>`
-  :`<div class="nb-panel"><h2>Salon</h2><p class="smalltxt">${NB.sb?"Connecte-toi dans Plus → Mon compte avec un pseudo pour publier ta console et discuter. Tu peux déjà regarder celles des autres.":"Le salon demande une connexion internet."}</p></div>`;
+  :`<div class="nb-panel"><h2>Salon</h2><p class="smalltxt">${NB.sb?"Il te faut un compte (gratuit) pour publier ta console et discuter. Tu peux déjà regarder celles des autres.":"Le salon demande une connexion internet."}</p>${NB.sb?LOGB:""}</div>`;
  el.innerHTML=comp+`<div class="row between" style="margin:6px 2px"><h2 style="margin:0">Les consoles</h2><button class="nb-chip" type="button" id="slRef">↻ Actualiser</button></div><div id="slFeed"><div class="nb-panel">Chargement…</div></div>`;
  const pub=$("slPub");if(pub)pub.onclick=async()=>{pub.disabled=true;try{await O.rpc("nebula_salon_post",{caption:$("slCap").value});toast("Console publiée !");renderSalon()}catch(e){toast(e.message);pub.disabled=false}};
  hydrate3D(el);$("slRef").onclick=()=>renderSalon();
@@ -852,7 +855,7 @@ async function loadFeed(){
  let d=[];try{const r=await NB.sb.rpc("nebula_salon_list",{lim:20,before_id:null});if(r.error)throw r.error;d=r.data||[]}catch(e){box.innerHTML='<div class="nb-panel"><p class="smalltxt">Impossible de charger le salon.</p></div>';return}
  if(!d.length){box.innerHTML='<div class="nb-panel"><p class="smalltxt">Aucune console pour l’instant. Sois le premier à présenter la tienne !</p></div>';return}
  box.innerHTML=d.map(x=>`<article class="nb-post" data-id="${x.id}"><div class="row between"><b class="nb-ps">${esc(x.pseudo)}</b><small class="smalltxt">${ago(x.at)}</small></div>${con3(x.snap.skin,x.snap.slots,x.snap.back,"mini")}${x.caption?`<p class="nb-cap">${esc(x.caption)}</p>`:""}
-  <div class="nb-pstats">${x.snap.carts||0}/${NEB20.length} cartouches · ${x.snap.gold||0} Or · ${x.snap.stickers||0} stickers</div>
+  <div class="nb-pstats">${x.snap.carts||0}/${NCART} cartouches · ${x.snap.gold||0} Or · ${x.snap.stickers||0} stickers</div>
   <div class="nb-pact"><button type="button" data-like class="${x.liked?"on":""}">♥ <span>${x.likes}</span></button><button type="button" data-cm>💬 <span>${x.comments}</span></button>${x.mine?'<button type="button" data-del>Supprimer</button>':(NB.online?'<button type="button" data-fr>+ Ami</button><button type="button" data-rep>Signaler</button>':"")}</div>
   <div class="nb-thread" hidden></div></article>`).join("");hydrate3D(box);
  box.querySelectorAll(".nb-post").forEach(art=>{const id=+art.dataset.id,th=art.querySelector(".nb-thread"),mine=!!art.querySelector("[data-del]");
@@ -952,7 +955,7 @@ async function renderSub(){
    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn gold small" href="${tw}" target="_blank" rel="noopener noreferrer">▶ Twitch</a>${ST_LINKS.filter(([k])=>L[k]).map(([k,l])=>`<a class="btn small ghost" href="${esc(L[k])}" target="_blank" rel="noopener noreferrer">${l}</a>`).join("")}</div>
    <div class="row" style="gap:8px;flex-wrap:wrap">${d.server?'<button class="btn small ghost" type="button" id="stSrv">Son serveur ›</button>':""}${d.mine?'<button class="btn small ghost" type="button" id="stEdit">Modifier ma page</button>':""}</div></div>
    <div class="nb-panel"><h2>Sa console</h2>${con3(d.skin,d.slots,d.back,"mini")}</div>
-   <div class="nb-panel"><h2>Ses cartouches <small class="smalltxt">${d.carts.length}/${NEB20.length}</small></h2>${d.carts.length?`<div class="st-shelf">${d.carts.map(c=>`<button type="button" class="st-cart ${c.gold?"gold":""}" data-cc="${c.game_id}" data-g="${c.gold?1:0}"><img src="${cartUrl(c.game_id,c.gold)}" alt="" loading="lazy">${c.gold?"<em>OR</em>":""}</button>`).join("")}</div><div class="st-plank"></div>`:'<p class="smalltxt">Pas encore de cartouche.</p>'}</div>
+   <div class="nb-panel"><h2>Ses cartouches <small class="smalltxt">${d.carts.length}/${NCART}</small></h2>${d.carts.length?`<div class="st-shelf">${d.carts.map(c=>`<button type="button" class="st-cart ${c.gold?"gold":""}" data-cc="${c.game_id}" data-g="${c.gold?1:0}"><img src="${cartUrl(c.game_id,c.gold)}" alt="" loading="lazy">${c.gold?"<em>OR</em>":""}</button>`).join("")}</div><div class="st-plank"></div>`:'<p class="smalltxt">Pas encore de cartouche.</p>'}</div>
    <div class="nb-panel"><h2>Ses autocollants <small class="smalltxt">${(d.stickers||[]).length}/330</small></h2>${(d.stickers||[]).length?`<div class="nb-sgrid">${d.stickers.map(x=>`<button type="button" class="nb-sbtn" data-ss="${x.id}">${stickerEl(x.id)}${x.qty>1?`<b class="nb-qty">×${x.qty}</b>`:""}</button>`).join("")}</div>`:'<p class="smalltxt">Pas encore d’autocollant.</p>'}</div>`;
   hydrate3D(el);$("subBack").onclick=back;
   el.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>openCart3D(+b.dataset.cc,{view:true,gold:b.dataset.g==="1"}));
@@ -1059,7 +1062,7 @@ function renderDoubles(){
 }
 async function renderFriends(){
  const el=$("nbFriends");if(!el)return;
- if(!NB.online){el.innerHTML=`<div class="nb-panel"><h2>Amis</h2><p class="smalltxt">${NB.sb?"Connecte-toi dans Plus → Mon compte avec un pseudo pour ajouter des amis et échanger des stickers.":"Les amis demandent une connexion internet."}</p></div>`;return}
+ if(!NB.online){el.innerHTML=`<div class="nb-panel"><h2>Amis</h2><p class="smalltxt">${NB.sb?"Il te faut un compte (gratuit) pour ajouter des amis et échanger des stickers.":"Les amis demandent une connexion internet."}</p>${NB.sb?LOGB:""}</div>`;return}
  el.innerHTML='<div class="nb-panel">Chargement…</div>';
  let fl,tl,ct;try{[fl,tl,ct]=await Promise.all([O.rpc("nebula_friend_list"),O.rpc("nebula_trade_list"),O.rpc("nebula_ctrade_list")])}catch(e){el.innerHTML='<div class="nb-panel"><p class="smalltxt">Impossible de charger les amis.</p></div>';return}
  const cImg=id=>`<img class="ct-img" src="${cartUrl(id,false)}" alt="">`;
@@ -1093,7 +1096,7 @@ async function openFriend(pseudo){
  const fs=v.stickers||[],fsp=fs.filter(x=>x.qty>1),fown=new Set(fs.map(x=>x.id)),mine=spares();
  const cImg=id=>`<img class="ct-img" src="${cartUrl(id,false)}" alt="">`;
  const draw=()=>{const F=NB.fv,sum=F.want!=null&&F.give!=null?`<div class="nb-tr"><div class="nb-trimgs">${stImg(F.give,70)}<span class="nb-arr">⇄</span>${stImg(F.want,70)}</div><p class="nb-sub" style="margin:4px 0 8px">Tu donnes le premier, tu reçois le second.</p><button class="btn gold" id="fvGo" type="button">Proposer l’échange à ${esc(v.pseudo)}</button></div>`:`<p class="nb-sub">Choisis un sticker en double chez ${esc(v.pseudo)}, puis un de tes doubles à lui donner.</p>`;
-  box.innerHTML=`<div class="nb-panel nb-vit"><div class="row between"><h2>${esc(v.pseudo)}</h2><span class="smalltxt">${fs.length} stickers · ${(v.carts||[]).length}/${NEB20.length} cartouches</span></div>${con3(v.skin,v.slots,v.back,"mini")}
+  box.innerHTML=`<div class="nb-panel nb-vit"><div class="row between"><h2>${esc(v.pseudo)}</h2><span class="smalltxt">${fs.length} stickers · ${(v.carts||[]).length}/${NCART} cartouches</span></div>${con3(v.skin,v.slots,v.back,"mini")}
    <h3 class="nb-h3">🎮 Échanger des cartouches</h3>${F.cw!=null&&F.cg!=null?`<div class="nb-tr"><div class="nb-trimgs">${cImg(F.cg)}<span class="nb-arr">⇄</span>${cImg(F.cw)}</div><p class="nb-sub" style="margin:4px 0 8px">Tu donnes la première, tu reçois la seconde. Vous gagnez chacun un nouveau jeu.</p><button class="btn gold" id="fvCGo" type="button">Proposer l’échange à ${esc(v.pseudo)}</button></div>`:""}
    <p class="nb-sub">Sa cartouche que tu n’as pas :</p>${cWant.length?`<div class="ct-grid">${cWant.map(c=>`<button class="ct-b ${F.cw===c.id?"sel":""}" data-cw="${c.id}" type="button">${cImg(c.id)}</button>`).join("")}</div>`:'<p class="smalltxt">Rien à lui prendre (il n’a pas de cartouche que tu n’as pas).</p>'}
    <p class="nb-sub">Ta cartouche que lui n’a pas :</p>${cGive.length?`<div class="ct-grid">${cGive.map(c=>`<button class="ct-b ${F.cg===c.id?"sel":""}" data-cg="${c.id}" type="button">${cImg(c.id)}</button>`).join("")}</div>`:'<p class="smalltxt">Rien à lui donner pour l’instant.</p>'}
@@ -1133,7 +1136,7 @@ async function nbPhoto(){
   if(g){const im=await loadImg(cartSrc(g.id));const ih=sh*.78,iw=ih*120/140;x.drawImage(im,sx+sw/2-iw/2,sy+sh*.04,iw,ih);x.fillStyle="#ffd978";x.font="800 46px Arial,sans-serif";x.textAlign="center";x.fillText(g.name,sx+sw/2,sy+sh*.93)}
   else{x.fillStyle="#ffd978";x.font="900 120px Arial,sans-serif";x.textAlign="center";x.fillText("PoP",sx+sw/2,sy+sh*.52);x.fillStyle="#c9b2ff";x.font="700 40px Arial,sans-serif";x.fillText("N E B U L A",sx+sw/2,sy+sh*.68)}
   x.restore();
-  x.save();x.beginPath();(()=>{const b=BODY,X=v=>PAD+W*v,Y=v=>PAD+H*v;x.moveTo(X(b.x0+b.rx),Y(b.y0));x.lineTo(X(b.x1-b.rx),Y(b.y0));x.ellipse(X(b.x1-b.rx),Y(b.y0+b.ry),W*b.rx,H*b.ry,0,-Math.PI/2,0);x.lineTo(X(b.x1),Y(b.y1-b.ry));x.ellipse(X(b.x1-b.rx),Y(b.y1-b.ry),W*b.rx,H*b.ry,0,0,Math.PI/2);x.lineTo(X(b.x0+b.rx),Y(b.y1));x.ellipse(X(b.x0+b.rx),Y(b.y1-b.ry),W*b.rx,H*b.ry,0,Math.PI/2,Math.PI);x.lineTo(X(b.x0),Y(b.y0+b.ry));x.ellipse(X(b.x0+b.rx),Y(b.y0+b.ry),W*b.rx,H*b.ry,0,Math.PI,Math.PI*1.5);x.closePath()})();ZN.forEach(z=>{if(z.t==="r")x.rect(PAD+W*z.x0/100,PAD+H*z.y0/100,W*(z.x1-z.x0)/100,H*(z.y1-z.y0)/100);else{x.moveTo(PAD+W*(z.cx+z.rx)/100,PAD+H*z.cy/100);x.ellipse(PAD+W*z.cx/100,PAD+H*z.cy/100,W*z.rx/100,H*z.ry/100,0,0,Math.PI*2)}});x.clip("evenodd");
+  x.save();
   for(const n of layout(p.sticker_slots)){const d=W*BASEW/100*n.s,cx=PAD+W*n.x/100,cy=PAD+H*n.y/100;const im=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(NBST.svg(n.id).replace("<svg ",'<svg width="512" height="512" ')));x.save();x.translate(cx,cy);x.rotate(n.r*Math.PI/180);x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=14;x.shadowOffsetY=5;x.drawImage(im,-d/2,-d/2,d,d);x.restore()}
   x.restore();
   x.textAlign="right";x.fillStyle="rgba(255,217,120,.85)";x.font="800 34px Arial,sans-serif";x.fillText("PoP NEBULA"+(NB.pseudo?"  ·  "+NB.pseudo:""),cv.width-PAD,cv.height-24);
@@ -1173,7 +1176,7 @@ async function showVitrine(pseudo){
  if(v.hidden){box.innerHTML=`<div class="nb-panel"><h2>${esc(v.pseudo)}</h2><p class="smalltxt">Ce joueur a masqué sa vitrine.</p></div>`;return}
  const golds=v.carts.filter(c=>c.gold);
  box.innerHTML=`<div class="nb-panel nb-vit"><h2>${esc(v.pseudo)}</h2><span class="nb-titre">${titreDe(v.gold)}</span>${con3(v.skin,v.slots,v.back,"mini")}
-  <div class="stats" style="margin-top:12px"><div class="stat"><b>${v.carts.length}/${NEB20.length}</b><small>CARTOUCHES</small></div><div class="stat"><b>${v.collectibles}/${NEB20.length*6}</b><small>OBJETS</small></div><div class="stat"><b>${v.gold}</b><small>OR</small></div></div>
+  <div class="stats" style="margin-top:12px"><div class="stat"><b>${v.carts.length}/${NCART}</b><small>CARTOUCHES</small></div><div class="stat"><b>${v.collectibles}/${NCART*6}</b><small>OBJETS</small></div><div class="stat"><b>${v.gold}</b><small>OR</small></div></div>
   <div class="nb-golds">${golds.length?golds.map(c=>`<div class="cartimg nb-gold"><img src="${cartSrc(c.game_id,true)}" alt="${esc(NEB20[c.game_id-1][0])}"><span class="nb-ribbon">OR</span></div>`).join(""):'<span class="smalltxt">Pas encore de cartouche Or.</span>'}</div>
   <div class="nb-golds">${v.carts.filter(c=>!c.gold).map(c=>`<div class="cartimg"><img src="${cartSrc(c.game_id)}" alt="" style="width:40px"></div>`).join("")}</div>
   ${NB.online&&v.pseudo!==NB.pseudo?'<button class="btn small" type="button" id="nbRep">Signaler</button>':""}</div>`;
@@ -1182,7 +1185,7 @@ hydrate3D(box);box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 /* ---------- accueil + rendu global ---------- */
 
-const BADGES=[["🚀","Premier pas",()=>(S().carts||[]).length>=1,"1 cartouche"],["📼","Dock plein",()=>(S().carts||[]).length>=8,"8 cartouches"],["🏆","Cartouche Or",()=>goldCount()>=1,"1 cartouche Or"],["✨","Pro du sticker",()=>stickCount()>=50,"50 stickers"],["🎨","Collectionneur fou",()=>stickCount()>=150,"150 stickers"],["💎","Légendaire",()=>(S().items||[]).some(i=>i.kind==="sticker"&&TIER(i.id)>=3),"un sticker légendaire"],["🌌","Maître Nebula",()=>(S().carts||[]).length>=NEB20.length,NEB20.length+" cartouches"],["🤝","Sociable",()=>NB.online,"te connecter"]];
+const BADGES=[["🚀","Premier pas",()=>(S().carts||[]).length>=1,"1 cartouche"],["📼","Dock plein",()=>(S().carts||[]).length>=8,"8 cartouches"],["🏆","Cartouche Or",()=>goldCount()>=1,"1 cartouche Or"],["✨","Pro du sticker",()=>stickCount()>=50,"50 stickers"],["🎨","Collectionneur fou",()=>stickCount()>=150,"150 stickers"],["💎","Légendaire",()=>(S().items||[]).some(i=>i.kind==="sticker"&&TIER(i.id)>=3),"un sticker légendaire"],["🌌","Maître Nebula",()=>(S().carts||[]).length>=NCART,NCART+" cartouches"],["🤝","Sociable",()=>NB.online,"te connecter"]];
 function renderHero(){
  const el=$("nbHero");if(!el||!NB.S)return;const p=S().player,carts=(S().carts||[]).length,st=stickCount(),col=(S().items||[]).filter(i=>i.kind==="collectible").length,gold=goldCount();
  const xp=carts*12+st*3+col*6+gold*60,lv=1+Math.floor(Math.sqrt(xp/10)),lo=Math.pow(lv-1,2)*10,hi=Math.pow(lv,2)*10,pc=Math.round(100*(xp-lo)/(hi-lo));
@@ -1190,7 +1193,7 @@ function renderHero(){
  const av=first?NBST.svg(first.id):`<span>${esc(name.trim().charAt(0).toUpperCase()||"?")}</span>`;
  const un=BADGES.filter(b=>b[2]()).length;
  el.innerHTML=`<div class="nbh-top"><div class="nbh-av">${av}<i class="nbh-lv">${lv}</i></div><div class="nbh-id"><h2>${esc(name)}</h2><span class="nb-titre">${titreDe(gold)}</span><div class="nbh-xp"><i style="width:${Math.max(4,pc)}%"></i></div><small>Niveau ${lv} · ${xp-lo}/${hi-lo} XP</small></div></div>
-  <div class="nbh-stats"><div><b>${carts}<em>/${NEB20.length}</em></b><small>CARTOUCHES</small></div><div><b>${gold}</b><small>OR</small></div><div><b>${st}<em>/330</em></b><small>STICKERS</small></div><div><b>${col}<em>/${NEB20.length*6}</em></b><small>OBJETS</small></div></div>
+  <div class="nbh-stats"><div><b>${carts}<em>/${NCART}</em></b><small>CARTOUCHES</small></div><div><b>${gold}</b><small>OR</small></div><div><b>${st}<em>/330</em></b><small>STICKERS</small></div><div><b>${col}<em>/${NCART*6}</em></b><small>OBJETS</small></div></div>
   <div class="nbh-dust">✦ <b>${p.star_dust}</b> poussière d’étoiles</div>
   <h3 class="nbh-h">Badges <span>${un}/${BADGES.length}</span></h3><div class="nbh-badges">${BADGES.map(b=>{const ok=b[2]();return `<div class="nbh-b ${ok?"on":""}" title="${b[3]}"><i>${ok?b[0]:"🔒"}</i><small>${b[1]}</small></div>`}).join("")}</div>`;
 }

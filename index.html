@@ -3,7 +3,7 @@
 <head><style id="bg0">html,body{background:#120833}</style><meta name="color-scheme" content="only light"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style id="cslight">:root{color-scheme:only light}</style><meta name="google" content="notranslate"><style id="nosel">*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}canvas,img{-webkit-user-drag:none}</style><script>(function(){var ok=function(t){return t&&t.closest&&t.closest("input,textarea,[contenteditable]")};["selectstart","contextmenu","dragstart","copy","cut"].forEach(function(e){document.addEventListener(e,function(ev){if(!ok(ev.target))ev.preventDefault()},true)});document.addEventListener("gesturestart",function(e){e.preventDefault()},true)})()</script>
 <meta charset="utf-8"><script src="games/common/silence.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest"><meta name="nb-build" content="1798619767">
+<link rel="manifest" href="manifest.webmanifest"><meta name="nb-build" content="1798623274">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -673,7 +673,7 @@ body:not(.home-active) .view{overflow:visible}
  <div class="panel" style="text-align:center"><button class="btn ghost" type="button" onclick="nbLegal(true)">⚖️ Mentions légales, CGU &amp; confidentialité</button></div>
  <div class="nb-panel" id="nbCustom"></div>
  <div class="panel"><h2>🌟 Ambassadeur</h2><p class="smalltxt">Une page avec ta photo, tes liens, ta console et tes cartouches, et ton propre serveur. Réservé aux 18 ans et plus.</p><button class="btn gold" type="button" onclick="NB.tab='serv';NB.srv=null;NB.sub={t:'apply'};go('trades')">Devenir Ambassadeur</button></div>
- <div class="panel nb-set"><h2>Réglages</h2><label class="smalltxt">Nom du joueur (sur cet appareil)</label><input id="playerName" placeholder="Mon pseudo" onchange="saveName()"><button class="btn ghost small" onclick="resetDemo()">Réinitialiser la démonstration</button><span class="profile-hidden"><b id="profileOwned">0</b><b id="profilePops">0</b></span></div>
+ <div class="panel nb-set"><h2>Réglages</h2><label class="smalltxt">Nom du joueur (sur cet appareil)</label><input id="playerName" placeholder="Mon pseudo" onchange="saveName()"><button class="btn ghost small" onclick="resetDemo()">Effacer ma partie sans compte (sur cet appareil)</button><span class="profile-hidden"><b id="profileOwned">0</b><b id="profilePops">0</b></span></div>
  <div class="panel"><h2>Règles de rareté</h2><div id="rarityRules"></div></div>
  <div class="panel"><h2>🌀 Vortex</h2><p class="smalltxt">De temps en temps, un <b>Vortex</b> apparaît sur l’accueil : une cartouche est en jeu. Tu as 10 secondes pour taper le plus vite possible, tu peux rejouer à volonté, et le <b>meilleur score</b> gagne la cartouche quand le compte à rebours se termine.<br><b>Il faut un compte</b> (Plus → Mon compte) pour participer : sans compte, ton score n’est pas enregistré et tu ne peux pas gagner.</p></div>
  <div class="panel"><h2>À propos</h2><p class="smalltxt">PoP Nebula est une expérience de collection de cartouches et de jeux. Avec un compte, ta collection, tes amis, le Marché, le classement et les Vortex sont enregistrés en ligne et tu les retrouves sur tous tes appareils. Sans compte, tu peux jouer et découvrir, mais pas participer aux fonctions en ligne.</p></div>
@@ -709,9 +709,9 @@ body:not(.home-active) .view{overflow:visible}
  <div id="featured"></div><span id="profileOwned"></span><span id="profilePops"></span><input id="playerName">
 </div>
 
-<script defer src="assets/js/s01.js?v=107"></script>
+<script defer src="assets/js/s01.js?v=108"></script>
 <div id="nbReveal" class="nb-reveal" role="dialog" aria-label="Ouverture de boîte stickers"></div>
-<script defer src="assets/js/s02.js?v=av1"></script>
+<script defer src="assets/js/s02.js?v=s302"></script>
 
 <script defer src="assets/js/s03.js?v=78"></script>
 <button id="nbBackX" type="button" aria-label="Retour" onclick="nbBack()">‹ RETOUR</button>
@@ -1243,7 +1243,7 @@ html body #console .pc-close{background:#ffd35a!important;color:#120726!importan
 #nbReveal .nb-rdeco{display:none;margin:10px auto 0;background:linear-gradient(180deg,#ff8fd0,#ff2d95)!important;color:#fff!important;border:4px solid #fff!important;border-radius:14px!important;font-family:Impact,"Arial Black",system-ui,sans-serif;font-size:19px!important;text-transform:uppercase;padding:10px 18px;box-shadow:0 5px 0 #120726}
 @media (orientation:landscape){#nbDecoW .dw-head b{font-size:22px}#nbDecoW .dw-head small{font-size:11px}}
 </style>
-<script defer src="assets/js/s21.js?v=78"></script>
+<script defer src="assets/js/s21.js?v=79"></script>
 <style id="nbDecoFix">
 #nbHome2 .hr-cta{height:clamp(100px,14.5vh,116px)!important}
 #nbHome2 .hr-cta .hr-ic{font-size:20px!important;margin-top:2px!important}
@@ -1335,6 +1335,36 @@ body.nb-deco #nbBell{display:none!important}
 #hrCtaSt .cs-svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 0 rgba(26,14,52,.7))}
 #hrPlay .cons{outline:none!important;animation:none!important}
 </style>
+<style id="nbDecoVrai">
+/* la console décorée est montrée telle qu’on l’a faite : stickers entiers, par-dessus tout ; seule la console où l’on joue (#pcOpen) garde l’écran et les boutons devant */
+.nb-con:not(.nb-backc) .nb-slots{-webkit-clip-path:none!important;clip-path:none!important;z-index:6}
+#nbHome2#nbHome2#nbHome2 .hr-hero .nb-slot svg{position:static!important;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:1;display:block!important;transform:none!important;filter:none!important}
+.nb3m .nb3-dev{position:absolute!important;inset:0;pointer-events:none}.nb3-dev .nb-con{filter:none!important}
+#nbHome2 .hr-hero .nb3-dev .nb3-front::before{display:none!important}
+/* pendant qu’on décore : chaque sticker est un calque simple (sans ombre recalculée), sinon l’iPhone laisse des morceaux en double */
+.nb-edit .nb-slot{filter:none!important;will-change:transform!important;outline:none!important}
+.nb-edit .nb-slot.sel{outline:none!important;border-radius:0!important}
+.nb-edit .nb-slot.sel::after{content:"";position:absolute;inset:-3%;border:2px dashed #ffd978;border-radius:14px;pointer-events:none}
+/* TERMINÉ et la croix restent en haut, sans se marcher dessus */
+#nbDecoW .dw-head{position:sticky!important;top:0;z-index:9!important;background:#2b0a2a;padding:calc(10px + env(safe-area-inset-top)) 16px 10px!important;min-height:44px;box-sizing:content-box}
+#nbDecoW .dw-head small{display:none!important}
+#nbDecoW .dw-head b{font-size:19px!important;line-height:44px;max-width:calc(100% - 180px);overflow:hidden;text-overflow:ellipsis;transform:none!important}
+#nbDecoW .dw-x{position:fixed!important;top:calc(10px + env(safe-area-inset-top))!important;right:14px!important;width:44px!important;height:44px!important;min-height:0!important;transform:none!important;margin:0!important}
+#nbDecoW #hcDone,#nbDecoW .dw-ok{display:none}
+#nbDecoW:has(#hcDone) .dw-ok{display:block;z-index:9999;position:fixed;top:calc(10px + env(safe-area-inset-top));right:70px;height:44px;padding:0 14px;border:3px solid #120726;border-radius:4px;background:linear-gradient(#ffe86b,#ffb11f);color:#120726;font:400 19px PopTitre,Impact,sans-serif;text-transform:uppercase;cursor:pointer}
+#nbDecoW .nb3m .nb-con{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+/* réglages sur une seule ligne, jamais sous un sticker */
+#nbDecoW #hcTools{position:relative;z-index:8;flex-wrap:nowrap!important;gap:5px!important;margin:22px 0 12px!important;padding:6px 2px!important}
+#nbDecoW #hcTools button{flex:0 0 auto;min-width:0!important;width:42px!important;padding:0!important}
+#nbDecoW #hcTools input{flex:1 1 0!important;width:0!important;min-width:44px!important}
+@media (orientation:landscape) and (max-height:520px){#nbDecoW .dw-head{padding-top:6px!important;padding-bottom:6px!important;padding-left:calc(16px + env(safe-area-inset-left))!important}#nbDecoW .dw-x,#nbDecoW .dw-ok{top:6px!important}#nbDecoW .dw-x{right:calc(14px + env(safe-area-inset-right))!important}#nbDecoW .dw-ok{right:calc(70px + env(safe-area-inset-right))!important}#nbDecoW .nb-faces{margin-right:0!important}#nbDecoW .nb-con{width:min(100%,calc((100vh - 130px)*2.13))!important}}
+#nbHome2#nbHome2 .hr-top{pointer-events:none!important}#nbHome2#nbHome2 .hr-top>*{pointer-events:auto}#nbHome2#nbHome2 #hrAcc{z-index:22!important}
+body.nb-plus #nbBell,body:has(#nbC3,#nbGuide,#nbItv,#nbPg,.nbF,#nbDecoW.open) #nbBell{display:none!important}
+#nbDecoW .nb-faces{position:relative;z-index:8}#nbDecoW .nb-tray,#nbDecoW .nb-chips{position:relative;z-index:7}
+@media (orientation:landscape) and (max-height:520px){#nbDecoW .nb-tray{grid-template-columns:repeat(9,1fr)!important}#nbItv .nb3m.big{width:min(92vw,calc((100vh - 170px)*2.13))!important}}
+/* appli installée sur l’iPhone : iOS laisse parfois une bande vide en bas après une partie à l’horizontale. Avec la hauteur donnée en 100vh, il reprend tout l’écran */
+@media (display-mode:standalone){html{height:100vh}}
+</style>
 <style id="fixscroll">
 /* fenêtres (Marché, Boîtes, Cercle…) : elles défilent de nouveau */
 html body .view.nb-w,html body:not(.home-active) .view.nb-w,html body.home-active .view.nb-w{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;height:100vh;height:100dvh;box-sizing:border-box;padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
@@ -1353,9 +1383,10 @@ function coupe(){if(src){try{src.stop()}catch(e){}src=null}if(vol){try{vol.disco
 function grosOverlay(){var k=document.body.children;for(var i=0;i<k.length;i++){var e=k[i];if(e.id==="app"||e.tagName==="SCRIPT"||e.tagName==="STYLE"||e.id==="pnmBtn")continue;var cs=getComputedStyle(e);if(cs.position==="fixed"&&cs.display!=="none"&&cs.visibility!=="hidden"){var r=e.getBoundingClientRect();if(r.width>200&&r.height>200)return true}}return false}
 function filet(){var b=document.body,h=document.getElementById("home"),c=document.getElementById("console");
  if(b.classList.contains("nb-lock")&&!grosOverlay())b.classList.remove("nb-lock");
+ var pl=document.getElementById("nbPlus");if(b.classList.contains("nb-plus")&&!(pl&&pl.classList.contains("open")))b.classList.remove("nb-plus");
  if(b.classList.contains("console-experience-active")&&!(c&&c.classList.contains("active")))b.classList.remove("console-experience-active")}
 function tick(){var M=window.PNM;if(!M)return;try{filet();M.button();var bt=document.getElementById("pnmBtn");if(bt&&!bt.dataset.h){bt.dataset.h=1;bt.style.top="calc(env(safe-area-inset-top,0px) + 120px)";bt.style.bottom="auto";bt.style.right="10px";bt.style.zIndex="99999"}
- if(bt){var h=document.getElementById("home");var surAccueil=!!(h&&h.classList.contains("active"))&&!document.body.classList.contains("nb-rv")&&!document.body.classList.contains("nb-lock");bt.style.display=surAccueil?"":"none"}
+ if(bt){var h=document.getElementById("home");var surAccueil=!!(h&&h.classList.contains("active"))&&!document.body.classList.contains("nb-rv")&&!document.body.classList.contains("nb-lock")&&!document.body.classList.contains("nb-plus")&&!document.querySelector("#nbC3,#nbGuide,#nbItv,#nbPg,.nbF,#nbDecoW.open");bt.style.display=surAccueil?"":"none"}
  if(M.th==="foret"&&M.timer)M.stop();
  if(jouant()||M.muted){coupe();return}
  if(!M.ensure())return;if(M.ctx.state!=="running")return;
@@ -1840,7 +1871,7 @@ body::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 
 #shop .panel:has(> #shopGrid) .cart h3{color:#28232d!important}#shop .panel:has(> #shopGrid) .cart p,#shop .panel:has(> #shopGrid) .cart .smalltxt{color:#6c6370!important}
 /* ===== PoP Nebula v11 : boîtes, stickers, collections, classement, vitrine ===== */
-.nb-st{display:block;background:url(assets/stickers.png) no-repeat;background-size:2000% 1700%;aspect-ratio:1;image-rendering:auto}
+.nb-st{display:block;background:url(assets/stickers.png?v=2) no-repeat;background-size:2000% 1700%;aspect-ratio:1;image-rendering:auto}
 .nb-boxes{display:grid;gap:14px}
 .nb-box{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
 .nb-box .art{display:grid;place-items:center}
