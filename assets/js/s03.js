@@ -7,7 +7,7 @@ const standalone=()=>window.navigator.standalone===true||(window.matchMedia&&mat
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const K="nbInstallSnooze";let deferred=null;
 /* bloque le zoom par pincement / double toucher (iOS ignore parfois le meta) */
-["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));{let _lt=0;document.addEventListener("touchend",ev=>{const n=Date.now();if(n-_lt<350&&!/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))ev.preventDefault();_lt=n},{passive:false})}
+["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));{let _lt=0;document.addEventListener("touchend",ev=>{const n=Date.now();if(n-_lt<350&&!/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)&&!(ev.target.closest&&ev.target.closest("button,a,label,[onclick]")))ev.preventDefault();_lt=n},{passive:false})}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;});
 const snoozed=()=>{try{return Date.now()<(+localStorage.getItem(K)||0)}catch(e){return false}};
 const snooze=h=>{try{localStorage.setItem(K,String(Date.now()+h*3600e3))}catch(e){}};

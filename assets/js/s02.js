@@ -734,7 +734,7 @@ function renderHomeCon(force){
  const ft=n=>n;
  const mark=()=>{[...layer.children].forEach((c,i)=>c.classList.toggle("sel",i===D.sel))};
  const apply=i=>{const n=D.list[i],e=layer.children[i];if(!e)return;e.style.left=n.x+"%";e.style.top=n.y+"%";e.style.width=(BASEW*n.s).toFixed(2)+"%";e.style.setProperty("--r",n.r+"deg");const c=vu.children[i];if(c){c.style.left=e.style.left;c.style.top=e.style.top;c.style.width=e.style.width;c.style.setProperty("--r",n.r+"deg")}};
- const redraw=()=>{layer.innerHTML=slotsHTML(D.list,D.face==="b");copie();mark();tools();commitSoon()};
+ const redraw=()=>{layer.innerHTML=slotsHTML(D.list,D.face==="b");copie();el.querySelectorAll("[data-face]").forEach(b=>{b.textContent=(b.dataset.face==="f"?"Face (":"Dos (")+D.lists[b.dataset.face].length+")"});mark();tools();commitSoon()};
  const sel=i=>{D.sel=i;mark();tools()};
  function tools(){const box=$("hcTools"),n=D.sel!=null?D.list[D.sel]:null;if(!box)return;
   box.innerHTML=n?`<button type="button" data-t="-" aria-label="Plus petit">−</button><input type="range" id="hcSz" min="0.5" max="3" step="0.05" value="${n.s}" aria-label="Taille"><button type="button" data-t="+" aria-label="Plus grand">+</button><button type="button" data-t="l" aria-label="Tourner à gauche">⟲</button><button type="button" data-t="r" aria-label="Tourner à droite">⟳</button><button type="button" data-t="f" aria-label="Mettre devant">⬆</button><button type="button" data-t="d" aria-label="Supprimer">🗑</button>`:'<span class="nb-sub" style="margin:0">Touche un sticker de la console pour régler sa taille, le tourner ou le supprimer.</span>';
