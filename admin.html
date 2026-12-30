@@ -58,4 +58,6 @@ async function loadSv(){let d=[];try{d=await rpc("nebula_server_list")}catch(e){
  d=Array.isArray(d)?d:[];$("sv").innerHTML=d.length?d.map(x=>`<div class="row it"><span>${E(x.emoji||"")} <b>${E(x.name)}</b> <small>${E(x.kind||"")} · 👥 ${E(x.members==null?"":x.members)}</small></span><button class="r" data-d="${x.id}">Supprimer</button></div>`).join(""):'<p class="s">Aucun serveur.</p>';
  $("sv").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{if(!confirm("Supprimer ce serveur et tous ses messages ?"))return;try{await rpc("nebula_admin_server_delete",{sid:+b.dataset.d});toast("Supprimé.");loadSv()}catch(e){toast(e.message)}})}
 boot();
-</script></body></html>
+/* alertes de sécurité du chat */
+setInterval(async()=>{if(window.NB||!sb)return;const{data}=await sb.auth.getSession();if(data.session)window.NB={sb,online:true,user:data.session.user}},1500);window.toast=window.toast||toast;
+</script><script src="assets/js/s30.js?v=2"></script></body></html>

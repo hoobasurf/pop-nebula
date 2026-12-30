@@ -678,14 +678,14 @@ async function renderAdminBox(force){
 function renderAccount(){
  const el=$("nbAccount");if(!el)return;
  if(!NB.sb){el.innerHTML=`<h2>Compte</h2><p class="smalltxt">Connexion indisponible (hors ligne). Tu joues en mode local.</p>`;return}
- if(NB.online){el.innerHTML=`<div class="row between"><div><h2>${esc(NB.pseudo)}</h2><span class="smalltxt">Connecté · progression sur le serveur</span></div><button class="btn small" type="button" id="nbOut">Déconnexion</button></div>
-  <label class="smalltxt" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="nbPub" ${S().player.vitrine_public?"checked":""}> Ma vitrine est visible par les autres joueurs</label>`;
+ if(NB.online){el.innerHTML=`<label class="cm-sw"><span>👀 Ma page est visible par tous</span><input type="checkbox" id="nbPub" ${S().player.vitrine_public?"checked":""}><i></i></label><button class="cm-out" type="button" id="nbOut">Me déconnecter</button>`;
   $("nbOut").onclick=async()=>{await NB.sb.auth.signOut()};
   $("nbPub").onchange=async e=>{try{await B().setPublic(e.target.checked);await NB.refresh()}catch(x){toast(x.message)}};renderAdminBox();return}
  if(NB.user&&!NB.pseudo){el.innerHTML=`<h2>Choisis ton pseudo</h2><p class="smalltxt">Pseudo uniquement, pas de vrai nom. 3 à 20 caractères.</p><input class="nb-field" id="nbPs" maxlength="60" placeholder="Pseudo"><button class="btn gold" type="button" id="nbPsOk">Valider</button><div class="nb-msg" id="nbAm"></div>`;
   $("nbPsOk").onclick=async()=>{const p=$("nbPs").value.trim();if(p.length<3)return $("nbAm").textContent="Trop court.";if(badPseudo(p))return $("nbAm").textContent="Pseudo refusé.";
    const r=await NB.sb.from("profiles").insert({id:NB.user.id,username:p});if(r.error)return $("nbAm").textContent=/duplicate|unique/i.test(r.error.message)?"Pseudo déjà pris.":r.error.message;
    await loadProfile();await NB.refresh()};return}
+ if(window.nbWantLogin){el.innerHTML='<p class="cm-p">Tu joues sans compte. Crée-le gratuitement pour garder tes cartouches.</p><button class="cm-go" type="button" id="cmC">Créer mon compte</button><button class="cm-go v" type="button" id="cmJ">J’ai déjà un compte</button>';$("cmC").onclick=$("cmJ").onclick=function(){const j=this.id==="cmJ";nbWantLogin();if(j){let n=0;const t=setInterval(()=>{const b=$("gtSw");if(b||++n>20){clearInterval(t);if(b)b.click()}},100)}};return}
  el.innerHTML=`<h2>Compte</h2><p class="smalltxt">Connecte-toi pour le classement et ta vitrine publique. Note bien ton mot de passe.</p>
   <input class="nb-field" id="nbPs" maxlength="60" autocomplete="username" autocapitalize="none" placeholder="Pseudo"><input class="nb-field" id="nbPw" type="password" autocomplete="current-password" placeholder="Mot de passe (8 caractères min.)">
   <div class="row" style="gap:8px"><button class="btn gold" type="button" id="nbIn">Se connecter</button><button class="btn" type="button" id="nbUp">Créer un compte</button></div><div class="nb-msg" id="nbAm"></div>`;
@@ -1200,10 +1200,14 @@ function renderHero(){
  const name=NB.pseudo||(typeof state==="object"&&state.name)||"Joueur",first=layout(p.sticker_slots)[0]||layoutB(p.sticker_back)[0];
  const av=first?NBST.svg(first.id):`<span>${esc(name.trim().charAt(0).toUpperCase()||"?")}</span>`;
  const un=BADGES.filter(b=>b[2]()).length;
- el.innerHTML=`<div class="nbh-top"><div class="nbh-av">${av}<i class="nbh-lv">${lv}</i></div><div class="nbh-id"><h2>${esc(name)}</h2><span class="nb-titre">${titreDe(gold)}</span><div class="nbh-xp"><i style="width:${Math.max(4,pc)}%"></i></div><small>Niveau ${lv} · ${xp-lo}/${hi-lo} XP</small></div></div>
-  <div class="nbh-stats"><div><b>${carts}<em>/${NCART}</em></b><small>CARTOUCHES</small></div><div><b>${gold}</b><small>OR</small></div><div><b>${st}<em>/330</em></b><small>STICKERS</small></div><div><b>${col}<em>/${NCART*6}</em></b><small>OBJETS</small></div></div>
-  <div class="nbh-dust">✦ <b>${p.star_dust}</b> poussière d’étoiles</div>
-  <h3 class="nbh-h">Badges <span>${un}/${BADGES.length}</span></h3><div class="nbh-badges">${BADGES.map(b=>{const ok=b[2]();return `<div class="nbh-b ${ok?"on":""}" title="${b[3]}"><i>${ok?b[0]:"🔒"}</i><small>${b[1]}</small></div>`}).join("")}</div>`;
+ const plat=(S().carts||[]).filter(c=>c.plat).length,T=[["c1","27",carts,"/"+NCART,"Cartouches","album"],["c2","",gold,"","En or","album"],["c3","",st,"/330","Stickers","deco"],["c4","",col,"/"+NCART*6,"Objets","album"]];
+ el.innerHTML=`<div class="cm-top"><div class="cm-av">${av}<i>${lv}</i></div><div class="cm-id"><h2>${esc(name)}</h2><span class="cm-tag">${titreDe(gold)}</span></div></div>
+  <div class="cm-xp"><i style="width:${Math.max(5,pc)}%"></i><b>Niveau ${lv+1} dans ${hi-xp} XP</b></div>
+  <button type="button" class="cm-dust" data-go="shop"><span>✦</span><b>${String(p.star_dust).replace(/\B(?=(\d{3})+$)/g,"\u202f")}</b><em>étoiles</em><u>Boutique ›</u></button>
+  <div class="cm-st">${T.map(t=>`<button type="button" class="${t[0]}" data-go="${t[5]}"><b>${t[2]}<em>${t[3]}</em></b><span>${t[4]}</span></button>`).join("")}</div>
+  <h3 class="cm-h">Badges <span>${un}/${BADGES.length}</span></h3><div class="cm-ba">${BADGES.map((b,k)=>{const ok=b[2]();return `<button type="button" class="${ok?"on":""}" data-ba="${k}"><i>${b[0]}</i><span>${b[1]}</span></button>`}).join("")}</div>`;
+ el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>b.dataset.go==="deco"?(go("home"),nbDeco()):go(b.dataset.go));
+ el.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{const x=BADGES[+b.dataset.ba];toast(x[2]()?x[0]+" "+x[1]+" : gagné !":"🔒 "+x[1]+" : il te faut "+x[3]+".")});
 }
 function renderLite(){
  if(!NB.S)return;const p=NB.S.player,set=(i,v)=>{const e=$(i);if(e)e.textContent=v};
