@@ -51,16 +51,14 @@ $("nbWinBack").onclick=closeAll;
 var LB={serv:"SERVEURS",salon:"CONSOLES",amis:"AMIS",mkt:"MARCHÉ",rank:"CLASSEMENT"};
 var _g=window.go;window.go=function(id){closeAll();if(id==="trades"&&!LB[NB.tab])NB.tab="amis";var r=_g.apply(this,arguments);
  if(id==="trades"){openWin("trades","#nbDuo,#nbServ,#nbSalon,#nbFriends,#nbMkt,#nbRank",LB[NB.tab],"t-"+NB.tab);duo()}
- if(id==="profile")openWin("profile","[data-k=acc],[data-k=set],#nbLiens","ACCUEIL","p-acc");return r};
+ if(id==="profile")openWin("profile",NB.online?"[data-k=acc],#nbLiens":"[data-k=acc],[data-k=set],#nbLiens","ACCUEIL","p-acc");return r};
 function duo(){var d=$("nbDuo"),v=$("trades");if(!d){d=document.createElement("div");d.id="nbDuo";d.innerHTML='<button type="button" data-t="amis">'+IC.friends+'Mes amis</button><button type="button" data-t="mkt">'+IC.coins+'Marché</button>';v.insertBefore(d,v.firstChild);d.querySelectorAll("button").forEach(function(b){b.onclick=function(){tab(b.dataset.t,LB[b.dataset.t])()}})}
  var on=NB.tab==="amis"||NB.tab==="mkt";d.style.display=on?"":"none";if(on)d.setAttribute("data-keep","1");d.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.dataset.t===NB.tab)})}
-var _nb=window.nbBack;window.nbBack=function(){if(document.body.classList.contains("nb-win")){var w=document.querySelector(".view.nb-w"),k=w&&w.getAttribute("data-w")||"";if(k==="p-rul"||k==="p-amb")return go("profile");closeAll();if(k.charAt(1)==="-")go("home");return}return _nb&&_nb.apply(this,arguments)};
+var _nb=window.nbBack;window.nbBack=function(){if(document.body.classList.contains("nb-win")){var w=document.querySelector(".view.nb-w"),k=w&&w.getAttribute("data-w")||"";if(k==="p-cus"){closeAll();go("home");nbDeco();return}if(k==="p-rul"||k==="p-amb")return go("profile");closeAll();if(k.charAt(1)==="-")go("home");return}return _nb&&_nb.apply(this,arguments)};
 function S(){return window.NB&&NB.S&&NB.S.player?NB.S:null}
 function T(m){window.toast&&toast(m)}
 /* BOITES */
-build("boxes","h-boxes","CADEAUX","1 boîte = 1 surprise",[
- {n:"CARTOUCHE",ic:"gift",a:"#ffb02e",b:"#e0457b",bid:"cart",f:function(){if(window.nbGuestMax&&nbGuestMax("cart"))return nbGuestEnd();var s=S();if(s&&s.player.cart_stock<1)return T("Plus de boîte cartouche pour l’instant.");if(window.openPack)openPack()}},
- {n:"STICKERS",ic:"star",a:"#b45cff",b:"#5a2bb0",bid:"st",f:function(){if(window.nbGuestMax&&nbGuestMax("st"))return nbGuestEnd();var s=S();if(s&&s.player.sticker_stock<1)return T("Plus de boîte stickers pour l’instant.");var b=$("nbOpenSt");if(b)b.click()}},
+build("boxes","h-boxes","CADEAUX","Reviens chaque jour",[
  {n:"BONUS DU JOUR",ic:"sun",a:"#ffd35a",b:"#f08a10",bid:"daily",f:function(){openWin("boxes","#nbBoxes","CADEAUX","daily")}},
  {n:"MISSIONS",ic:"target",a:"#27c3c0",b:"#1a6fd0",f:function(){openWin("boxes","#nbBoxes","CADEAUX","mis")}},
  {n:"ROUE",ic:"wheel",a:"#ff4f8b",b:"#8d1f6a",f:function(){openWin("boxes","#nbBoxes","CADEAUX","wheel")}},
@@ -89,8 +87,8 @@ build("trades","h-trades","ÉCHANGES","Amis, serveurs, marché",[
   if(k)e.setAttribute("data-k",k)});
  function w(k,l){return function(){openWin("profile","[data-k="+k+"]",l,"p-"+k)}}
  window.nbRegles=w("rul","MON COMPTE");
- var li=document.createElement("div");li.id="nbLiens";li.innerHTML='<button type="button">🥇 Fondateurs</button><button type="button">👑 Ambassadeur</button><button type="button">📜 Règles</button><button type="button">⚖️ Mentions légales</button>';v.appendChild(li);
- [function(){nbMur()},function(){nbAmbVue()},function(){nbRegles()},function(){window.nbLegal&&nbLegal(true)}].forEach(function(f,i){li.children[i].onclick=f});
+ var li=document.createElement("div");li.id="nbLiens";li.innerHTML='<button type="button">👑 Ambassadeur</button><button type="button">📜 Règles</button><button type="button">⚖️ Mentions légales</button>';v.appendChild(li);
+ [function(){nbAmbVue()},function(){nbRegles()},function(){window.nbLegal&&nbLegal(true)}].forEach(function(f,i){li.children[i].onclick=f});
  window.nbCouleurs=function(){hubs[1].f()};
  var hubs;build("profile","h-profile","MON COMPTE","Ton compte et ta console",hubs=[
   {n:"MON COMPTE",ic:"user",a:"#b45cff",b:"#5a2bb0",f:w("acc","MON COMPTE")},

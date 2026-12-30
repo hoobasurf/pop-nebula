@@ -112,7 +112,7 @@ window.nbPage=function(p){page('<p style="text-align:center">Chargement…</p>')
  if(!$("nbPg"))return;if(!v||!v.found||v.hidden){page('<h2>'+(v&&v.hidden?E(v.pseudo):"Joueur introuvable")+'</h2><p style="text-align:center">'+(v&&v.hidden?"Ce joueur a masqué sa page.":"Vérifie le pseudo.")+"</p>");return}
  var moi=NB.online&&v.pseudo===NB.pseudo,skin=moi&&I.on()?201:v.skin,med=["🥇","🥈","🥉"];
  page((v.num?'<span class="nbP-n">👑 Fondateur n° '+v.num+"</span>":"")+"<h2>"+E(v.pseudo)+'</h2><div class="con">'+NBX.con3(skin,v.slots,v.back,"mini")+"</div>"
- +(moi?'<button type="button" class="nbP-b" id="pgS">Partager ma page</button><button type="button" class="nbP-b v" id="pgI">🖼️ Coller mon image</button>':!NB.online?'<button type="button" class="nbP-b" id="pgC">Créer ma page</button>':"")
+ +(moi?'<button type="button" class="nbP-b" id="pgS">Partager ma page</button>':!NB.online?'<button type="button" class="nbP-b" id="pgC">Créer ma page</button>':"")
  +'<div class="k"><h3>'+v.carts.length+" cartouche"+(v.carts.length>1?"s":"")+'</h3><div class="g">'+(v.carts.length?v.carts.slice().sort(function(a,b){return (b.plat?2:b.gold?1:0)-(a.plat?2:a.gold?1:0)}).map(function(x){return '<img src="'+NBX.cartSrc(x.game_id,x.plat?"plat":x.gold)+'" alt="'+E((NBX.NEB20[x.game_id-1]||["Cartouche"])[0])+'">'}).join(""):"")+"</div></div>"
  +(v.records.length?'<div class="k"><h3>Records</h3>'+v.records.map(function(r){return '<div class="l"><span>'+(med[r.r-1]||r.r+"e")+" "+E((NBX.NEB20[r.g-1]||["Jeu"])[0])+"</span><b>"+r.s+"</b></div>"}).join("")+"</div>":"")
  +(v.chocs?'<div class="k">💥 Percuté '+v.chocs+" fois dans Ultimate Race</div>":""));
