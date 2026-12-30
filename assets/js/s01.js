@@ -212,7 +212,7 @@ if(TEST_UNLIMITED_BOXES) state.packs=5;
 state.selectedBox=state.selectedBox||"vintage";state.pendingOpening=null;localStorage.setItem("popNebulaState",JSON.stringify(state));
 const $=id=>document.getElementById(id);
 function persist(){localStorage.setItem("popNebulaState",JSON.stringify(state));updateUI()}
-function qty(id){return state.inventory[id]||(window.__demoId===id?1:0)||(id===25&&nbTrial()?1:0)}
+function qty(id){return state.inventory[id]||(window.__demoId===id?1:0)||(window.__avId===id?1:0)||(id===25&&nbTrial()?1:0)}
 /* Ultimate Race : offerte à l’essai 7 jours à tout le monde (7 jours de pause si raté, puis nouvelle chance) */
 /* trouvée dans une boîte ? (sans compte : la boîte d’essai déjà ouverte avant compte aussi) */
 function nbFound(){if(window.NB&&NB.online)return !!(window.__ult&&window.__ult.found);try{const d=JSON.parse(localStorage.getItem('cc_ultime'))||{};return !!(d.t0||d.won||localStorage.getItem('cc_found')||+localStorage.getItem('nbGuestBox')>0)}catch(e){return false}}
@@ -356,7 +356,7 @@ function insertCartridge(id){try{pcPrefetch(id)}catch(e){}
  pcBoot();
 }
 function ejectCartridge(){
- stopMiniGame();pcInserted=null;pcAttend=0;
+ stopMiniGame();window.__avId=0;pcInserted=null;pcAttend=0;
  renderDock();pcRefreshScreen();pcUpdateHint();
  $("nowPlaying").textContent="Cartouche retirée de la console.";
 }
@@ -524,6 +524,7 @@ function pcPlein(id){try{stopMiniGame()}catch(e){}if(window.nbTrack)nbTrack("pla
 function pcDansConsole(id){
  const av=$("nbAv");if(av)av.hidden=true;try{sessionStorage.removeItem("nbAvR")}catch(e){}/* sinon la page Grandes aventures reste par-dessus la console */
  if($("console")&&!$("console").classList.contains("active"))go("console");
+ if(!qty(id)&&PC_DEUX[id])window.__avId=id;/* le début des grandes aventures est gratuit : la console les accepte sans la cartouche */
  if(pcInserted!==id)insertCartridge(id);
  if(!pcOpen){pcAttend=id;return toast("Tourne ton téléphone à l’horizontale : le jeu démarre tout seul.")}
  pcAttend=0;pcMode="console";startGame(id);

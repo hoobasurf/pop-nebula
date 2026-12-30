@@ -6,7 +6,7 @@ if(window.ResizeObserver)new ResizeObserver(m).observe(f);addEventListener("resi
 
 /* accueil : la cartouche Ultimate Race se joue en un appui */
 (function(){var b=document.getElementById("hrUr"),c=document.querySelector("#nbHome2 .hr-fan img.c");if(!b)return;
-function go(){try{if(window.pcChoix&&qty(25)){pcChoix(25);return}}catch(e){}try{window.nbTrack&&nbTrack("play")}catch(e){}location.href="games/g28-city-chaos/index.html?pop=1"}
+function go(){try{if(window.pcChoix){pcChoix(25);return}}catch(e){}try{window.nbTrack&&nbTrack("play")}catch(e){}location.href="games/g28-city-chaos/index.html?pop=1"}
 b.onclick=go;if(c){c.style.cursor="pointer";c.style.pointerEvents="auto";c.onclick=go}})();
 
 /* ordinateur : la console décorée en grand au centre, elle ouvre la partie */
