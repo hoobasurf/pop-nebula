@@ -109,3 +109,11 @@ const accroche=()=>{const e=document.getElementById("dlOv"),k=e&&e.querySelector
  if(dd){const g=dd.onclick;dd.onclick=ev=>o.ouvre({t:"À DEUX",s:"Chacun sur son téléphone. Où ?",r:ret,c:[{i:"ville",t:"EN VILLE",s:"Même ville, même chaos",f:()=>{G.menu=true;g.call(dd,ev)}},{i:"defi",t:"DANS L’ESPACE",s:"Appelle un joueur ou un ami",e:"1er : 60 ✦",f:()=>{men();COURSE.appelle()}}]})}};
 const m0=window.showMenu;window.showMenu=function(){m0.apply(this,arguments);o.ferme();accroche()};accroche();
 return o})();
+
+/* téléphone couché : rien ne se chevauche (radio en haut, boutons en ligne, ambiances en haut à droite) */
+(()=>{const s=document.createElement("style");s.textContent=`@media(orientation:landscape) and (max-height:480px){
+body:not(.ec):not(.menu) #rdB{top:calc(8px + env(safe-area-inset-top))!important;left:calc(172px + env(safe-area-inset-left))!important}
+body:not(.ec) #zM{top:calc(98px + env(safe-area-inset-top))!important}body:not(.ec) #ecQ{top:calc(98px + env(safe-area-inset-top))!important;left:calc(91px + env(safe-area-inset-left))!important}
+body:not(.ec) #zV{top:calc(97px + env(safe-area-inset-top))!important;left:calc(158px + env(safe-area-inset-left))!important;font-size:17px!important;padding:10px 13px!important}
+body:not(.ec) #amb{flex-direction:row!important;top:calc(8px + env(safe-area-inset-top))!important;right:calc(98px + env(safe-area-inset-right))!important}
+html.dc:not(.dcG) body:not(.ec):not(.menu) #rdB{top:144px!important;left:6px!important}html.dc:not(.dcG) body:not(.ec) #amb{flex-direction:column!important;top:94px!important;right:8px!important}}`;document.head.appendChild(s)})();
