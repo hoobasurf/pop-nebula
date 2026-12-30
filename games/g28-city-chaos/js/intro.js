@@ -34,7 +34,7 @@ function image(n){if(!cv.isConnected)return;requestAnimationFrame(image);
   ph=1;t0=n;vitre()}
  let t=(n-t0)/1000;
  if(ph===1){const p=cl(t/T1,0,1),e=p*p*p;peinsFond(x,1.12-.06*p);x.save();const l=LC();for(let i=0;i<26;i++){const a=i*2.4,r=(((i*37%100)/100+t*1.9)%1);x.strokeStyle="rgba(190,225,255,"+r*.7+")";x.lineWidth=(1+r*3)*D;x.beginPath();x.moveTo(C[0]+Math.cos(a)*r*H*.55,C[1]+Math.sin(a)*r*H*.55);x.lineTo(C[0]+Math.cos(a)*(r*.8)*H*.5,C[1]+Math.sin(a)*(r*.8)*H*.5);x.stroke()}x.restore();carte(C[0]+Math.sin(p*3.14)*W*.10*(1-p),C[1]-(1-p)*H*(.05+.15*Math.min(1,p*5)),p<.22?l*(.62-.52*Math.sin(p/.22*1.5708)):l*(.10+1.05*Math.pow((p-.22)/.78,3)),(1-p)*(1-p)*12.57*(p<.22?p/.22:1),(1-p)*.7*Math.min(1,p*5));
-  if(p>=1){ph=2;t0=n;choc=1;bruit("ecran",1);try{navigator.vibrate&&navigator.vibrate([90,30,60])}catch(q){}scene=document.createElement("canvas");scene.width=W;scene.height=H;peinsFond(scene.getContext("2d"),1.06)}return}
+  if(p>=1){ph=2;t0=n;choc=1;bruit("ecran",1);try{navigator.vibrate&&navigator.vibrate([90,30,60])}catch(q){}scene=document.createElement("canvas");scene.__vite=1;scene.width=W;scene.height=H;peinsFond(scene.getContext("2d"),1.06)}return}
  if(ph===2){const s=26*D*Math.exp(-t*7),k=t<.5?cl(t/.10,0,1)*.62:.62+cl((t-.5)/.08,0,1)*2,s2=t>.5?14*D*Math.exp(-(t-.5)*9):0;x.save();x.translate((Math.random()-.5)*2*(s+s2),(Math.random()-.5)*2*(s+s2));x.drawImage(scene,-10*D,-10*D,W+20*D,H+20*D);casse(k);const l=LC()*(1+.15*Math.exp(-t*11)*Math.cos(t*24));x.save();x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=0;carte(C[0],C[1],l,0,-.05+.05*Math.exp(-t*8));x.restore();traits(k,.42);
   /* un reflet passe sur la cartouche */
   x.restore();if(t<.32){x.fillStyle="rgba(255,255,255,"+Math.pow(1-t/.32,2)*.95+")";x.fillRect(0,0,W,H)}

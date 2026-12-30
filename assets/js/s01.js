@@ -573,6 +573,11 @@ function stopMiniGame(){
  activeGame=null;pcLourd(0);
 }
 function exitOceanGame(){stopMiniGame()}
+/* le jeu prévient que la puce graphique du téléphone est pleine : on libère la console et on propose la suite */
+addEventListener("message",e=>{const f=$("pcGame");if(!f||e.source!==f.contentWindow||!e.data||e.data.t!=="sature")return;const id=activeGame;stopMiniGame();const old=$("pcChoix");if(old)old.remove();
+ const o=document.createElement("div");o.id="pcChoix";o.setAttribute("role","dialog");o.setAttribute("aria-label","Mémoire pleine");
+ o.innerHTML='<div class="cx"><h2>Ton téléphone sature</h2><p>Ferme les autres onglets, ou continue en plein écran : c’est plus léger pour lui.</p><button type="button" class="cx-p">⛶ CONTINUER EN PLEIN ÉCRAN</button><button type="button" class="cx-x">Plus tard</button></div>';
+ o.querySelector(".cx-x").onclick=()=>o.remove();o.querySelector(".cx-p").onclick=()=>{o.remove();pcPlein(id)};(document.fullscreenElement||document.body).appendChild(o)});
 /* ---------- essai gratuit des cartouches premium (3 min) ---------- */
 window.nbDemo=function(id){window.__demoId=id;window.__demoEnd=0;go("console");setTimeout(function(){insertCartridge(id)},300)};
 (function(){
