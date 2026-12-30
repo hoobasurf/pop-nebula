@@ -481,7 +481,7 @@ function pcApplyMode(){
 }
 function pcToggleMode(){
  pcStickMode=!pcStickMode;
- try{localStorage.setItem("pcStickMode",pcStickMode?"1":"0")}catch(e){}
+ try{localStorage.setItem("pcStickMode",pcStickMode?"1":"0");localStorage.setItem("cc_croix",pcStickMode?"0":"1")}catch(e){}
  pcApplyMode();
  if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
 }
@@ -498,7 +498,8 @@ function pcToggleMode(){
   pcSetDir("up",moved&&ny<-.55);pcSetDir("down",moved&&ny>.55);
  }
  zone.addEventListener("pointerdown",e=>{
-  if(pid!==null)return;e.preventDefault();pid=e.pointerId;
+  if(pid!==null&&!e.isPrimary)return;/* premier doigt posé = l'ancien n'existe plus, même si l'iPhone ne l'a pas dit */
+  if(pid!==null)pcStickReset();e.preventDefault();pid=e.pointerId;
   try{zone.setPointerCapture(pid)}catch(x){}
   zr=zone.getBoundingClientRect();ox=e.clientX;oy=e.clientY;zone.classList.add("active");update(e);
   if(navigator.vibrate)try{navigator.vibrate(6)}catch(x){}
@@ -506,6 +507,7 @@ function pcToggleMode(){
  zone.addEventListener("pointermove",e=>{if(e.pointerId===pid){e.preventDefault();update(e)}});
  const end=e=>{if(e.pointerId!==pid)return;pid=null;zr=null;pcStickReset()};
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>zone.addEventListener(ev,end));
+ const libre=()=>{if(pid===null)return;pid=null;zr=null;pcStickReset()};["touchend","touchcancel"].forEach(ev=>window.addEventListener(ev,e=>{if(!e.touches.length)libre()},true));window.addEventListener("blur",()=>setTimeout(()=>{if(document.hidden)libre()},50));document.addEventListener("visibilitychange",libre);window.addEventListener("orientationchange",libre);
  pcApplyMode();
 })();
 /* --- lancement du jeu --- */

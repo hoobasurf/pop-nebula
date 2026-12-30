@@ -85,6 +85,6 @@ let ln=0,nf=0;const regle=dt=>{nf++;if(nf<90||document.hidden)return;ln=dt>.03?l
 rendu=dt=>{if(!pret)return;try{dessine(dt)}catch(e){if(!sec++)console.error(e)}regle(dt)};
 cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!window.PAS_RELOAD)setTimeout(()=>location.reload(),600)});
 const att=document.createElement('div');att.style.cssText='position:fixed;inset:0;z-index:50;background:#07040f;display:grid;place-content:center;color:#ffc62e;font:400 26px Titre,Impact,sans-serif;transition:opacity .5s';att.textContent='On allume les torches…';document.body.appendChild(att);
-Promise.all([cS(),cE(),document.fonts?document.fonts.load('40px Titre').catch(()=>{}):0]).then(()=>{he=heros();pret=1;window.V3={ren,S,cam,etat:()=>({n:ren.info.render,m:ren.info.memory}),cadre};att.style.opacity=0;att.style.pointerEvents='none';setTimeout(()=>att.remove(),600)}).catch(e=>{console.error(e);att.textContent='Chargement impossible. Vérifie ta connexion et recharge.'});
+Promise.all([cS(),cE(),document.fonts?document.fonts.load('40px Titre').catch(()=>{}):0]).then(()=>{he=heros();pret=1;window.DJ_ICI&&DJ_ICI(1);window.V3={ren,S,cam,etat:()=>({n:ren.info.render,m:ren.info.memory}),cadre};att.style.opacity=0;att.style.pointerEvents='none';setTimeout(()=>att.remove(),600)}).catch(e=>{console.error(e);att.textContent='Chargement impossible. Vérifie ta connexion et recharge.'});
 
 }
