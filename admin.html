@@ -10,7 +10,7 @@ button{border:2px solid #4b3a8a;background:#241650;color:#e9e2ff;border-radius:1
 #m{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b1362;border:2px solid #ffd978;border-radius:14px;padding:10px 16px;display:none;z-index:9}
 a{color:#ffd978}
 </style></head><body><div class="w">
-<h1>🛡️ Admin PoP Nebula</h1><small>Page réservée au créateur. <a href="index.html">← Retour au jeu</a></small>
+<h1>🛡️ Admin PoP Nebula</h1><small>Page réservée au créateur.</small>
 <div id="app"><div class="p">Chargement…</div></div></div><div id="m"></div>
 <script>
 const SB_URL="https://xhlbeaqntiejtvecmpxc.supabase.co",SB_KEY="sb_publishable_a25dHJnDL1KMOSbGMkUGwg_Av3WijQ3";
@@ -19,7 +19,7 @@ let sb;const toast=t=>{const m=$("m");m.textContent=t;m.style.display="block";cl
 const rpc=async(f,a)=>{const r=await sb.rpc(f,a||{});if(r.error)throw new Error(r.error.message);return r.data};
 const em=p=>{p=String(p).trim();if(p.indexOf("@")>0)return p;const k=p.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");return(k||"x")+"@pop-nebula.app"};
 async function boot(){
- try{await new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}catch(e){$("app").innerHTML='<div class="p">Impossible de joindre le serveur. Vérifie ta connexion.</div>';return}
+ try{await new Promise((ok,ko)=>{const s=document.createElement("script");s.src="assets/supabase.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}catch(e){$("app").innerHTML='<div class="p">Impossible de joindre le serveur. Vérifie ta connexion.</div>';return}
  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
  const{data}=await sb.auth.getSession();if(!data.session)return login();
  let adm=false;try{adm=!!await rpc("nebula_is_admin")}catch(e){}
@@ -60,4 +60,4 @@ async function loadSv(){let d=[];try{d=await rpc("nebula_server_list")}catch(e){
 boot();
 /* alertes de sécurité du chat */
 setInterval(async()=>{if(window.NB||!sb)return;const{data}=await sb.auth.getSession();if(data.session)window.NB={sb,online:true,user:data.session.user}},1500);window.toast=window.toast||toast;
-</script><script src="assets/js/s30.js?v=2"></script></body></html>
+</script><script src="assets/js/s30.js?v=2"></script><script src="assets/js/s31.js?v=1"></script></body></html>
