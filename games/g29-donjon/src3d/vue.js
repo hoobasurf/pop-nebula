@@ -1,5 +1,8 @@
 /* LE DONJON OUBLIÉ EN VOLUME — le moteur du jeu ne change pas : cette vue lit son état et le dessine en 3D. */
 import * as T from 'three';import {PI,C,cl,lerp,X,Z,M,halo,HALO,FLAM,RIM,toile,Forme,peint,jette} from './outils.js';import {charge as cS,salle,TH,uSalle} from './salle.js';import {charge as cE,heros,creer,marchand,eclaire,vers,DA} from './etres.js';import {objet,tir,LUM} from './choses.js';import {ecran} from './ecran.js';
+/* sans 3D (très vieux téléphone, mémoire pleine) : le jeu garde son affichage d'origine */
+const essai3d=()=>{try{const c=document.createElement('canvas'),g=c.getContext('webgl2');if(!g)return false;const e=g.getExtension('WEBGL_lose_context');e&&e.loseContext();return true}catch(e){return false}};
+if(essai3d()){
 const LQ=/[?&]leger=1/.test(location.search),cv3=document.createElement('canvas');cv3.id='c3';document.body.insertBefore(cv3,document.body.firstChild);const UI=ecran();
 const ren=new T.WebGLRenderer({canvas:cv3,antialias:true,powerPreference:'high-performance'});ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;ren.shadowMap.enabled=!LQ;ren.shadowMap.type=T.PCFSoftShadowMap;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(30,1,1,120),monde=new T.Group();S.add(monde);
@@ -83,3 +86,5 @@ rendu=dt=>{if(!pret)return;try{dessine(dt)}catch(e){if(!sec++)console.error(e)}r
 cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!window.PAS_RELOAD)setTimeout(()=>location.reload(),600)});
 const att=document.createElement('div');att.style.cssText='position:fixed;inset:0;z-index:50;background:#07040f;display:grid;place-content:center;color:#ffc62e;font:400 26px Titre,Impact,sans-serif;transition:opacity .5s';att.textContent='On allume les torches…';document.body.appendChild(att);
 Promise.all([cS(),cE(),document.fonts?document.fonts.load('40px Titre').catch(()=>{}):0]).then(()=>{he=heros();pret=1;window.V3={ren,S,cam,etat:()=>({n:ren.info.render,m:ren.info.memory}),cadre};att.style.opacity=0;att.style.pointerEvents='none';setTimeout(()=>att.remove(),600)}).catch(e=>{console.error(e);att.textContent='Chargement impossible. Vérifie ta connexion et recharge.'});
+
+}
