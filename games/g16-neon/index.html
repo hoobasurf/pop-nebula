@@ -19,4 +19,4 @@ onDraw(c,dt){const t=PN.t;ART.fillBG(c,W,H,["#1a0a4a","#3a0a6a","#0d0a2a"]);ART.
  const f=.6+.4*Math.sin(t*6),sx=sign.x*CS+CS/2,sy=OY+sign.y*CS+CS/2;ART.glow(c,sx,sy,12,"rgba(255,255,255,A)",.35*f);ksp(c,["gem_red","gem_blue","gem_green","gem_yellow"][sign.c],sx,sy,6.4,6.4);
  c.lineCap="round";c.lineJoin="round";const pts=trail.map(q=>[q.x*CS+CS/2,OY+q.y*CS+CS/2]);
  if(pts.length>1){[[5,"rgba(255,47,160,.35)"],[3.4,"#ff2fa0"],[2,"#2ff0ff"],[.8,"#fff"]].forEach(([w,col])=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()})}
- const hd=pts[pts.length-1];ART.glow(c,hd[0],hd[1],10,"rgba(255,255,255,A)",.5);c.save();c.translate(hd[0],hd[1]);c.rotate(dir*Math.PI/2);ksp(c,"../kenney2/car_red_1",0,0,5,9);c.restore()}});</script></body></html>
+ const hd=pts[pts.length-1];ART.glow(c,hd[0],hd[1],10,"rgba(255,255,255,A)",.5);c.save();c.translate(hd[0],hd[1]);c.rotate(dir*Math.PI/2);ksp(c,"../kenney2/car_red_1",0,0,5,9);c.restore()}});</script><script src="../common/temps.js?v=1"></script></body></html>

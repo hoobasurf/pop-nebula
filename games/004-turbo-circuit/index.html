@@ -167,4 +167,4 @@ function updMis(dt){mis.forEach(m=>{m.l-=dt;if(m.t&&!m.t.fin){const ta=Math.atan
     const ex=new T.Mesh(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({color:"#ffb030",transparent:true,opacity:.9}));ex.position.set(o.x,2,o.z);mainG.add(ex);boom.push({m:ex,l:.45});try{if(o.me||(m.own&&m.own.me))PNM.sfx("explode")}catch(e){}}});
   if(m.l<=0)mainG.remove(m.g)});mis=mis.filter(m=>m.l>0);boom.forEach(b=>{b.l-=dt;b.m.scale.setScalar(2+(.45-b.l)*18);b.m.material.opacity=Math.max(0,b.l*2);if(b.l<=0)mainG.remove(b.m)});boom=boom.filter(b=>b.l>0)}
 function turbo(){if(state!=="go"||!me||me.fin||me.cor)return;if(me.ch>=1&&me.boost<=0.3){me.ch-=1;me.boost=1.6;shake=.2;try{PNM.sfx("turbo")}catch(e){}}}
-</script></body></html>
+</script><script src="../common/temps.js?v=1"></script></body></html>

@@ -32,4 +32,4 @@ onDraw(c,dt){const t=PN.t;c.fillStyle=ART.lg(c,0,0,0,H,["#2a1a6a","#5a2a9a","#8a
  for(let y=0;y<RW;y++)for(let x=0;x<C;x++){const v=g[y][x];if(v<0)continue;const mk=marked&&marked.has(y*C+x),pu=mk?1+.22*Math.sin(t*40):1;c.save();c.translate(OX+x*CS+CS/2,OY+y*CS+CS/2);c.scale(pu,pu);gemP(c,v,mk);c.restore()}
  if(hp&&st==="idle"){const a=.5+.5*Math.sin(t*10);ART.rr(c,OX+hp[0]*CS,OY+hp[1]*CS,CS*2,CS,2.5,null,"rgba(120,255,200,"+(.5+.5*a)+")",1.4)}
  const x2=cx<C-1?cx+1:cx-1,lx=Math.min(cx,x2),pul=.6+.4*Math.sin(t*8);c.lineJoin="round";ART.rr(c,OX+lx*CS-.2,OY+cy*CS-.2,CS*2+.4,CS+.4,2.5,"rgba(255,255,255,.08)","#2a0a50",1.7);ART.rr(c,OX+lx*CS-.2,OY+cy*CS-.2,CS*2+.4,CS+.4,2.5,null,"rgba(255,240,150,"+(.6+.4*pul)+")",.9)}});
-</script></body></html>
+</script><script src="../common/temps.js?v=1"></script></body></html>

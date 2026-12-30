@@ -254,4 +254,4 @@ function home(){const d=$("ov").querySelector(".dlg");
  $("bC").onclick=()=>{const c=String(1000+Math.random()*9000|0);d.innerHTML='<h1>Code : '+c+'</h1><p>Donne ce code à ton ami. En attente…</p><button class="g" id="bB">Annuler</button>';$("bB").onclick=()=>{net.close();home()};connect(c,true,t=>{d.querySelector("p").textContent=t})};
  $("bJ").onclick=()=>{const c=$("bI").value.trim();if(c.length!==4)return;d.innerHTML='<h1>Salle '+c+'</h1><p>Connexion…</p><button class="g" id="bB">Annuler</button>';$("bB").onclick=()=>{net.close();home()};connect(c,false,t=>{d.querySelector("p").textContent=t})}}
 home();
-</script></body></html>
+</script><script src="../common/temps.js?v=1"></script></body></html>

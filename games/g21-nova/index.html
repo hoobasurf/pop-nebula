@@ -55,4 +55,4 @@ function drawPiece(c,p){if(p.x>cam+W+10||p.x+p.w<cam-10)return;
  const n=p.tiles;
  if(p.fl){for(let i=0;i<n;i++)pic(c,"terrain_grass_horizontal_"+(i===0?"left":i===n-1?"right":"middle"),p.x+i*T,p.y,T+.4,T+.4);return}
  for(let r=0,y=p.y;y<H+T;r++,y+=T)for(let i=0;i<n;i++){const s=i===0?"left":i===n-1?"right":"center";pic(c,r===0?"terrain_grass_block_top"+(i===0?"_left":i===n-1?"_right":""):"terrain_grass_block_"+s,p.x+i*T,y,T+.4,T+.4)}}
-</script></body></html>
+</script><script src="../common/temps.js?v=1"></script></body></html>

@@ -183,4 +183,4 @@ function drawPiece(c,p){if(p.x>cam+W+10||p.x+p.w<cam-10)return;const x=p.x,w=p.w
  c.fillStyle="rgba(255,255,255,.4)";c.fillRect(x+1.5,y-.2,w-3,.8);c.fillStyle="rgba(255,255,255,.14)";c.fillRect(x-.6,y+1,1.6,hH-4)}
 {const _po=PN.over;PN.over=function(){try{PNM.stop()}catch(e){}return _po.apply(PN,arguments)}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-h]");if(!b)return;e.stopPropagation();e.preventDefault();try{localStorage.setItem("nvHero",b.dataset.h)}catch(x){}var u=new URL(location.href);u.searchParams.delete("hero");location.replace(u.toString())},true);document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){document.querySelectorAll("button[data-h]").forEach(function(b){if(b.dataset.h===HERO)b.style.background="#ff8a1f"})},300)});
-</script><script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="n3d.js"></script></body></html>
+</script><script src="../common/three-min.js"></script><script src="../common/kn.js"></script><script src="n3d.js"></script><script src="../common/temps.js?v=1"></script></body></html>
