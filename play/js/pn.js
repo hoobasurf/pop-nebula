@@ -2,7 +2,7 @@
 /* PoP Nebula — mini moteur commun aux jeux de la console (canvas 720x460, protocole postMessage) */
 (function(){
 "use strict";
-(function(){try{if(!window.PNM){var cs=document.currentScript,b=cs&&cs.src?cs.src.replace(/pn\.js.*$/,""):"../common/";var m=document.createElement("script");m.src=b+"music.js";document.head.appendChild(m)}}catch(e){}})();
+(function(){try{if(!window.PNM){var cs=document.currentScript,b=cs&&cs.src?cs.src.replace(/pn\.js.*$/,""):"../games/common/";var m=document.createElement("script");m.src=b+"music.js";document.head.appendChild(m)}}catch(e){}})();
 const Q=location.search,PN=window.PN={W:720,H:460,keys:{up:0,down:0,left:0,right:0},score:0,running:false,legend:/[?&]legend=1/.test(Q),consoleMode:/[?&]console=1/.test(Q),t:0};
 const $=id=>document.getElementById(id);
 let cv,ctx,raf=0,last=0,cfg=null,pausedByParent=false;
@@ -35,12 +35,12 @@ PN.init=function(c){
   x.restore();x.save();x.lineJoin="round";
   if(PN.noLv){x.restore();return}
   if(G.st>=3){const w=Math.max(0,1-(PN.t-G.lg)/2.2);x.font="900 24px 'Trebuchet MS',system-ui,sans-serif";x.lineWidth=6;x.strokeStyle="#2a1a50";x.textAlign="left";const t="COMBO x"+G.st;x.strokeText(t,18,76);x.fillStyle="#ffd978";x.fillText(t,18,76);x.fillStyle="rgba(255,255,255,.25)";x.fillRect(18,84,90,5);x.fillStyle="#ffd978";x.fillRect(18,84,90*w,5)}
-  x.font="800 15px 'Trebuchet MS',system-ui,sans-serif";x.textAlign="left";x.lineWidth=4;x.strokeStyle="#2a1a50";x.fillStyle="#fff";const lt="Niv. "+G.lv+(PN.best>0?"  ·  Record "+PN.best:"");x.strokeText(lt,18,PN.H-14);x.fillText(lt,18,PN.H-14);
+  x.font="800 15px 'Trebuchet MS',system-ui,sans-serif";x.textAlign="left";x.lineWidth=4;x.strokeStyle="#2a1a50";x.fillStyle="#fff";const lt="Lv. "+G.lv+(PN.best>0?"  ·  Record "+PN.best:"");x.strokeText(lt,18,PN.H-14);x.fillText(lt,18,PN.H-14);
   x.restore();
   };
-const ic=document.createElement("link");ic.rel="icon";ic.href="data:,";document.head.appendChild(ic);document.title=c.title+" — PoP Nebula";
+const ic=document.createElement("link");ic.rel="icon";ic.href="data:,";document.head.appendChild(ic);document.title=c.title+"";
  if(PN.consoleMode)document.documentElement.classList.add("console-mode");
- document.body.innerHTML=`<main class="pn"><header><div class="brand"></div><h1>${c.title.toUpperCase()}</h1></header>
+ document.body.innerHTML=`<main class="pn"><header><div class="brand">PoP NEBULA <span>ARCADE</span></div><h1>${c.title.toUpperCase()}</h1></header>
  <div class="wrap"><canvas id="cv" width="${PN.W}" height="${PN.H}"></canvas><div class="hud" id="hud"></div>
  <div class="ov" id="ov"><div class="dlg"><h2 id="ovT">${c.title}</h2><p id="ovP">${c.help}</p><button id="ovB">PLAY</button></div></div></div>
  <div class="ctl"><div><button data-d="up">▲</button><div><button data-d="left">◀</button><button data-d="down">▼</button><button data-d="right">▶</button></div></div><button id="actB">A</button></div></main>`;
@@ -76,23 +76,23 @@ const GL=(function(){const m=/games\/([^\/]+)\//.exec(location.pathname);return 
 const GTH=GL[0];PN.musicFor=function(lv){return GL[(Math.max(1,lv)-1)%GL.length]};
 PN.start=function(){PN.score=0;PN.t=0;cfg.onStart();try{if(window.PNM){PNM.button();if(!PNM.timer)PNM.start(GTH)}}catch(e){}$("ov").classList.add("hide");PN.running=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
 PN.over=function(msg){if(!PN.running)return;PN.running=false;try{PNM.stop();if(!PN.ownSfx)PNM.sfx("over")}catch(e){}cancelAnimationFrame(raf);
- $("ovT").textContent=msg||"Game over";$("ovP").innerHTML="Score : <b>"+PN.score+"</b>"+(PN.score>=5?"<br>Well done!":"");$("ovB").textContent="PLAY AGAIN";$("ov").classList.remove("hide");
+ $("ovT").textContent=msg||"Game over";$("ovP").innerHTML="Score: <b>"+PN.score+"</b>"+(PN.score>=5?"<br>Well done!":"");$("ovB").textContent="PLAY AGAIN";$("ov").classList.remove("hide");
  try{parent.postMessage({t:"over",score:PN.score,win:PN.score>=5},"*")}catch(e){}};
 function loop(t){if(!PN.running)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;PN.t+=dt;cfg.onUpdate(dt);draw(dt);if(PN.running)raf=requestAnimationFrame(loop)}
 function draw(dt){ctx.clearRect(0,0,PN.W,PN.H);cfg.onDraw(ctx,dt)}
 PN.ctx=()=>ctx;
-{const _ov=PN.over;PN.over=function(m){const was=PN.running;_ov(m);if(!was)return;try{const k="pnBest:"+(cfg&&cfg.title),b=+(localStorage.getItem(k)||0);let t;if(PN.score>b&&PN.score>0){localStorage.setItem(k,PN.score);t=b>0?"<br>🏆 New record!":"<br>🏆 First record!"}else t="<br>🏆 Record : "+b;$("ovP").innerHTML+=t}catch(e){}}}
+{const _ov=PN.over;PN.over=function(m){const was=PN.running;_ov(m);if(!was)return;try{const k="pnBest:"+(cfg&&cfg.title),b=+(localStorage.getItem(k)||0);let t;if(PN.score>b&&PN.score>0){localStorage.setItem(k,PN.score);t=b>0?"<br>🏆 New record!":"<br>🏆 First record!"}else t="<br>🏆 Record: "+b;$("ovP").innerHTML+=t}catch(e){}}}
 
 /* securite: jamais fige si la console envoie "visible:false" par erreur */
 setInterval(function(){if(pausedByParent&&!document.hidden){pausedByParent=false;PN.running=true;last=performance.now();raf=requestAnimationFrame(loop)}},700);
 /* démarrage direct dans la console (plus besoin d'appuyer sur A) + erreurs visibles */
 window.addEventListener("error",e=>{PN.err=(e&&e.message)||"erreur"});window.addEventListener("unhandledrejection",e=>{PN.err=String(e&&e.reason&&e.reason.message||e.reason||"erreur").slice(0,100)});
 (function(){const _i=PN.init;PN.init=function(c){_i.apply(this,arguments);if(PN.consoleMode&&!PN.noAuto){setTimeout(function(){if(!PN.running)try{PN.start()}catch(e){PN.err=String(e.message||e)}},250);try{pnHelp(c&&c.help)}catch(e){}}}
-function pnHelp(h){if(!h)return;const TIPS={"g27-licornia":"croix = bouger · A = voler / poser · B = mélanger","002-ocean-mysteria":"◀ ▶ ▲ ▼ nager · A = lampe","003-corsaires":"◀ ▶ tourner · A / B = canons","004-turbo-circuit":"◀ ▶ tourner · A turbo · B missile","005-atelier-robot":"Prends les cristaux, évite les rovers","006-soucoupes":"Croix piloter · A tirer","010-pyramide-perdue":"◀ ▶ avancer · A sauter","g06-gravite":"◀ ▶ marcher · A retourne le monde","g07-gemmes":"Croix bouger · A échanger","g09-foret":"Croix bouger · A foncer","g11-citadelle":"▲ ▼ couloir · A tirer","g12-neige":"◀ ▶ tourner · A sauter · B boule","g13-express":"A sauter · ▼ se baisser","g14-manoir":"Croix bouger · A parler","g15-tresor":"Croix bouger · A creuser","g16-neon":"Croix tourner · A turbo","g18-duel":"A poing · B pied · ▲ saut","g26-neon-city":"▲ gaz · ◀ ▶ tourner · B changer de véhicule · A nitro/saut/monter · Y descendre","g28-city-chaos":"◀ ▶ tourner · X véhicule · A nitro/monter · B pouvoir/bombe","g25-neon-drive":"▲ gaz · ◀ ▶ tourner · A nitro · B dérapage","g19-verger":"◀ ▶ · A sauter · B lancer","g20-quatuor":"◀ ▶ · A sauter · Y pouvoir","g21-nova":"◀ ▶ courir · A sauter","g21-nova3d":"◀ ▶ courir · A sauter","g24-rembobine":"◀ ▶ · A sauter · B rembobiner"};let fold="";try{fold=location.pathname.split("/").filter(Boolean).slice(-2,-1)[0]||""}catch(e){}const tip=TIPS[fold]||"";const w=document.querySelector(".wrap");if(!w)return;
+function pnHelp(h){if(!h)return;const TIPS={"g27-licornia":"croix = bouger · A = voler / poser · B = mélanger","002-ocean-mysteria":"◀ ▶ ▲ ▼ nager · A = lampe","003-corsaires":"◀ ▶ tourner · A / B = canons","004-turbo-circuit":"◀ ▶ tourner · A turbo · B missile","005-atelier-robot":"Prends les cristaux, évite les rovers","006-soucoupes":"Croix piloter · A tirer","010-pyramide-perdue":"◀ ▶ avancer · A sauter","g06-gravite":"◀ ▶ marcher · A retourne le monde","g07-gemmes":"Croix bouger · A échanger","g09-foret":"Croix bouger · A foncer","g11-citadelle":"▲ ▼ couloir · A tirer","g12-neige":"◀ ▶ tourner · A sauter · B boule","g13-express":"A sauter · ▼ se baisser","g14-manoir":"Croix bouger · A parler","g15-tresor":"Croix bouger · A creuser","g16-neon":"Croix tourner · A turbo","g18-duel":"A poing · B pied · ▲ saut","g26-neon-city":"▲ gaz · ◀ ▶ tourner · B changer de véhicule · A nitro/saut/monter · Y descendre","g28-city-chaos":"◀ ▶ tourner · X véhicule · A nitro/monter · B pouvoir/bombe","g25-neon-drive":"▲ gaz · ◀ ▶ tourner · A nitro · B dérapage","g19-verger":"◀ ▶ · A sauter · B lancer","g20-quatuor":"◀ ▶ · A sauter · Y pouvoir","g21-nova":"◀ ▶ courir · A sauter","g21-nova3d":"◀ ▶ courir · A sauter","g24-rembobine":"◀ ▶ · A sauter · B rembobiner"};let fold="";try{fold=(location.pathname.match(/games\/([^\/]+)/)||[])[1]||""}catch(e){}const tip=TIPS[fold]||"";const w=document.querySelector(".wrap");if(!w)return;
  if(!document.getElementById("pnhCss")){const st=document.createElement("style");st.id="pnhCss";st.textContent="#pnhB{position:absolute;left:2.2%;bottom:3%;z-index:7;width:30px;height:30px;border-radius:15px;border:2px solid #ffd978;background:#2a1458d9;color:#ffd978;font:900 16px system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer}#pnhT{position:absolute;left:4%;right:4%;bottom:11%;z-index:6;background:#12082acf;border:2px solid #ffd978;border-radius:14px;padding:9px 12px;color:#fff;font:600 clamp(11px,2.7vw,16px)/1.35 system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}#pnhT.tip{left:50%;right:auto;transform:translateX(-50%);bottom:4%;padding:5px 12px;border-radius:20px;white-space:nowrap;font-size:clamp(11px,2.5vw,15px);background:#12082a99;border-width:1px}#pnhT.on{opacity:1}#pnhT b{color:#ffd978}";document.head.appendChild(st)}
- const t=document.createElement("div");t.id="pnhT";t.innerHTML=tip||h;if(tip)t.classList.add("tip");w.appendChild(t);
+ const t=document.createElement("div");t.id="pnhT";t.innerHTML=tip||(h.length>140?h.split("<br>")[0]:h);if(tip)t.classList.add("tip");w.appendChild(t);
  const b=document.createElement("button");b.id="pnhB";b.type="button";b.textContent="?";b.setAttribute("aria-label","Aide");w.appendChild(b);
  let tm=0;const show=ms=>{t.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>t.classList.remove("on"),ms)};
- b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(t.classList.contains("on")){clearTimeout(tm);t.classList.remove("on")}else{t.innerHTML=h;t.classList.remove("tip");show(9000)}});
+ b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(t.classList.contains("on")){clearTimeout(tm);t.classList.remove("on")}else{t.innerHTML=tip&&h.length>140?tip:h;t.classList.toggle("tip",!!(tip&&h.length>140));show(6000)}});
  setTimeout(()=>show(tip?3500:5000),600);const _hd=()=>{if(t.classList.contains("tip")){clearTimeout(tm);t.classList.remove("on")}};["keydown","pointerdown"].forEach(ev=>window.addEventListener(ev,()=>setTimeout(_hd,1200),{once:true}))}})();
 })();

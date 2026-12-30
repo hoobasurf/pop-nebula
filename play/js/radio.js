@@ -1,14 +1,14 @@
 "use strict";
-/* RADIO : petit transistor toujours affiché, un appui = station suivante. Une station = une musique du jeu (th) ou un MP3 (src:"son/nom.mp3") */
+/* RADIO : petit transistor toujours affiché, un appui = station suivante. Une station = une musique du jeu (th) ou un MP3 (src:"../games/g28-city-chaos/son/nom.mp3") */
 const RAD=(()=>{const ST=[
- {n:"FUNKY 70",f:87.9,g:"Funk",c:"#ff9a2a",src:"son/funk.mp3"},
- {n:"HOUSE PARTY",f:90.3,g:"House",c:"#ff3fd0",src:"son/house.mp3"},
- {n:"DISCO CAT",f:92.8,g:"Disco",c:"#ffd24d",src:"son/disco.mp3"},
- {n:"MIDNIGHT 80",f:95.2,g:"Synthwave",c:"#a06bff",src:"son/synthwave.mp3"},
- {n:"VOLTAGE",f:97.6,g:"Electro",c:"#7ff4ff",src:"son/electro.mp3"},
- {n:"ROCK CITY",f:100.1,g:"Rock",c:"#ff5a3a",src:"son/rock.mp3"},
- {n:"GARAGE 102",f:102.4,g:"Rock & jazz",c:"#8dff6a",src:"son/jazzrock.mp3"},
- {n:"GETAWAY",f:104.9,g:"Chase",c:"#ff8a2a",src:"son/course.mp3"},
+ {n:"FUNKY 70",f:87.9,g:"Funk",c:"#ff9a2a",src:"../games/g28-city-chaos/son/funk.mp3"},
+ {n:"HOUSE PARTY",f:90.3,g:"House",c:"#ff3fd0",src:"../games/g28-city-chaos/son/house.mp3"},
+ {n:"DISCO CAT",f:92.8,g:"Disco",c:"#ffd24d",src:"../games/g28-city-chaos/son/disco.mp3"},
+ {n:"MIDNIGHT 80",f:95.2,g:"Synthwave",c:"#a06bff",src:"../games/g28-city-chaos/son/synthwave.mp3"},
+ {n:"VOLTAGE",f:97.6,g:"Electro",c:"#7ff4ff",src:"../games/g28-city-chaos/son/electro.mp3"},
+ {n:"ROCK CITY",f:100.1,g:"Rock",c:"#ff5a3a",src:"../games/g28-city-chaos/son/rock.mp3"},
+ {n:"GARAGE 102",f:102.4,g:"Rock & jazz",c:"#8dff6a",src:"../games/g28-city-chaos/son/jazzrock.mp3"},
+ {n:"GETAWAY",f:104.9,g:"Chase",c:"#ff8a2a",src:"../games/g28-city-chaos/son/course.mp3"},
  {n:"RADIO OFF",f:107.3,g:"Engine only",c:"#8a8296",off:1}];
 let i=0,tm=0;try{const v=+localStorage.getItem("cc_radio2");if(v>=0&&v<ST.length)i=v|0}catch(e){}
 const o={ST,get i(){return i},get on(){return !!sn}};if(!window.PNM)return o;

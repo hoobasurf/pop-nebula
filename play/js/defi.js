@@ -24,9 +24,7 @@ const e0=ARV.end;ARV.end=()=>{e0();end()};
 setInterval(()=>{const q=$("rdB");if(q)q.style.visibility=G.over&&!G.menu?"hidden":""},250);
 /* défi reçu : rappelé dans le menu et pendant la partie */
 if(T){const h=document.createElement("div");h.id="dfH";document.body.appendChild(h);
- const m0=window.showMenu,mark=()=>{const k=document.querySelector("#dlOv #dK");if(!k||$("dfM"))return;const p=document.createElement("div");p.id="dfM";p.textContent="CHALLENGE: BEAT "+T+" 😈";k.before(p);k.textContent="▶ ACCEPT CHALLENGE"};
+ const m0=window.showMenu,mark=()=>{const k=document.querySelector("#dlOv #dK");if(!k||$("dfM"))return;const p=document.createElement("div");p.id="dfM";p.textContent="CHALLENGE: "+T+" TO BEAT 😈";k.before(p);k.textContent="▶ ACCEPT CHALLENGE"};
  window.showMenu=function(){m0.apply(this,arguments);mark()};mark();
- setInterval(()=>{mark();const on=PN.running&&!G.menu&&!G.over&&G.chaos&&!G.mode,s=Math.floor(G.score||0);h.style.display=on?"block":"none";if(on){h.className=s>T?"w":"";h.textContent=s>T?"BEATEN! "+s:"BEAT "+T}},250)}
+ setInterval(()=>{mark();const on=PN.running&&!G.menu&&!G.over&&G.chaos&&!G.mode,s=Math.floor(G.score||0);h.style.display=on?"block":"none";if(on){h.className=s>T?"w":"";h.textContent=s>T?"BEATEN! "+s:T+" TO BEAT"}},250)}
 return{T,link}})();
-
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#dK,#dS"))ARV.track("play")},true);

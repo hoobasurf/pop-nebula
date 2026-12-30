@@ -1,0 +1,14 @@
+"use strict";
+/* CHARGEMENT RAPIDE : le quartier de départ d'abord (dès le menu), le lointain plus tard ; un calcul de taille par modèle au lieu d'un par arbre */
+const VIT=(()=>{const o={n:0,fait:0,pret:false,jeu:0},F=[],g0=getM,W={};let actif=0,actifL=0;
+const rang=u=>/vegas|eiffel|liberty/.test(u)?4:/metro|\/mk\//.test(u)?3:/cars\/(c_coupe|c_lamb|c_jeep|c_police)/.test(u)?0:/cars\//.test(u)?1:/veh\//.test(u)?2:1;
+o.suite=()=>{F.sort((a,b)=>a.p-b.p||a.i-b.i);while(F.length){const q=F[0];if(q.p>=3){if(actif||actifL>1||!o.jeu||performance.now()-o.jeu<(q.p>3?14000:5000))break}else if(actif>=8)break;F.shift();const loin=q.p>=3;loin?actifL++:actif++;let ok=false;const fin=()=>{if(ok)return;ok=true;loin?actifL--:actif--;if(!loin)o.fait++;o.suite()};setTimeout(fin,20000);const e0=console.error;g0(q.u,m=>{W[q.u].forEach(f=>{try{f(m)}catch(e){console.error("CB "+e.message)}});W[q.u]=[];fin()})}};
+let k=0;window.getM=(u,cb)=>{if(MC[u]&&MC[u].o)return cb(MC[u].o);if(W[u]&&!(MC[u]&&MC[u].o)){W[u].push(cb);return}W[u]=[cb];const p=rang(u);if(p<3)o.n++;F.push({u,p,i:k++});o.suite()};
+setInterval(o.suite,500);o.reste=()=>F.filter(q=>q.p<3).length+actif;
+/* taille d'un modèle : calculée une seule fois */
+const T1=new WeakMap();window.fitTo=(m,size,axis)=>{const c=m.clone(true);let b=T1.get(m);if(!b){b=bbox(c);T1.set(m,b)}const sx=b.mx[0]-b.mn[0],sy=b.mx[1]-b.mn[1],sz=b.mx[2]-b.mn[2],k=size/(axis==="z"?sz:axis==="y"?sy:Math.max(sx,sz)),w=new T.Group();c.position.set(-(b.mn[0]+b.mx[0])/2,-b.mn[1],-(b.mn[2]+b.mx[2])/2);w.add(c);w.scale.set(k,k,k);const g=new T.Group();g.add(w);g.userData.h=sy*k;return g};
+/* les passants arrivent après */
+const l0=loadChar,LC=[];window.loadChar=(i,cb)=>{if(o.jeu&&performance.now()-o.jeu>4000)return l0(i,cb);LC.push([i,cb])};setInterval(()=>{if(LC.length&&o.jeu&&performance.now()-o.jeu>4000&&!actif)l0(...LC.shift())},350);
+/* dès le menu : on prend de l'avance */
+o.avance=()=>["cars/c_lamb.glb","veh/heli.glb","veh/plane.glb","veh/boat.glb","cars/c_coupe.glb","cars/c_mobil.glb","cars/c_van.glb","cars/c_jeep.glb","cars/c_rally.glb","cars/c_armor.glb","cars/c_kamaro.glb","cars/c_police.glb","cars/c_ghini.glb","cars/taxi.glb","cars/c_fenyr.glb","cars/c_italia.glb","nat2/Bush_Common.gltf","urb/detail-dumpster-closed.glb","urb/detail-bench.glb","nat2/CommonTree_1.gltf","urb/detail-light-single.glb","nat/tree_oak.glb","nat2/Pine_1.gltf","nat2/Bush_Common_Flowers.gltf","lpc/scene.gltf","sub/building-type-p.glb","sub/building-type-q.glb","sub/building-type-r.glb","sub/building-type-s.glb","sub/building-type-b.glb","sub/building-type-c.glb","sub/building-type-d.glb","sub/building-type-e.glb","sub/building-type-j.glb","sub/building-type-l.glb","sub/building-type-i.glb","sub/building-type-k.glb","bld/building-j.glb"].forEach(u=>getM(CITY+u,()=>{}));setTimeout(o.avance,300);
+return o})();

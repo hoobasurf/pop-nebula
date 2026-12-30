@@ -15,7 +15,7 @@ const st=document.createElement("style");st.textContent=`
 #tuH{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 262px);z-index:19;display:none;pointer-events:none;box-sizing:border-box;width:max-content;max-width:92vw;padding:9px 16px;border-radius:14px;background:#fff;color:#2a0406;border:3px solid #ff7a1a;font:900 15px/1.2 system-ui;text-align:center;box-shadow:0 4px 14px #0009}
 @media(orientation:landscape){#tuH{bottom:86px;max-width:46vw}.pc #tuH{bottom:120px;font-size:20px}}
 @media(orientation:landscape) and (max-height:480px){#dlOv .tu{width:min(720px,92vw);gap:8px}#dlOv .tu h1{font-size:24px}.tu ol{flex-direction:row}.tu li{flex:1;flex-direction:column;text-align:center;gap:4px;padding:8px}.tu li div{flex:none}.tu li b{font-size:13px}.tu li span{font-size:12px}#dlOv .tu #dK{font-size:17px}#pcK{display:none!important}}`;document.head.appendChild(st);
-const seen=()=>{try{return localStorage.getItem("ur_tuto")==="1"}catch(e){return false}},IM='<img src="img/coffre.webp" alt="">',
+const seen=()=>{try{return localStorage.getItem("ur_tuto")==="1"}catch(e){return false}},IM='<img src="../games/g28-city-chaos/img/coffre.webp" alt="">',
 S2='<svg viewBox="0 0 52 46" aria-hidden="true"><circle cx="26" cy="25" r="18" fill="#2a0406" stroke="#ffd24d" stroke-width="4"/><rect x="21" y="1" width="10" height="5" rx="2" fill="#ffd24d"/><text x="26" y="32" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="18" fill="#fff">18</text></svg>',
 S3='<svg viewBox="0 0 52 46" aria-hidden="true"><path d="M26 2l5 11 11-6-4 12 12 4-12 5 4 12-11-6-5 11-5-11-11 6 4-12-12-5 12-4-4-12 11 6z" fill="#ff5a3c" stroke="#ffd24d" stroke-width="3" stroke-linejoin="round"/></svg>';
 let guide=false;
@@ -27,7 +27,7 @@ const hook=()=>{const k=document.querySelector("#dlOv #dK");if(!k||k.dataset.tu|
 const m0=window.showMenu;window.showMenu=function(){m0.apply(this,arguments);hook()};hook();
 /* consignes pendant la première partie */
 const h=document.createElement("div");h.id="tuH";document.body.appendChild(h);
-setInterval(()=>{let t="";if(guide&&PN.running&&!G.menu&&!G.over&&G.chaos&&!G.mode){const O=CH.obj;
+setInterval(()=>{let t="";if(guide&&!G.zen&&PN.running&&!G.menu&&!G.over&&G.chaos&&!G.mode){const O=CH.obj;
   if(CH.t>75)guide=false;else if(CH.ev||CH.stun>0)t="";else if(CH.t<4.5)t=(PC?"← → ":"◀ ▶ ")+X.t;
   else if(O)t=O.k==="race"?X.r:O.k==="gems"?X.g:!O.own?X.f:O.own==="me"?X.k:X.v((O.own.n||"").toUpperCase())}
  if(h.textContent!==t)h.textContent=t;h.style.display=t?"block":"none"},200);

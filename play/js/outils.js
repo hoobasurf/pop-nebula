@@ -1,11 +1,11 @@
 "use strict";
 /* CITY RUSH — ville de nuit à conduire : livraisons, orbes, trafic. Tout est dessiné en code (aucune image). */
 const T=window.THREE,mobile=/iPhone|iPad|Android/i.test(navigator.userAgent);
-const CELL=80,ROAD=22,NR=15,LIM=NR*CELL+ROAD/2+4; /* routes aux multiples de 80 entre -320 et 320 */
+const CELL=80,ROAD=22,NR0=15,NR=window.VITE?26:15,LIM=NR*CELL+ROAD/2+4; /* routes aux multiples de 80 entre -320 et 320 */
 const hs=i=>{const x=Math.sin(i*12.9898+4.1)*43758.5453;return x-Math.floor(x)};
 let ren,scene,cam,cvs3,okInit=false,wrapEl;
 const GTA=new URLSearchParams(location.search).get("style")!=="toon",TEXI={};let TEXOK=!GTA;
-if(GTA){["asphalt","concrete","wall","windows","grass","roof"].forEach(n=>{const im=new Image();im.onload=()=>{TEXI[n]=im;if(Object.keys(TEXI).length===6)TEXOK=true};im.src="city/urb/Textures/"+n+".png"})}
+if(GTA){["asphalt","concrete","wall","windows","grass","roof"].forEach(n=>{const im=new Image();im.onload=()=>{TEXI[n]=im;if(Object.keys(TEXI).length===6)TEXOK=true};im.src="../games/common/city/urb/Textures/"+n+".png"})}
 function bigT(n,k){const c=document.createElement("canvas");c.width=c.height=64*(k||2);const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(TEXI[n],0,0,c.width,c.height);return c}
 function mkFacade(){const c=document.createElement("canvas");c.width=128;c.height=256;const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(TEXI.wall,0,0,128,128);x.drawImage(TEXI.wall,0,128,128,128);
  for(let r=0;r<6;r++)for(let q=0;q<3;q++){x.drawImage(TEXI.windows,36,2,24,28,10+q*40,10+r*41,22,28)}
@@ -14,10 +14,8 @@ const BL=[],PR=[],peds=[],parked=[];let pedP=null;let VEH=[{n:"CAR",top:40,acc:2
 const COLS=["#00f0ff","#ff3fd0","#ffe14a","#7dff6a","#a06bff","#ff7a3a"];
 const G={t:90,score:0,deliv:0,phase:0,tx:0,tz:0,nitro:60,boostT:0,driftT:0,msg:"",msgT:0,crash:0,over:false,combo:0,comboT:0,lv:1};
 /* ---- modèles Kenney (CC0) chargés en arrière-plan ---- */
-const CITY="city/",MC={};let FLIP=0;
-/* ?v=yt : version sans aucun modèle d'un autre artiste sous licence avec attribution ; le décor dessiné en code prend la place */
-const PROPRE=/[?&]v=yt\b/.test(location.search);
-function getM(url,cb){if(PROPRE){if(/\/(liberty|eiffel|metro|lpc)\//.test(url)||/^city\/(liberty|eiffel|metro|lpc)\//.test(url))return}if(MC[url]){if(MC[url].o)cb(MC[url].o);else MC[url].q.push(cb);return}MC[url]={o:null,q:[cb]};try{new T.GLTFLoader().load(url,gl=>{MC[url].o=gl.scene;gl.scene.traverse(n=>{if(n.material){const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>{if(m.metalness!==undefined)m.metalness=0;if(m.map&&m.map.image&&!m.map.image.__cap){const im=m.map.image,W=im.width||0,H=im.height||0,CAPT=mobile?256:512,mx=Math.max(W,H);if(mx>CAPT&&W>0){try{const f=CAPT/mx,cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(W*f));cv.height=Math.max(1,Math.round(H*f));cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cv.__cap=1;m.map.image=cv;m.map.needsUpdate=true;if(im.close)im.close()}catch(e){}}}const NC={leafsGreen:"#4caf50",leafsDark:"#2f8a45",leafsFall:"#e3873a",woodBark:"#8a5a3a",woodBarkDark:"#6b4630",woodBirch:"#ece5d4",grass:"#5ab552",dirt:"#9a7650",colorRed:"#e0454f",colorYellow:"#ffc94a",colorPurple:"#9a7cf0"};if(NC[m.name]&&m.color)m.color.set(NC[m.name]);if(m.map&&/Leaves|Leaf|Grass|Flowers/.test(m.name)){m.alphaTest=.45;m.transparent=false;m.side=T.DoubleSide;m.needsUpdate=true}if(m.roughness!==undefined)m.roughness=1})}});MC[url].q.forEach(f=>{try{f(gl.scene)}catch(e){console.error("CB "+e.message)}});MC[url].q=[]},undefined,()=>{})}catch(e){}}
+const VITE=!!window.VITE,CITY=VITE?"../games/common/cityx/":"../games/common/city/",MC={};let FLIP=0;
+function getM(url,cb){if(MC[url]){if(MC[url].o)cb(MC[url].o);else MC[url].q.push(cb);return}MC[url]={o:null,q:[cb]};try{new T.GLTFLoader().load(url,gl=>{MC[url].o=gl.scene;gl.scene.traverse(n=>{if(n.material){const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>{if(m.metalness!==undefined)m.metalness=0;if(m.map&&m.map.image&&!m.map.image.__cap){const im=m.map.image,W=im.width||0,H=im.height||0,CAPT=mobile?256:512,mx=Math.max(W,H);if(mx>CAPT&&W>0){try{const f=CAPT/mx,cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(W*f));cv.height=Math.max(1,Math.round(H*f));cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cv.__cap=1;m.map.image=cv;m.map.needsUpdate=true;if(im.close)im.close()}catch(e){}}}const NC={leafsGreen:"#4caf50",leafsDark:"#2f8a45",leafsFall:"#e3873a",woodBark:"#8a5a3a",woodBarkDark:"#6b4630",woodBirch:"#ece5d4",grass:"#5ab552",dirt:"#9a7650",colorRed:"#e0454f",colorYellow:"#ffc94a",colorPurple:"#9a7cf0"};if(NC[m.name]&&m.color)m.color.set(NC[m.name]);if(m.map&&/Leaves|Leaf|Grass|Flowers/.test(m.name)){m.alphaTest=.45;m.transparent=false;m.side=T.DoubleSide;m.needsUpdate=true}if(m.roughness!==undefined)m.roughness=1})}});MC[url].q.forEach(f=>{try{f(gl.scene)}catch(e){console.error("CB "+e.message)}});MC[url].q=[]},undefined,()=>{})}catch(e){}}
 function bbox(o){o.updateMatrixWorld(true);const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];o.traverse(m=>{if(!m.geometry||!m.geometry.attributes||!m.geometry.attributes.position)return;const e=m.matrixWorld.elements,p=m.geometry.attributes.position,n=p.count;for(let i=0;i<n;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];if(X<mn[0])mn[0]=X;if(X>mx[0])mx[0]=X;if(Y<mn[1])mn[1]=Y;if(Y>mx[1])mx[1]=Y;if(Z<mn[2])mn[2]=Z;if(Z>mx[2])mx[2]=Z}});return{mn,mx}}
 function fitTo(o,size,axis){const c=o.clone(true),b=bbox(c),sx=b.mx[0]-b.mn[0],sy=b.mx[1]-b.mn[1],sz=b.mx[2]-b.mn[2];const k=size/(axis==="z"?sz:axis==="y"?sy:Math.max(sx,sz));const w=new T.Group();c.position.set(-(b.mn[0]+b.mx[0])/2,-b.mn[1],-(b.mn[2]+b.mx[2])/2);w.add(c);w.scale.set(k,k,k);const o2=new T.Group();o2.add(w);o2.userData.h=sy*k;return o2}
 function dress(g,name,len,keep){getM(name.indexOf("/")>0?CITY+name:CITY+"cars/"+name+".glb",o=>{const m=fitTo(o,len,"z");if(FLIP)m.rotation.y=Math.PI;g.children.forEach(ch=>{if(!keep||keep.indexOf(ch)<0)ch.visible=false});g.add(m);g.userData.model=m})}
@@ -64,12 +62,15 @@ function mkWinTex(){const c=document.createElement("canvas");c.width=64;c.height
  for(let j=0;j<16;j++)for(let i=0;i<8;i++){const r=hs(i*7+j*13);if(r>.45){x.fillStyle=r>.9?"#7ff4ff":r>.75?"#ff9ee8":"#ffe9a8";x.globalAlpha=.55+r*.4;x.fillRect(i*8+1,j*8+2,5,4)}}
  x.globalAlpha=1;const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}
 const RING=320,islands=[];
-const RL=(()=>{const f=new Set([-NR,NR,0,2,3,-3]),a=[];let last=-NR-1;for(let k=-NR;k<=NR;k++){if(f.has(k)||hs(k*3.7+1)>.36||k-last>=3){a.push(k);last=k}}return a})(),RS=new Set(RL),
+const RL=(()=>{const f=new Set([-NR0,NR0,0,2,3,-3]),a=[];let last=-NR0-1;for(let k=-NR0;k<=NR0;k++){if(f.has(k)||hs(k*3.7+1)>.36||k-last>=3){a.push(k);last=k}}/* la grande ville : le centre ne change pas, on ajoute des quartiers autour */for(let k=NR0+1,l=NR0;k<=NR;k++)if(k===NR||hs(k*3.7+1)>.30||k-l>=2){a.push(k);l=k}for(let k=-NR0-1,l=-NR0;k>=-NR;k--)if(k===-NR||hs(k*3.7+1)>.30||l-k>=2){a.unshift(k);l=k}return a})(),RS=new Set(RL),
 CBL=(()=>{const a=[-NR];for(const k of RL){if(k-a[a.length-1]>=3&&NR-k>=2)a.push(k)}a.push(NR);return a})(),
 RP=h=>RL[Math.min(RL.length-1,Math.floor(h*RL.length))],
 nearLines=(c,r)=>RL.filter(k=>Math.abs(k*CELL-c)<r),nearLine=(c,r,h)=>{const l=nearLines(c,r);return l.length?l[Math.min(l.length-1,Math.floor(h*l.length))]:RP(h)};
 const segOf=i=>{let lo=-NR,hi=NR;for(const k of RL)if(k<=i)lo=k;for(let q=RL.length-1;q>=0;q--)if(RL[q]>i)hi=RL[q];return[lo,hi]};
-function blk(i,j){const a=segOf(i),b=segOf(j);if(a[1]-a[0]===1&&b[1]-b[0]===1)return null;const h=hs(a[0]*13+b[0]*29+7);return{t:h<.42?1:h<.64?2:0,x0:a[0],x1:a[1],z0:b[0],z1:b[1]}}
+function blk(i,j){const a=segOf(i),b=segOf(j);if(a[1]-a[0]===1&&b[1]-b[0]===1)return null;const h=hs(a[0]*13+b[0]*29+7);return{t:window.VITE?h<.17?1:h<.30?2:0:h<.42?1:h<.64?2:0,x0:a[0],x1:a[1],z0:b[0],z1:b[1]}}
+/* distance au centre, qui décide du quartier : gratte-ciel, immeubles ou maisons. Au-delà du 10e rang, chaque quartier a son style. */
+const usine=(i,j)=>i>=7&&j>=7&&(!window.VITE||(i<12&&j<12));
+function rang(i,j){const d=Math.max(Math.abs(i+.5),Math.abs(j+.5));if(!window.VITE||d<10.4)return d;const h=hs(Math.floor(i/5)*17+Math.floor(j/5)*41+3);return h<.30?2.2:h<.72?5:8}
 function rbAt(a,b){return false;return !(a===0&&b===0)&&Math.abs(a)<NR&&Math.abs(b)<NR&&RS.has(a)&&RS.has(b)&&((((a*7+b*13)%4)+4)%4===0)}
 function parkAt(i,j){const cx=i*CELL+CELL/2,cz=j*CELL+CELL/2,d=Math.hypot(cx,cz);return false}
 function mkChunkTex(i0,i1,j0,j1){const X0=i0*CELL,X1=i1*CELL,Z0=j0*CELL,Z1=j1*CELL,W=X1-X0,H=Z1-Z0,pu=mobile?1.5:2.4,cw=Math.ceil(W*pu),chh=Math.ceil(H*pu),c=document.createElement("canvas");c.width=cw;c.height=chh;const x=c.getContext("2d");
@@ -83,7 +84,7 @@ function mkChunkTex(i0,i1,j0,j1){const X0=i0*CELL,X1=i1*CELL,Z0=j0*CELL,Z1=j1*CE
   else{x.fillStyle=CS;x.fillRect(bx,bz,bw,bh);x.strokeStyle="rgba(0,0,0,.14)";x.lineWidth=.8;for(let g=0;g<=bw;g+=12){x.beginPath();x.moveTo(bx+g,bz);x.lineTo(bx+g,bz+bh);x.stroke()}for(let g=0;g<=bh;g+=12){x.beginPath();x.moveTo(bx,bz+g);x.lineTo(bx+bw,bz+g);x.stroke()}const R=Math.min(bw,bh)*.14;x.fillStyle="#b8b09a";x.beginPath();x.arc(mx,mz,R+3,0,6.2832);x.fill();x.fillStyle="#7fc4e8";x.beginPath();x.arc(mx,mz,R,0,6.2832);x.fill();x.fillStyle="#cdeafa";x.beginPath();x.arc(mx,mz,R*.35,0,6.2832);x.fill()}
   continue}
  if(parkAt(i,j)){x.fillStyle=CG;x.fillRect(i*CELL+ROAD/2+4,j*CELL+ROAD/2+4,CELL-ROAD-8,CELL-ROAD-8)}}
- x.fillStyle=CG;for(let i=i0;i<i1;i++)for(let j=j0;j<j1;j++){const B=blk(i,j),di=Math.max(Math.abs(i+.5),Math.abs(j+.5)),ind=i>=7&&j>=7;if(B&&B.t>0)continue;if(!ind&&(di>6.4||(B&&B.t===0)))x.fillRect(i*CELL+ROAD/2+4,j*CELL+ROAD/2+4,CELL-ROAD-8,CELL-ROAD-8)}
+ x.fillStyle=CG;for(let i=i0;i<i1;i++)for(let j=j0;j<j1;j++){const B=blk(i,j),di=rang(i,j),ind=usine(i,j);if(B&&B.t>0)continue;if(!ind&&(di>6.4||(B&&B.t===0)))x.fillRect(i*CELL+ROAD/2+4,j*CELL+ROAD/2+4,CELL-ROAD-8,CELL-ROAD-8)}
  x.fillStyle=CR;for(const k of RL){const p=k*CELL;x.fillRect(p-ROAD/2,Z0,ROAD,H);x.fillRect(X0,p-ROAD/2,W,ROAD)}
  x.strokeStyle="#ffd24d";x.lineWidth=1.6;x.setLineDash([8,10]);for(const k of RL){const p=k*CELL;x.beginPath();x.moveTo(p,Z0);x.lineTo(p,Z1);x.stroke();x.beginPath();x.moveTo(X0,p);x.lineTo(X1,p);x.stroke()}
  x.setLineDash([]);x.strokeStyle="#00f0ff";x.lineWidth=1.6;x.globalAlpha=.55;for(const k of RL){const p=k*CELL;for(const d of[-1,1]){x.beginPath();x.moveTo(p+d*ROAD/2,Z0);x.lineTo(p+d*ROAD/2,Z1);x.stroke();x.beginPath();x.moveTo(X0,p+d*ROAD/2);x.lineTo(X1,p+d*ROAD/2);x.stroke()}}
@@ -96,5 +97,3 @@ function mkCar(col,body){const g=new T.Group();
  [[-1.4,1],[1.4,1]].forEach(p=>{const h=box(.9,.5,.2,"#fff8c0",1);h.position.set(p[0],1.6,4.35);g.add(h);const t=box(.9,.4,.2,"#ff2a4a",1);t.position.set(p[0],1.6,-4.35);g.add(t)});
  const ws=[];[[-2.2,2.6],[2.2,2.6],[-2.2,-2.6],[2.2,-2.6]].forEach(p=>{const w=new T.Mesh(new T.CylinderGeometry(.9,.9,.7,12),new T.MeshLambertMaterial({color:"#0a0a12"}));w.rotation.z=Math.PI/2;w.position.set(p[0],.9,p[1]);g.add(w);ws.push(w)});
  g.userData.wheels=ws;return g}
-
-if(PROPRE)addEventListener("DOMContentLoaded",()=>{const c=document.getElementById("nbc");if(c)c.innerHTML=c.innerHTML.replace(/"Eiffel Tower[\s\S]*?smooth998\), CC-BY 4\.0\.(<br>)?/,"")});
