@@ -34,7 +34,7 @@ bt("#fA",()=>btn("A"));bt("#fB",()=>btn("B"));bt("#fV",()=>{if(G.chaos)K.up=1;el
 document.addEventListener("touchmove",e=>{if(PN.running&&!G.menu)e.preventDefault()},{passive:false});
 o.lab=(a,b,v)=>{[["#fA",a],["#fB",b],["#fV",v]].forEach(q=>{if(G.chaos&&q[0]==="#fV")$("#fV").style.display="";const s=$(q[0]+" small");if(s.textContent!==q[1])s.textContent=q[1]})};
 /* taille : le dessin prend exactement l'écran visible */
-const cv=document.getElementById("cv");let w=0,h=0,BUD=mobileFS()?(window.VITE?430e3:260e3):o.pc?1500e3:620e3,slow=0,fr=0;
+const cv=document.getElementById("cv");let w=0,h=0,BUD=mobileFS()?(window.DC?230e3:window.VITE?430e3:260e3):o.pc?1500e3:620e3,slow=0,fr=0;
 function mobileFS(){return matchMedia("(pointer:coarse)").matches}
 o.fit=()=>{const r=cv.parentNode.getBoundingClientRect(),nw=Math.round(r.width),nh=Math.round(r.height);if(!nw||!nh)return;const cs=getComputedStyle(el),px=v=>parseFloat(v)||0;w=nw;h=nh;o.P=h>w;o.W=o.P?500:Math.round(460*w/h);o.H=o.P?Math.round(500*h/w):460;if(!o.P&&o.W<620){o.W=620;o.H=Math.round(620*h/w)}
  const u=o.W/w;o.u=u;o.ix=px(cs.paddingLeft)*u;o.ir=px(cs.paddingRight)*u;o.it=px(cs.paddingTop)*u;o.cH=(192+px(cs.paddingBottom))*u;o.jW=176*u;PN.W=o.W;PN.H=o.H;const k=Math.min(2,w*Math.min(2,devicePixelRatio||1)/o.W);cv.width=Math.round(o.W*k);cv.height=Math.round(o.H*k);cv.getContext("2d").setTransform(cv.width/o.W,0,0,cv.height/o.H,0,0);

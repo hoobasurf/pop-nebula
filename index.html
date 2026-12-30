@@ -3,7 +3,7 @@
 <head><style id="bg0">html,body{background:#120833}</style><meta name="color-scheme" content="only light"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style id="cslight">:root{color-scheme:only light}</style><meta name="google" content="notranslate"><style id="nosel">*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}canvas,img{-webkit-user-drag:none}</style><script>(function(){var ok=function(t){return t&&t.closest&&t.closest("input,textarea,[contenteditable]")};["selectstart","contextmenu","dragstart","copy","cut"].forEach(function(e){document.addEventListener(e,function(ev){if(!ok(ev.target))ev.preventDefault()},true)});document.addEventListener("gesturestart",function(e){e.preventDefault()},true)})()</script>
 <meta charset="utf-8"><script src="games/common/silence.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest"><meta name="nb-build" content="1798583925">
+<link rel="manifest" href="manifest.webmanifest"><meta name="nb-build" content="1798612222">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -709,7 +709,7 @@ body:not(.home-active) .view{overflow:visible}
  <div id="featured"></div><span id="profileOwned"></span><span id="profilePops"></span><input id="playerName">
 </div>
 
-<script defer src="assets/js/s01.js?v=103"></script>
+<script defer src="assets/js/s01.js?v=104"></script>
 <div id="nbReveal" class="nb-reveal" role="dialog" aria-label="Ouverture de boîte stickers"></div>
 <script defer src="assets/js/s02.js?v=102"></script>
 
@@ -1198,8 +1198,8 @@ html body #console .pc-close{background:#ffd35a!important;color:#120726!importan
 #nbNav svg{margin:0!important;width:18px!important;height:18px!important}
 }
 </style>
-<script defer src="assets/js/s20.js?v=81"></script>
-<script defer src="assets/js/s26.js?v=35"></script>
+<script defer src="assets/js/s20.js?v=121"></script>
+<script defer src="assets/js/s26.js?v=75"></script>
 <style id="nbC3Thin">
 .nb3m.c3m .nb3-s{backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
 </style>
@@ -1384,6 +1384,9 @@ addEventListener("keyup",function(e){var c=e.code;if(M[c]&&on[c]){on[c]=0;post({
 addEventListener("blur",function(){for(var c in on)if(on[c]){on[c]=0;post({t:"dir",dir:M[c],down:false})}});
 })();</script>
 <style id="choixcss">#console #pcGame.demi{width:93.4%;height:117.6%;transform:scale(.5);transform-origin:0 0}
+/* Ultimate Race agrandi : le jeu a ses propres boutons tactiles, on enlève ceux de la console */
+#console #pcStage.pc-big.d25 .pc-hot,#console #pcStage.pc-big.d25 .pc-stick,#console #pcStage.pc-big.d25 #pcStick,#console #pcStage.pc-big.d25 .pc-mode{display:none!important}
+#console #pcGame.demi.d25{width:75.3%;height:94.8%;transform:scale(.62)}
 #console .pc-stage.pc-big #pcGame.demi{transform:none!important}
 #pcChoix{position:fixed;inset:0;z-index:100000;background:rgba(10,4,30,.82);display:flex;align-items:center;justify-content:center;padding:12px}
 #pcChoix .cx{width:min(380px,100%);max-height:100%;overflow:auto;background:#1a0e34;border:3px solid #ffd978;border-radius:22px;padding:16px;color:#fff;text-align:center;font-family:system-ui,sans-serif;display:grid;gap:9px}
@@ -2361,5 +2364,5 @@ html{min-height:100%;background-color:#2a1456!important;background-image:linear-
 </style>
 <script defer src="assets/js/s22.js?v=78"></script>
 <script defer src="assets/js/s23.js?v=83"></script>
-<script defer src="assets/js/s24.js?v=86"></script><script defer src="assets/js/s27.js?v=13"></script><script defer src="assets/js/s28.js?v=1"></script>
+<script defer src="assets/js/s24.js?v=86"></script><script defer src="assets/js/s27.js?v=53"></script><script defer src="assets/js/s28.js?v=1"></script>
 <script defer src="assets/js/s25.js?v=79"></script>

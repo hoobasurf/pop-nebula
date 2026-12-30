@@ -522,7 +522,6 @@ const PC_DEUX={25:"◀ ▶ tourner · A nitro · B pouvoir · X véhicule",27:"A
 let pcMode="",pcAttend=0;
 function pcPlein(id){try{stopMiniGame()}catch(e){}if(window.nbTrack)nbTrack("play");location.href="games/"+NB_GAMES[id]+"/index.html?pop=1"+(id===25&&state.inventory[25]?"&own=1":"")}
 function pcDansConsole(id){
- if(id===25)return pcPlein(25);/* Ultimate Race : toujours la dernière version (ville + espace), en plein écran */
  const av=$("nbAv");if(av)av.hidden=true;try{sessionStorage.removeItem("nbAvR")}catch(e){}/* sinon la page Grandes aventures reste par-dessus la console */
  if($("console")&&!$("console").classList.contains("active"))go("console");
  if(pcInserted!==id)insertCartridge(id);
@@ -530,7 +529,6 @@ function pcDansConsole(id){
  pcAttend=0;pcMode="console";startGame(id);
 }
 function pcChoix(id){
- if(id===25)return pcPlein(25);
  const old=$("pcChoix");if(old)old.remove();
  const g=games.find(x=>x.id===id),o=document.createElement("div");o.id="pcChoix";o.setAttribute("role","dialog");o.setAttribute("aria-label","Où veux-tu jouer ?");
  o.innerHTML='<div class="cx"><h2>'+g.name+'</h2><p>Où veux-tu jouer ?</p><button type="button" class="cx-c">🎮 DANS LA CONSOLE<small>avec la croix et les boutons</small></button><button type="button" class="cx-p">⛶ EN PLEIN ÉCRAN<small>le jeu en grand</small></button><button type="button" class="cx-x">Annuler</button></div>';
@@ -557,8 +555,8 @@ function startGame(id){
  $("pcQuit").style.display="block";if($("pcBig"))$("pcBig").style.display="block";
  if(realGame(id)){ // le jeu s’affiche DANS l’écran de la console : croix = déplacement, A = remonter / démarrer
   $("nowPlaying").textContent=g.name+" en cours.";
-  const f=$("pcGame");f.src="games/"+NB_GAMES[id]+"/index.html?console=1"+(window.NB&&NB.legend?"&legend=1":"");f.style.display="block";
-  f.onload=()=>{setTimeout(pcPose,60);setTimeout(pcPose,1500)};f.classList.toggle("demi",id===28&&f.offsetWidth<620);
+  const f=$("pcGame");f.src="games/"+NB_GAMES[id]+(id===25?"/index.html?dc=1"+(state.inventory[25]?"&own=1":""):"/index.html?console=1"+(window.NB&&NB.legend?"&legend=1":""));f.style.display="block";
+  f.onload=()=>{setTimeout(pcPose,60);setTimeout(pcPose,1500)};f.classList.remove("demi");f.classList.toggle("demi",(id===28||id===25)&&f.offsetWidth<620);f.classList.toggle("d25",id===25);$("pcStage").classList.toggle("d25",id===25);
   if(PC_DEUX[id]){pcLourd(id);if(id!==25)toast(PC_DEUX[id])}
  }else{
   $("nowPlaying").textContent=g.name+" — mini-jeu de démonstration.";
@@ -566,7 +564,7 @@ function startGame(id){
   startMiniGame();
  }
 }
-function pcBigToggle(){const st=$("pcStage");if(!st)return;const on=st.classList.toggle("pc-big"),b=$("pcBig");if(b){b.textContent=on?"⤡ Réduire":"⤢ Plein écran";b.setAttribute("aria-label",on?"Réduire (vue console)":"Plein écran du jeu")}document.body.classList.toggle("pc-big-on",on);setTimeout(()=>window.dispatchEvent(new Event("resize")),60)}
+function pcBigToggle(){const st=$("pcStage");if(!st)return;const on=st.classList.toggle("pc-big"),b=$("pcBig");if(b){b.textContent=on?"⤡ Réduire":"⤢ Plein écran";b.setAttribute("aria-label",on?"Réduire (vue console)":"Plein écran du jeu")}document.body.classList.toggle("pc-big-on",on);pcGamePost({t:"grand",v:on});setTimeout(()=>window.dispatchEvent(new Event("resize")),60)}
 function stopMiniGame(){
  if(gameLoop){cancelAnimationFrame(gameLoop);gameLoop=null}
  const c=$("gameCanvas"),q=$("pcQuit"),f=$("pcGame");

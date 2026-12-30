@@ -25,14 +25,14 @@ body.ec.voy #ecB{left:50%;top:auto;bottom:calc(240px + env(safe-area-inset-botto
 const mk=(t,i,h)=>{const e=document.createElement(t);e.id=i;e.innerHTML=h||"";document.body.appendChild(e);return e},B=mk("div","ecB"),P=mk("button","ecP","PASSER ›"),F=mk("div","ecF"),L=mk("div","ecL"),Q=mk("button","ecQ","TUTO");Q.type="button";P.type="button";
 /* ce que le joueur vient de toucher */
 const N={A:0,B:0,g:0};const b0=CH.btn;CH.btn=b=>{if(N[b]!=null)N[b]++;return b0(b)};let gx=null;document.addEventListener("pointerdown",e=>{gx=e.target.closest&&e.target.closest("button,#fsC>*")?null:e.clientX},{passive:true});document.addEventListener("pointermove",e=>{if(gx!==null&&e.buttons){N.g+=Math.abs(e.clientX-gx);gx=e.clientX}},{passive:true});
-const kA=PC?"<k>ESPACE</k>":"<k>A</k>",kB=PC?'<k class="b">F</k>':'<k class="b">B</k>',kV=PC?'<k class="v">C</k>':'<k class="v">⟳</k>';
+const kA=PC?"<k>ESPACE</k>":"<k>A</k>",kB=PC?'<k class="b">F</k>':'<k class="b">B</k>',kV=window.DC?'<k class="v">X</k>':PC?'<k class="v">C</k>':'<k class="v">⟳</k>';
 /* t phrase, h bouton qui s'allume, d fait quand…, c classes en plus, i au début, x durée maximum (s) */
 const ET=[
- {t:PC?"<b>← →</b> pour tourner.":"Bouge le <b>rond</b> pour rouler.",h:"#jy",i:()=>{o.k=0;o.p=[car.x,car.z]},d:()=>{o.k+=Math.min(60,Math.hypot(car.x-o.p[0],car.z-o.p[1]));o.p=[car.x,car.z];return o.k>110}},
+ {t:PC?"<b>← →</b> pour tourner.":window.DC?"La <b>croix</b> pour tourner.":"Bouge le <b>rond</b> pour rouler.",h:"#jy",i:()=>{o.k=0;o.p=[car.x,car.z]},d:()=>{o.k+=Math.min(60,Math.hypot(car.x-o.p[0],car.z-o.p[1]));o.p=[car.x,car.z];return o.k>110}},
  {t:kA+" Nitro !",h:"#fA",i:()=>{G.nitro=100},d:()=>N.A>0},
  {t:"Boîte violette = <b>pouvoir</b>.<br>"+kB+" Utilise-le !",h:"#fB",i:()=>{CH.item="jump"},d:()=>N.B>0},
  {t:kV+" Change de véhicule.<br>Prends l’<b>hélico</b>.",h:"#fV",d:()=>G.veh>=5},
- {t:PC?"<b>↑</b> pour monter.":"<b>Rond</b> vers le haut : tu montes.",h:"#jy",i:()=>{o.k=Math.max(G.altT||0,26)},d:()=>(G.alt||0)>o.k+28},
+ {t:PC?"<b>↑</b> pour monter.":window.DC?"<b>Croix</b> vers le haut : tu montes.":"<b>Rond</b> vers le haut : tu montes.",h:"#jy",i:()=>{o.k=Math.max(G.altT||0,26)},d:()=>(G.alt||0)>o.k+28},
  {t:kB+" Lâche une <b>bombe</b>.",h:"#fB",d:()=>N.B>0},
  {t:"Glisse ton doigt sur l’écran : tu <b>regardes autour</b>.",d:()=>N.g>70,x:12},
  {t:"La <b>radio</b> : touche pour changer.",c:"eR",h:"#rdB",i:()=>{o.k=RAD.i},d:()=>RAD.i!==o.k,x:12},
@@ -65,7 +65,7 @@ const LI=[["ville","EN VILLE",()=>o.ville(),["<b>Coffre d’or</b> : garde-le 18
 ["duo","EN PLUS",null,["<b>À deux</b> : chacun sur son téléphone","<b>Pactole</b> : percute la voiture en or 3 fois","<b>Maisons</b> : achète-les avec ton butin","<b>Cartouche</b> : 5000 € de butin en 7 jours, elle est à toi","<b>Mode Twitch</b> : tes spectateurs jouent avec toi"]]];
 o.liste=()=>{G.menu=true;L.innerHTML="<h1>TOUT LE JEU</h1><div class='g'>"+LI.map((s,i)=>'<section><header style="background-image:linear-gradient(90deg,#07020fb0,#07020f20),url(img/v-'+s[0]+'.webp?v=4)"><h2>'+s[1]+"</h2>"+(s[2]?'<button type="button" data-i="'+i+'">JOUER ›</button>':"")+"</header>"+s[3].map(q=>"<p>"+q+"</p>").join("")+"</section>").join("")+'</div><div class="z"></div><button type="button" class="r">‹ RETOUR</button>';L.style.display="block";L.scrollTop=0;L.querySelector(".r").onclick=()=>{L.style.display="none";o.page()};L.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{L.style.display="none";LI[+b.dataset.i][2]()})};
 /* LES BOUTONS : une page par situation, ouverte aussi pendant la partie (le jeu attend) */
-const u=(t,c)=>'<u class="'+(c||"")+'">'+t+"</u>",TA=PC?u("ESP."):u("A"),TB=PC?u("F","b"):u("B","b"),TV=PC?u("C","v"):u("⟳","v"),TJ=PC?u("←→"):u("","j");
+const u=(t,c)=>'<u class="'+(c||"")+'">'+t+"</u>",TA=PC?u("ESP."):u("A"),TB=PC?u("F","b"):u("B","b"),TV=window.DC?u("X","v"):PC?u("C","v"):u("⟳","v"),TJ=window.DC?u("✚"):PC?u("←→"):u("","j");
 const BO=[["seul","EN VOITURE",[[TJ,"Tourner. Vers le bas : freiner"],[TA,"Nitro"],[TB,"Pouvoir (prends une boîte violette)"],[TV,"Changer de véhicule"]]],
 ["balade","EN VOL",[[TJ,"Tourner, monter, descendre"],[TA,"Monter"],[TB,"Lâcher une bombe (viseur vert)"],[TV,"Changer de véhicule"]]],
 ["course","DANS L’ESPACE",[[TJ,"Diriger le vaisseau"],[TA,"Turbo"],[TB,"Missile"],[u("VOYAGER","y"),"Choisir une planète, la course ou la ville"]]],
