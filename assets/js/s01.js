@@ -221,7 +221,7 @@ function nbTrial(){if(state.inventory[25]||!nbFound())return null;const V=window
 window.nbTrial=nbTrial;
 function total(){return Object.values(state.inventory).reduce((a,b)=>a+b,0)}
 function ownedUnique(){return Object.keys(state.inventory).filter(k=>state.inventory[k]>0&&!nbDefi(+k)).length}
-function cartUrl(id,gold){return "assets/carts/cart-"+String(id).padStart(3,"0")+(gold==="plat"?"-plat":gold?"-or":"")+".svg"+(gold?"?v=2":"")}
+function cartUrl(id,gold){return "assets/carts/cart-"+String(id).padStart(3,"0")+(gold==="plat"?"-plat":gold?"-or":"")+".svg"+(gold?"?v=3":"")}
 /* cartouche à gagner : on y joue 7 jours, elle est à soi quand le défi est réussi */
 function nbDefi(id){try{return ((window.NB&&NB.S&&NB.S.defis)||[]).find(d=>d.id===id)||null}catch(e){return null}}
 function nbDefiTxt(d){const n=d.but;return d.id===27?"Bats "+n+" gardiens":d.id===28?"Finis "+n+" ciels":"Trouve "+n+" "+NEB20[d.id-1][1].toLowerCase()}
