@@ -220,8 +220,12 @@ window.nbFound=nbFound;
 function nbTrial(){if(state.inventory[25]||!nbFound())return null;const V=window.__ult;if(V&&window.NB&&NB.online){if(V.own||V.locked)return null;return{left:V.left,txt:V.left+" JOUR"+(V.left>1?"S":""),sum:V.loot}}let d={};try{d=JSON.parse(localStorage.getItem("cc_ultime"))||{}}catch(e){}if(d.won)return{won:1,txt:"À TOI"};if(!d.t0)return{left:7,txt:"7 JOURS"};const e=(Date.now()-d.t0)/864e5;if(e>=14)return{left:7,txt:"7 JOURS"};if(e>=7)return null;const l=Math.ceil(7-e);return{left:l,txt:l+" JOUR"+(l>1?"S":"")}}
 window.nbTrial=nbTrial;
 function total(){return Object.values(state.inventory).reduce((a,b)=>a+b,0)}
-function ownedUnique(){return Object.values(state.inventory).filter(x=>x>0).length}
-function cartUrl(id,gold){return "assets/carts/cart-"+String(id).padStart(3,"0")+(gold?"-or":"")+".svg"}
+function ownedUnique(){return Object.keys(state.inventory).filter(k=>state.inventory[k]>0&&!nbDefi(+k)).length}
+function cartUrl(id,gold){return "assets/carts/cart-"+String(id).padStart(3,"0")+(gold==="plat"?"-plat":gold?"-or":"")+".svg"+(gold?"?v=2":"")}
+/* cartouche à gagner : on y joue 7 jours, elle est à soi quand le défi est réussi */
+function nbDefi(id){try{return ((window.NB&&NB.S&&NB.S.defis)||[]).find(d=>d.id===id)||null}catch(e){return null}}
+function nbDefiTxt(d){const n=d.but;return d.id===27?"Bats "+n+" gardiens":d.id===28?"Finis "+n+" ciels":"Trouve "+n+" "+NEB20[d.id-1][1].toLowerCase()}
+const nbJ=d=>d.j+" JOUR"+(d.j>1?"S":"");window.nbDefi=nbDefi;window.nbDefiTxt=nbDefiTxt;window.nbJ=nbJ;
 function svgArt(g){const n=Number(g.id);if(Number.isInteger(n)&&n>=1&&n<=80){const src=cartUrl(n,isGold(n));return `<img class="real-cartridge-art" src="${src}" loading="lazy" alt="Cartouche PoP Nebula ${g.name}">`}return `<canvas class="handdraw card-sketch" data-art="gamecart" data-symbol="${g.symbol||"star"}" data-name="${g.name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" data-gameid="${g.id}" width="240" height="190" aria-label="Cartouche : ${g.name}"></canvas>`}
 function cardHTML(g,owned=false){let r=rarity[g.rarity];const art=`assets/carts/cart-${String(g.id).padStart(3,"0")}.svg`;return `<article class="cart real-cart" style="--rar:${r.color}"><div class="cart-top"><span>NEBULA / ${String(g.id).padStart(3,"0")}</span><span>${owned?"× "+qty(g.id):"CARTRIDGE"}</span></div><div class="cart-art real-cart-art"><img src="${art}" alt="${g.name}" loading="lazy" onerror="this.src='assets/carts/cart-${String(g.id).padStart(3,"0")}.svg'"></div><h3>${g.name}</h3><div class="rarity">${r.name}</div><p>${g.genre}</p>${owned?`<button class="btn small" style="width:100%" onclick="launchGame(${g.id})">Insérer dans la console</button>`:`<div class="row between"><span class="count">${r.value} PoP’s</span><button class="btn small" onclick="buyGame(${g.id})">Acheter</button></div>`}</article>`}
 /* ===== Console v2 : manette fermée (portrait) → console ouverte (paysage) + dock glisser-déposer ===== */
@@ -367,7 +371,7 @@ function renderDock(){
  const _mx=window.NB_GAMES?Math.max(...Object.keys(window.NB_GAMES).map(Number)):23;
  const owned=games.filter(g=>qty(g.id)>0&&g.id<=_mx).sort((a,b)=>(b.id===25)-(a.id===25)),_tr=nbTrial();
  $("dockCount").textContent=owned.length+" CARTOUCHE"+(owned.length>1?"S":"");
- $("dockList").innerHTML=owned.length?owned.map(g=>{const n=String(g.id).padStart(3,"0");return `<div class="pc-cart${g.id===pcInserted?" inserted":""}" data-id="${g.id}" role="button" tabindex="0" aria-label="Insérer ${g.name}"><b class="pc-qty">${g.id===25&&_tr?_tr.txt:"×"+qty(g.id)}</b><img src="${cartUrl(g.id,isGold(g.id))}" alt="" draggable="false"><span>${g.name}</span></div>`}).join(""):`<div class="pc-empty">Aucune cartouche pour le moment. Ouvre une boîte ou récupère des jeux dans le shop.</div>`;
+ $("dockList").innerHTML=owned.length?owned.map(g=>{const n=String(g.id).padStart(3,"0");return `<div class="pc-cart${g.id===pcInserted?" inserted":""}" data-id="${g.id}" role="button" tabindex="0" aria-label="Insérer ${g.name}"><b class="pc-qty">${g.id===25&&_tr?_tr.txt:nbDefi(g.id)?nbDefi(g.id).prog+"/"+nbDefi(g.id).but+" · "+nbDefi(g.id).j+" J":"×"+qty(g.id)}</b><img src="${cartUrl(g.id,isGold(g.id))}" alt="" draggable="false"><span>${g.name}</span></div>`}).join(""):`<div class="pc-empty">Aucune cartouche pour le moment. Ouvre une boîte ou récupère des jeux dans le shop.</div>`;
  $("tradeOffer").innerHTML=owned.filter(g=>state.inventory[g.id]>0).map(g=>`<option value="${g.id}">${g.name} (×${qty(g.id)})</option>`).join("");
  $("tradeWant").innerHTML=games.map(g=>`<option value="${g.id}">${g.name}</option>`).join("");
 }
@@ -642,14 +646,14 @@ function selectBoxVisualOnly(){
 const SHELF=[["Aventure","#ffb347",[1,2,9,10,15,26]],["Course & Vol","#ff6f91",[3,12,13,24,25]],["Espace","#7c8cff",[5,6,20]],["Puzzle & Réflexion","#38d6a8",[4,7,8]],["Combat & Défense","#e8374f",[11,18]],["Arcade & Mystère","#c47bff",[14,16,19]],["Quêtes & Coop","#ffd24d",[21,22,23,27,28]]];
 let shelfF="all";
 function isPlat(id){try{return !!((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id&&c.plat)}catch(e){return false}}
-function isGold(id){try{return !!((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id&&(c.is_gold||c.gold))}catch(e){return false}}
+function isGold(id){try{const c=((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id);return c?c.plat?"plat":!!(c.is_gold||c.gold):false}catch(e){return false}}
 function renderAlbum(){const el=$("nbShelf");if(!el)return;const q=($("searchCart").value||"").trim().toLowerCase();
  const ok=g=>{const own=qty(g.id)>0;if(shelfF==="own"&&!own)return false;if(shelfF==="miss"&&own)return false;if(shelfF==="duo"&&g.id===1)return false;
   if(q){const row=SHELF.find(r=>r[2].includes(g.id));const t=(g.name+" "+g.genre+" "+(row?row[0]:"")).toLowerCase();if(!t.includes(q))return false}return true};
  let shown=0;const rows=SHELF.map(([name,col,ids])=>{const list=ids.map(i=>games.find(g=>g.id===i)).filter(g=>g&&ok(g));if(!list.length)return"";shown+=list.length;
   const have=ids.filter(i=>qty(i)>0).length;
-  return `<section class="nb-rail" style="--rc:${col}"><div class="nb-sign"><b>${name}</b><span>${have}/${ids.length}</span></div><div class="nb-scroll">${list.map(g=>{const own=qty(g.id)>0,gold=isGold(g.id),art=cartUrl(g.id,gold&&own);
-   return `<button class="nb-shc ${own?"own":"miss"} ${gold?"gold":""}" data-g="${g.id}" type="button"><span class="nb-shimg"><img src="${art}" alt="" loading="lazy">${own&&qty(g.id)>1?`<b class="nb-qty">×${qty(g.id)}</b>`:""}${own?"":'<i>?</i>'}${gold?'<em>GOLD</em>':""}</span><small>${own?g.name:"???"}</small></button>`}).join("")}</div><div class="nb-plank"></div></section>`}).join("");
+  return `<section class="nb-rail" style="--rc:${col}"><div class="nb-sign"><b>${name}</b><span>${have}/${ids.length}</span></div><div class="nb-scroll">${list.map(g=>{const own=qty(g.id)>0,gold=isGold(g.id),art=cartUrl(g.id,own&&gold);
+   return `<button class="nb-shc ${own?"own":"miss"} ${gold?"gold":""}" data-g="${g.id}" type="button"><span class="nb-shimg"><img src="${art}" alt="" loading="lazy">${own&&qty(g.id)>1?`<b class="nb-qty">×${qty(g.id)}</b>`:""}${own?"":'<i>?</i>'}${gold?'<em>'+(gold==="plat"?"PLATINE":"OR")+'</em>':nbDefi(g.id)?'<em class="df">À GAGNER</em>':""}</span><small>${own?g.name:"???"}</small></button>`}).join("")}</div><div class="nb-plank"></div></section>`}).join("");
  el.innerHTML=rows||'<div class="nb-panel"><p class="smalltxt">Aucun jeu ne correspond.</p></div>';
  $("albumCount").textContent=`${ownedUnique()} / ${SHELF.reduce((a,r)=>a+r[2].length,0)} jeux sur l’étagère`;
  document.querySelectorAll("#shelfChips .nb-chip").forEach(b=>{b.classList.toggle("on",b.dataset.f===shelfF);b.onclick=()=>{shelfF=b.dataset.f;renderAlbum()}});

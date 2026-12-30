@@ -6,18 +6,22 @@ function render(){
  var A=document.getElementById("album");if(!A||!A.classList.contains("active")||document.body.classList.contains("nb-det"))return;
  var S=window.NB&&NB.S,carts=(S&&S.carts)||[],N=window.NB_GAMES?Object.keys(window.NB_GAMES).length:23,names=window.NEB20||[];
  var own={};carts.forEach(function(c){own[c.game_id]=own[c.game_id]&&own[c.game_id].gold?own[c.game_id]:c});
- var tr=window.nbTrial&&nbTrial(),key=(tr?tr.txt:"-")+JSON.stringify(Object.keys(own).map(function(k){return k+(own[k].gold?"g":"")}))+N;
+ var tr=window.nbTrial&&nbTrial(),key=(tr?tr.txt:"-")+JSON.stringify(Object.keys(own).map(function(k){return k+(own[k].plat?"p":own[k].gold?"g":"")}))+JSON.stringify((S&&S.defis)||0)+N;
  if(key===last)return;last=key;
  var g=document.getElementById("cpGrid"),h="";
  /* rangée par famille : les grandes aventures en grand tout en haut, puis les mini-jeux ; dans chaque famille, celles qu'on a passent devant */
  var ids=window.NB_GAMES?Object.keys(window.NB_GAMES).map(Number):[],mis={};
  var FAM=[["GRANDES AVENTURES","#ffc62e",[25,28,27],"gr"],["EXPLORATION","#ffb347",[1,2,9,10,14,15,21,26]],["COURSE","#ff6f91",[3,12,13,16,22,24]],["ACTION","#ff5a4a",[5,6,11,18,23]],["RÉFLEXION","#38d6a8",[4,7,8,19,20]]];
  FAM.forEach(function(f){f[2].forEach(function(i){mis[i]=1})});var reste=ids.filter(function(i){return !mis[i]});if(reste.length)FAM.push(["AUTRES","#b48cff",reste]);
- var a=function(i){return !!own[i]||(i===25&&tr)};
- FAM.forEach(function(f){var l=f[2].filter(function(i){return ids.indexOf(i)>=0});if(!l.length)return;var n=l.filter(a).length;l=l.map(function(i,k){return[i,k]}).sort(function(x,y){return a(y[0])-a(x[0])||x[1]-y[1]});
-  h+='<section class="cp-f '+(f[3]||"")+'" style="--c:'+f[1]+'"><h3>'+f[0]+'<span>'+n+' / '+l.length+'</span></h3><div class="cp-r">';
+ var DF=function(i){return own[i]?null:window.nbDefi&&nbDefi(i)},a=function(i){return !!own[i]||(i===25&&tr)||!!DF(i)};
+ var nm=function(i){var g0=typeof games!=="undefined"&&games.find(function(x){return x.id===i});return (g0&&g0.name)||(names[i-1]&&names[i-1][0])||("Cartouche "+i)};
+ /* les trésors : platine puis or, en grand, tout en haut */
+ var LX=ids.filter(function(i){return own[i]&&own[i].gold}).sort(function(x,y){return (own[y].plat?1:0)-(own[x].plat?1:0)||x-y});
+ if(LX.length){h+='<section class="cp-f tz" style="--c:#ffd23f"><h3>MES TRÉSORS<span>'+LX.length+' / '+ids.length+'</span></h3><div class="cp-r">';LX.forEach(function(i){var p=own[i].plat;h+='<button type="button" class="cp-t" data-id="'+i+'" aria-label="'+nm(i)+(p?", platine":", or")+'"><span class="lx '+(p?"pl":"or")+'"><img src="'+cartUrl(i,p?"plat":true)+'" alt="" loading="lazy"></span></button>'});h+='</div></section>'}
+ FAM.forEach(function(f){var l=f[2].filter(function(i){return ids.indexOf(i)>=0});if(!l.length)return;var n=l.filter(function(i){return !!own[i]}).length,nt=l.length;l=l.filter(function(i){return LX.indexOf(i)<0});if(!l.length)return;l=l.map(function(i,k){return[i,k]}).sort(function(x,y){return a(y[0])-a(x[0])||x[1]-y[1]});
+  h+='<section class="cp-f '+(f[3]||"")+'" style="--c:'+f[1]+'"><h3>'+f[0]+'<span>'+n+' / '+nt+'</span></h3><div class="cp-r">';
   l.forEach(function(q){var i=q[0],c=own[i],g0=typeof games!=="undefined"&&games.find(function(x){return x.id===i}),nom=(g0&&g0.name)||(names[i-1]&&names[i-1][0])||("Cartouche "+i);
-   h+='<button type="button" class="cp-t'+(a(i)?"":" off")+'" data-id="'+i+'" aria-label="'+nom+(a(i)?"":", pas encore trouvée")+'"><span><img src="assets/carts/cart-'+pad(i)+(c&&c.gold?"-or":"")+'.svg" alt="" loading="lazy">'+(i===25&&tr?'<b>'+tr.txt+'</b>':"")+'</span><small>'+nom+'</small></button>'});h+='</div></section>'});
+   h+='<button type="button" class="cp-t'+(a(i)?"":" off")+'" data-id="'+i+'" aria-label="'+nom+(a(i)?"":", pas encore trouvée")+'"><span><img src="assets/carts/cart-'+pad(i)+'.svg" alt="" loading="lazy">'+(i===25&&tr?'<b>'+tr.txt+'</b>':DF(i)?'<b class="df">À GAGNER</b><u>'+DF(i).prog+'/'+DF(i).but+' · '+DF(i).j+' J</u>':"")+'</span><small>'+nom+'</small></button>'});h+='</div></section>'});
  h+='<button type="button" class="cp-more" id="cpMore">DÉTAILS &amp; FORGE</button>';
  g.innerHTML=h;
  document.getElementById("cpCount").textContent=Object.keys(own).length+"/"+N;

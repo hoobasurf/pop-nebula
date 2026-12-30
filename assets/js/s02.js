@@ -222,7 +222,7 @@ NEB20.forEach((g,i)=>games.push({id:i+1,name:g[0],family:g[2].split(" · ")[0],g
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad=n=>String(n).padStart(3,"0");
-const cartSrc=(id,gold)=>"assets/carts/cart-"+pad(id)+(gold?"-or":"")+".svg";window.NEB20=NEB20;
+const cartSrc=(id,gold)=>"assets/carts/cart-"+pad(id)+(gold==="plat"?"-plat":gold?"-or":"")+".svg"+(gold?"?v=2":"");const lux=c=>c&&(c.plat?"plat":!!c.gold);window.NEB20=NEB20;
 const NCART=NEB20.length-1;/* la n° 17 a été retirée du jeu : elle ne compte dans aucun total */
 const LOGB='<p style="margin:12px 0 0"><button class="btn gold" type="button" onclick="nbWantLogin()">Créer mon compte</button></p>';
 const SLOTS=[[24,80,-8],[36,90,6],[64,90,-5],[84,88,9],[80,10,-7],[33,9,5]];
@@ -300,15 +300,15 @@ NB.refresh=async function(){
  try{NB.S=await B().load()}catch(e){NB.S=L.load();NB.msg=e.message}
  if(window.nbImg&&nbImg.on()){NB.S.player._skin=NB.S.player.console_skin;NB.S.player.console_skin=201}
  NB.loadedAt=Date.now();if(NB.online&&!(NB.S.carts||[]).some(c=>c.game_id===25)){try{window.__ult=await O.rpc("nebula_ultime_play",{p_action:"state",p_loot:0})}catch(e){}}else window.__ult=null;
- const inv={};(NB.S.carts||[]).forEach(c=>inv[c.game_id]=c.qty||1);state.inventory=inv;state.packs=99;persist();
+ const inv={};(NB.S.carts||[]).forEach(c=>inv[c.game_id]=c.qty||1);(NB.S.defis||[]).forEach(d=>{if(!inv[d.id])inv[d.id]=1});state.inventory=inv;state.packs=99;persist();
  NB.renderAll();setTimeout(donjonRel,1500);setTimeout(cielRel,2600);
 };
 /* Quatre Ciels : chaque arrivée au grand arbre rapporte un cristal, compté au retour sur PoP */
-let _ci=0;async function cielRel(){if(_ci||!NB.online)return;let n=0;try{n=Math.min(6,+localStorage.getItem("pnCielRel")||0)}catch(e){}if(n<1||!((NB.S||{}).carts||[]).some(c=>c.game_id===28))return;_ci=1;
- try{const r=await O.score(28,500+n,"normal");localStorage.setItem("pnCielRel",n-1);if(r&&r.collectible!==null&&r.collectible!==undefined)toast(r.gold_unlocked?"6 cristaux : ta cartouche Quatre Ciels passe en OR !":"Cristal du ciel trouvé !");if(n>1)setTimeout(cielRel,17e3);await NB.refresh()}catch(e){setTimeout(cielRel,2e4)}finally{_ci=0}}
+let _ci=0;async function cielRel(){if(_ci||!NB.online)return;let n=0;try{n=Math.min(6,+localStorage.getItem("pnCielRel")||0)}catch(e){}if(n<1||!((NB.S||{}).carts||[]).some(c=>c.game_id===28)&&!nbDefi(28))return;_ci=1;
+ try{const r=await O.score(28,500+n,"normal");defiSuite(28,r);localStorage.setItem("pnCielRel",n-1);if(r&&r.collectible!==null&&r.collectible!==undefined)toast(r.gold_unlocked?"6 cristaux : ta cartouche Quatre Ciels passe en OR !":"Cristal du ciel trouvé !");if(n>1)setTimeout(cielRel,17e3);await NB.refresh()}catch(e){setTimeout(cielRel,2e4)}finally{_ci=0}}
 /* Donjon Oublié : chaque gardien battu rapporte une relique, comptée au retour sur PoP */
-let _dj=0;async function donjonRel(){if(_dj||!NB.online)return;let n=0;try{n=+localStorage.getItem("pnDonjonRel")||0}catch(e){}if(n<1||!((NB.S||{}).carts||[]).some(c=>c.game_id===27))return;_dj=1;
- try{const r=await O.score(27,500+n,"normal");localStorage.setItem("pnDonjonRel",n-1);if(r&&r.collectible!==null&&r.collectible!==undefined)toast(r.gold_unlocked?"6 reliques : ta cartouche Donjon Oublié passe en OR !":"Relique du donjon trouvée !");if(n>1)setTimeout(donjonRel,17e3);await NB.refresh()}catch(e){setTimeout(donjonRel,2e4)}finally{_dj=0}}
+let _dj=0;async function donjonRel(){if(_dj||!NB.online)return;let n=0;try{n=+localStorage.getItem("pnDonjonRel")||0}catch(e){}if(n<1||!((NB.S||{}).carts||[]).some(c=>c.game_id===27)&&!nbDefi(27))return;_dj=1;
+ try{const r=await O.score(27,500+n,"normal");defiSuite(27,r);localStorage.setItem("pnDonjonRel",n-1);if(r&&r.collectible!==null&&r.collectible!==undefined)toast(r.gold_unlocked?"6 reliques : ta cartouche Donjon Oublié passe en OR !":"Relique du donjon trouvée !");if(n>1)setTimeout(donjonRel,17e3);await NB.refresh()}catch(e){setTimeout(donjonRel,2e4)}finally{_dj=0}}
 const S=()=>NB.S||L.load();
 const owned=(k,id)=>(S().items||[]).some(i=>i.kind===k&&i.id===id);
 NB._prev=false;if(/[?&]tous/.test(location.search)){const _t=setInterval(async()=>{if(!NB.online||!NB.sb)return;clearInterval(_t);try{const r=await NB.sb.rpc("nebula_is_admin");if(r.data===true){NB._prev=true;toast("Mode test admin : toutes les cartouches sont débloquées (affichage seulement).");try{renderDock()}catch(e){}try{renderAlbum()}catch(e){}}}catch(e){}},500)}
@@ -442,12 +442,12 @@ function mountCart(host,id,gold){const W=host.clientWidth||260,H=W*146/120,D=Mat
  host.onpointermove=e=>{const g=st.drag;if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;g.x=e.clientX;g.y=e.clientY;st.ry+=dx*.6;st.rx=clampN(st.rx-dy*.4,-50,50);st.vy=clampN(dx*.3,-8,8);st.vx=clampN(-dy*.2,-4,4);st.set()};
  const up=()=>{st.drag=null;st.idle=0};host.onpointerup=up;host.onpointercancel=up;
  A3.add(st);if(!a3raf){a3t=performance.now();a3raf=requestAnimationFrame(a3loop)}return st}
-function openCart3D(id,vo){vo=vo||{};const g=games.find(x=>x.id===id);if(!g)return;const own=vo.view||qty(id)>0,gold=vo.view?!!vo.gold:isGold(id),r=rarity[g.rarity];
+function openCart3D(id,vo){vo=vo||{};const g=games.find(x=>x.id===id);if(!g)return;const df=vo.view?null:nbDefi(id),own=vo.view||qty(id)>0,gold=vo.view?(vo.plat?"plat":!!vo.gold):isGold(id),r=rarity[g.rarity];
  let ov=$("nbC3");if(ov)ov.remove();ov=document.createElement("div");ov.id="nbC3";ov.className="nbc3";
  const fam=(window.NEB20&&NEB20[id-1])?NEB20[id-1][0]:g.name;
- ov.innerHTML=`<button class="nb-back" type="button" id="c3X">‹ RETOUR</button><div class="nbc3-in"><div class="nbc3-halo ${gold?"g":""}"></div><div class="nb3m c3m ${own?"":"miss"}"></div><div class="nbc3-hint">Tourne-la avec ton doigt</div><h2>${own?g.name:"Cartouche inconnue"}</h2><p class="nb-sub">${own?g.genre:"Ouvre des boîtes pour la trouver."} · <b style="color:${r.color}">${r.name}</b>${gold?" · <b style='color:#ffd978'>OR</b>":""} · N° ${String(id).padStart(3,"0")}</p>${own?`<p class="smalltxt nbc3-d">${g.desc}</p>${vo.view?"":`<div class="nbc3-b"><button class="btn gold" type="button" id="c3P">${id===pcInserted?"Jouer":"Insérer dans la console"}</button>${gold?"":`<button class="btn ghost" type="button" id="c3X2" style="margin-left:8px">⇄ Échanger</button>${qty(id)>1?'<button class="btn ghost" type="button" id="c3A" style="margin-left:8px">🔨 Vendre un double</button><button class="btn ghost" type="button" id="c3R" style="margin-left:8px">♻ Recycler (+30 ✦)</button>':""}`}</div>`}`:'<p class="smalltxt">Tu ne l’as pas encore.</p>'}</div>`;
- document.body.appendChild(ov);const host=ov.querySelector(".nb3m");const NC={25:"",27:"&c=donjon",28:"&c=ciel"};if(id in NC){host.style.cssText="position:relative;width:min(92vw,460px);height:min(50vh,430px);margin:0 auto";host.innerHTML='<iframe src="games/g28-city-chaos/carte.html?embed=1&v=3'+NC[id]+(NC[id]&&gold&&own?"-or":"")+'" title="Cartouche en 3D" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:none" allowtransparency="true"></iframe>'}else mountCart(host,id,gold&&own);const isPl=own&&(vo.view?!!vo.plat:isPlat(id));if(isPl)host.classList.add("nb-platm");
- if(own&&!vo.view){const cc=cartOwned(id),f=document.createElement("div");f.className="nbc3-b";f.style.marginTop="10px";
+ ov.innerHTML=`<button class="nb-back" type="button" id="c3X">‹ RETOUR</button><div class="nbc3-in"><div class="nbc3-halo ${gold?"g":""}"></div><div class="nb3m c3m ${own?"":"miss"}"></div><div class="nbc3-hint">Tourne-la avec ton doigt</div><h2>${own?g.name:"Cartouche inconnue"}</h2><p class="nb-sub">${own?g.genre:"Ouvre des boîtes pour la trouver."} · <b style="color:${r.color}">${r.name}</b>${gold==="plat"?" · <b style='color:#8fe9ff'>PLATINE</b>":gold?" · <b style='color:#ffd978'>OR</b>":""} · N° ${String(id).padStart(3,"0")}</p>${df?`<div class="nb-dfb"><b>À GAGNER : ENCORE ${nbJ(df)}</b><div class="ms-bar"><i style="width:${Math.round(100*df.prog/df.but)}%"></i></div><span>${nbDefiTxt(df)} et elle est à toi${df.up?(df.up==="plat"?", EN PLATINE !":", EN OR !"):""} <em>${df.prog}/${df.but}</em></span></div>`:""}${own?`<p class="smalltxt nbc3-d">${df?(id>26?"Ta partie reste sauvegardée. Après les 7 jours, la cartouche retourne dans les boîtes.":"Fais 500 points dans une partie pour en trouver un. Après les 7 jours, la cartouche retourne dans les boîtes, mais tu gardes ce que tu as trouvé."):g.desc}</p>${vo.view?"":`<div class="nbc3-b"><button class="btn gold" type="button" id="c3P">${id===pcInserted?"Jouer":"Insérer dans la console"}</button>${gold||df?"":`<button class="btn ghost" type="button" id="c3X2" style="margin-left:8px">⇄ Échanger</button>${qty(id)>1?'<button class="btn ghost" type="button" id="c3A" style="margin-left:8px">🔨 Vendre un double</button><button class="btn ghost" type="button" id="c3R" style="margin-left:8px">♻ Recycler (+30 ✦)</button>':""}`}</div>`}`:'<p class="smalltxt">Tu ne l’as pas encore.</p>'}</div>`;
+ document.body.appendChild(ov);const host=ov.querySelector(".nb3m");const NC={25:"",27:"&c=donjon",28:"&c=ciel"};if(gold&&own){host.style.cssText="position:relative;width:min(96vw,500px);height:min(54vh,480px);margin:0 auto;filter:none";host.innerHTML='<iframe src="games/g28-city-chaos/carte.html?embed=1&v=4&c='+pad(id)+(gold==="plat"?"-plat":"-or")+'" title="Cartouche en 3D" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:none" allowtransparency="true"></iframe>'}else if(id in NC){host.style.cssText="position:relative;width:min(92vw,460px);height:min(50vh,430px);margin:0 auto";host.innerHTML='<iframe src="games/g28-city-chaos/carte.html?embed=1&v=3'+NC[id]+(NC[id]&&gold&&own?"-or":"")+'" title="Cartouche en 3D" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:none" allowtransparency="true"></iframe>'}else{if(df)host.style.cssText+=";width:min(44vw,24vh);margin-top:58px";mountCart(host,id,gold&&own)}const isPl=gold==="plat"&&own;
+ if(own&&!vo.view&&!df){const cc=cartOwned(id),f=document.createElement("div");f.className="nbc3-b";f.style.marginTop="10px";
   f.innerHTML=isPl?'<span class="nb-dust">💎 Platine Diamant</span>':gold?'<button class="btn gold" type="button" id="c3Fp">💎 Forger Platine · 2500 ✦</button>':((cc&&(cc.qty||1)>=2)?'<button class="btn gold" type="button" id="c3Fg">★ Forger en Or · 600 ✦ + 1 double</button>':'<span class="smalltxt">Or : 6 objets, boîtes (3 %) ou forge (600 ✦ + 1 double)</span>')+' <button class="btn ghost" type="button" onclick="nbGuide()">📖 Guide</button>';
   ov.querySelector(".nbc3-in").appendChild(f);
   const fb=t=>async()=>{try{await B().forgeCart(id,t);toast(t==="gold"?"★ Cartouche OR forgée !":"💎 Platine Diamant forgée !");await NB.refresh();ov.remove();openCart3D(id)}catch(e){toast(e.message)}};
@@ -565,11 +565,17 @@ window.openPack=async function(){
  if(window.nbOuvre){boxOpeningLock=true;state.pendingOpening={boxId:state.selectedBox,gameId:g.id,startedAt:Date.now(),committed:false};pendingBoxDraw=[g];commitBoxOpening();await NB.refresh().catch(()=>{});nbOuvre("cart",r,{g,ra:rarity[g.rarity]});return}
  _anim(g);if(r.got[0].trial)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent="🔥 ULTIMATE RACE ! Tu as 7 jours pour la gagner : ramasse 5 000 € de butin."},3600);else if(r.dust)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent="Doublon ! +"+r.dust+" ✦ de poussière d’étoiles"},3600);else if(r.got[0].up)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent=r.got[0].up==="plat"?"💎 PLATINE DIAMANT !!! Cartouche ultra rare":"★ CARTOUCHE OR ! Bonus rare de boîte"},3600);else if(r.got[0].kind==="cart"&&!r.got[0].new)setTimeout(()=>{const c=$("revealCaption");if(c)c.textContent="Doublon ! Il rejoint tes doubles : échange-le, vends-le ou recycle-le."},3600);await NB.refresh();
 };
+/* ---------- cartouche à gagner : où on en est, et la victoire ---------- */
+function defiSuite(id,r){const d=r&&r.defi;if(!d)return;const nom=NEB20[id-1][0];
+ if(!d.won){const x=d.but-d.prog;setTimeout(()=>toast(nom+" : "+d.prog+"/"+d.but+". Encore "+x+" et la cartouche est à toi !"),900);return}
+ const g=d.up==="plat"?"plat":d.up==="gold";let o=$("nbGagne");if(o)o.remove();o=document.createElement("div");o.id="nbGagne";o.setAttribute("role","dialog");
+ o.innerHTML='<div class="ry"></div><div class="lx '+(g==="plat"?"pl":g?"or":"")+'"><img src="'+cartSrc(id,g)+'" alt=""></div><h2>'+esc(nom)+'<br><b>est à toi !</b></h2><p>'+(g==="plat"?"Et en platine ! La plus rare de toutes.":g?"Et en or ! Bravo.":"Défi réussi. Tu la gardes pour toujours.")+'</p><button type="button" class="btn gold">Trop bien !</button>';
+ document.body.appendChild(o);o.querySelector("button").onclick=()=>o.remove()}
 /* ---------- scores ---------- */
 async function reportScore(game,pts){
  if(!game||!(pts>0))return;
  const mode=NB.legend?"legend":"normal";
- try{const r=await B().score(game,Math.round(pts),mode);await NB.refresh();if(mode==="legend")toast("Score Légende enregistré : "+Math.round(pts));if(r.dust)toast("+"+r.dust+" ✦ poussière d’étoiles");
+ try{const r=await B().score(game,Math.round(pts),mode);await NB.refresh();defiSuite(game,r);if(mode==="legend")toast("Score Légende enregistré : "+Math.round(pts));if(r.dust)toast("+"+r.dust+" ✦ poussière d’étoiles");
   if(r.collectible!=null)toast("Objet trouvé : "+NEB20[game-1][1].replace(/s$/,"")+" n°"+(r.collectible+1)+" !");
   if(r.gold_unlocked){toast("★ Collection complète ! Cartouche OR débloquée : "+NEB20[game-1][0]);}
  }catch(e){if(!/trop rapide/i.test(e.message))toast(e.message)}
@@ -585,6 +591,7 @@ window.nbGuide=function(){
  let ov=$("nbGuide");if(ov)ov.remove();ov=document.createElement("div");ov.id="nbGuide";
  ov.innerHTML=`<button class="ov-x" type="button" id="gdX" aria-label="Fermer">✕</button><div class="gd-in"><h2>📖 Guide des cartouches</h2>
  <div class="gd-c"><div class="gd-h">Cartouche normale</div><p>Tu en gagnes en ouvrant des boîtes : 3 boîtes toutes les 20 minutes. Une cartouche déjà possédée devient un <b>double</b> (×2, ×3…).</p></div>
+ <div class="gd-c"><div class="gd-h">⏳ Cartouche à gagner</div><p>Tes 5 premières cartouches sont à toi tout de suite. Ensuite, chaque nouvelle cartouche se gagne : tu y joues <b>7 jours</b>, et si tu réussis son défi, elle est à toi pour toujours. Tu peux en avoir 3 à gagner en même temps.</p></div>
  <div class="gd-c g"><div class="gd-h">★ Cartouche OR</div><p>Une version dorée, avec le <b>Mode Légende</b> et un skin de console.</p><ul><li><b>Jouer :</b> trouve les 6 objets d’un jeu (500 points ou plus par partie).</li><li><b>Boîte :</b> 3 % de chance par boîte cartouche que ta cartouche tirée passe en Or.</li><li><b>Forge :</b> 600 ✦ + 1 double de cette cartouche.</li></ul></div>
  <div class="gd-c p"><div class="gd-h">💎 PLATINE DIAMANT</div><p>La plus rare : blanche, scintillante. Il faut déjà avoir la version Or.</p><ul><li><b>Boîte :</b> 0,5 % de chance (1 sur 200) par boîte cartouche, directement Platine.</li><li><b>Forge :</b> 2500 ✦ sur une cartouche déjà Or.</li></ul></div>
  <div class="gd-c"><div class="gd-h">⚡ Fusion &amp; poussière ✦</div><p>4 doubles de même rareté fusionnent en une cartouche de rareté supérieure. Recycler un double donne 30 ✦ ; les stickers en double aussi. La poussière sert à forger, acheter des skins ou miser aux enchères.</p></div>
@@ -595,7 +602,7 @@ function renderCollections(){
  const el=$("nbCollections");if(!el)return;
  let tot=0;
  const rows=NEB20.map((g,i)=>{const id=i+1,c=cartOwned(id),n=colCount(id);if(id===17&&!c)return"";tot+=n;
-  return `<div class="nb-col"><div class="cartimg ${c?(c.plat?"nb-gold nb-plat":c.gold?"nb-gold":""):"off"}"><img src="${cartSrc(id,c&&c.gold&&!c.plat)}" alt="">${c&&c.plat?'<span class="nb-ribbon p">PLATINE</span>':c&&c.gold?'<span class="nb-ribbon">OR</span>':""}</div><div><b>${esc(g[0])}</b> <span class="smalltxt">${n}/6 ${esc(g[1].toLowerCase())}</span><div class="nb-items">${[0,1,2,3,4,5].map(k=>itemSVG(id,k,!owned("collectible",(id-1)*6+k))).join("")}</div></div></div>`}).join("");
+  return `<div class="nb-col"><div class="cartimg ${c?(c.plat?"nb-gold nb-plat":c.gold?"nb-gold":""):"off"}"><img src="${cartSrc(id,lux(c))}" alt="">${c&&c.plat?'<span class="nb-ribbon p">PLATINE</span>':c&&c.gold?'<span class="nb-ribbon">OR</span>':""}</div><div><b>${esc(g[0])}</b> <span class="smalltxt">${n}/6 ${esc(g[1].toLowerCase())}</span><div class="nb-items">${[0,1,2,3,4,5].map(k=>itemSVG(id,k,!owned("collectible",(id-1)*6+k))).join("")}</div></div></div>`}).join("");
  const pc=(S().carts||[]).filter(c=>c.plat).length;
  el.innerHTML=`<div class="nb-panel nb-exc"><h2>✨ Cartouches d’exception</h2><div class="nb-exrow"><div class="nb-ex g"><b>★ OR</b><span>${goldCount()}/${NCART}</span></div><div class="nb-ex p"><b>💎 PLATINE DIAMANT</b><span>${pc}/${NCART}</span></div></div><p class="nb-sub">Les plus rares du jeu. Tu peux les décrocher dans les boîtes, les forger avec ta poussière ✦ ou en jouant.</p><button class="btn gold" type="button" onclick="nbGuide()">📖 Comment les obtenir ?</button></div><div class="row between"><div><h2>Collections</h2><span class="smalltxt">${tot}/${NCART*6} objets · ${goldCount()}/${NCART} cartouches Or</span></div><span class="tag">${goldCount()} OR</span></div><p class="nb-sub">Joue à un jeu : à partir de ${COLLECT_AT} points, tu trouves un objet. Les 6 objets d’un jeu = cartouche Or.</p>${rows}`;
 }
@@ -956,10 +963,10 @@ async function renderSub(){
    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn gold small" href="${tw}" target="_blank" rel="noopener noreferrer">▶ Twitch</a>${ST_LINKS.filter(([k])=>L[k]).map(([k,l])=>`<a class="btn small ghost" href="${esc(L[k])}" target="_blank" rel="noopener noreferrer">${l}</a>`).join("")}</div>
    <div class="row" style="gap:8px;flex-wrap:wrap">${d.server?'<button class="btn small ghost" type="button" id="stSrv">Son serveur ›</button>':""}${d.mine?'<button class="btn small ghost" type="button" id="stEdit">Modifier ma page</button>':""}</div></div>
    <div class="nb-panel"><h2>Sa console</h2>${con3(d.skin,d.slots,d.back,"mini")}</div>
-   <div class="nb-panel"><h2>Ses cartouches <small class="smalltxt">${d.carts.length}/${NCART}</small></h2>${d.carts.length?`<div class="st-shelf">${d.carts.map(c=>`<button type="button" class="st-cart ${c.gold?"gold":""}" data-cc="${c.game_id}" data-g="${c.gold?1:0}"><img src="${cartUrl(c.game_id,c.gold)}" alt="" loading="lazy">${c.gold?"<em>OR</em>":""}</button>`).join("")}</div><div class="st-plank"></div>`:'<p class="smalltxt">Pas encore de cartouche.</p>'}</div>
+   <div class="nb-panel"><h2>Ses cartouches <small class="smalltxt">${d.carts.length}/${NCART}</small></h2>${d.carts.length?`<div class="st-shelf">${d.carts.map(c=>`<button type="button" class="st-cart ${c.gold?"gold":""}" data-cc="${c.game_id}" data-g="${c.plat?2:c.gold?1:0}"><img src="${cartUrl(c.game_id,lux(c))}" alt="" loading="lazy">${c.plat?"<em>PLATINE</em>":c.gold?"<em>OR</em>":""}</button>`).join("")}</div><div class="st-plank"></div>`:'<p class="smalltxt">Pas encore de cartouche.</p>'}</div>
    <div class="nb-panel"><h2>Ses autocollants <small class="smalltxt">${(d.stickers||[]).length}/330</small></h2>${(d.stickers||[]).length?`<div class="nb-sgrid">${d.stickers.map(x=>`<button type="button" class="nb-sbtn" data-ss="${x.id}">${stickerEl(x.id)}${x.qty>1?`<b class="nb-qty">×${x.qty}</b>`:""}</button>`).join("")}</div>`:'<p class="smalltxt">Pas encore d’autocollant.</p>'}</div>`;
   hydrate3D(el);$("subBack").onclick=back;
-  el.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>openCart3D(+b.dataset.cc,{view:true,gold:b.dataset.g==="1"}));
+  el.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>openCart3D(+b.dataset.cc,{view:true,gold:b.dataset.g>"0",plat:b.dataset.g==="2"}));
   el.querySelectorAll("[data-ss]").forEach(b=>b.onclick=()=>openItem("sticker",+b.dataset.ss,{view:true}));
   const ss=$("stSrv");if(ss)ss.onclick=()=>{NB.sub=null;NB.srv={id:d.server,ch:null};renderServers()};
   const ed=$("stEdit");if(ed)ed.onclick=()=>{NB.sub={t:"mine"};renderServers()};
@@ -1134,7 +1141,7 @@ async function nbPhoto(){
   const sx=PAD+W*.269,sy=PAD+H*.206,sw=W*.467,sh=H*.588;
   x.save();x.beginPath();x.rect(sx,sy,sw,sh);x.clip();x.fillStyle="#0b0516";x.fillRect(sx,sy,sw,sh);
   const g=games.find(v=>v.id===pcInserted);
-  if(g){const im=await loadImg(cartSrc(g.id));const ih=sh*.78,iw=ih*120/140;x.drawImage(im,sx+sw/2-iw/2,sy+sh*.04,iw,ih);x.fillStyle="#ffd978";x.font="800 46px Arial,sans-serif";x.textAlign="center";x.fillText(g.name,sx+sw/2,sy+sh*.93)}
+  if(g){const im=await loadImg(cartSrc(g.id,isGold(g.id)));const ih=sh*.78,iw=ih*120/140;x.drawImage(im,sx+sw/2-iw/2,sy+sh*.04,iw,ih);x.fillStyle="#ffd978";x.font="800 46px Arial,sans-serif";x.textAlign="center";x.fillText(g.name,sx+sw/2,sy+sh*.93)}
   else{x.fillStyle="#ffd978";x.font="900 120px Arial,sans-serif";x.textAlign="center";x.fillText("PoP",sx+sw/2,sy+sh*.52);x.fillStyle="#c9b2ff";x.font="700 40px Arial,sans-serif";x.fillText("N E B U L A",sx+sw/2,sy+sh*.68)}
   x.restore();
   x.save();x.beginPath();(()=>{const b=BODY,X=v=>PAD+W*v,Y=v=>PAD+H*v;x.moveTo(X(b.x0+b.rx),Y(b.y0));x.lineTo(X(b.x1-b.rx),Y(b.y0));x.ellipse(X(b.x1-b.rx),Y(b.y0+b.ry),W*b.rx,H*b.ry,0,-Math.PI/2,0);x.lineTo(X(b.x1),Y(b.y1-b.ry));x.ellipse(X(b.x1-b.rx),Y(b.y1-b.ry),W*b.rx,H*b.ry,0,0,Math.PI/2);x.lineTo(X(b.x0+b.rx),Y(b.y1));x.ellipse(X(b.x0+b.rx),Y(b.y1-b.ry),W*b.rx,H*b.ry,0,Math.PI/2,Math.PI);x.lineTo(X(b.x0),Y(b.y0+b.ry));x.ellipse(X(b.x0+b.rx),Y(b.y0+b.ry),W*b.rx,H*b.ry,0,Math.PI,Math.PI*1.5);x.closePath()})();ZN.forEach(z=>{if(z.t==="r")x.rect(PAD+W*z.x0/100,PAD+H*z.y0/100,W*(z.x1-z.x0)/100,H*(z.y1-z.y0)/100);else{x.moveTo(PAD+W*(z.cx+z.rx)/100,PAD+H*z.cy/100);x.ellipse(PAD+W*z.cx/100,PAD+H*z.cy/100,W*z.rx/100,H*z.ry/100,0,0,Math.PI*2)}});x.clip("evenodd");
@@ -1152,7 +1159,7 @@ const _core=window.pcRefreshScreenCore;
 window.pcRefreshScreenCore=function(){_core();const sc=$("pcScreen");if(!sc||!pcInserted)return;sc.classList.remove("leg");const c=cartOwned(pcInserted);
  if(c&&c.gold&&!sc.querySelector(".pc-legend")){const b=document.createElement("button");b.type="button";b.className="pc-play pc-legend";sc.classList.add("leg");b.textContent="★ MODE LÉGENDE";b.onclick=()=>{NB._nextLeg=true;startGame(pcInserted)};const pl=sc.querySelector(".pc-play");if(pl)pl.after(b);else sc.appendChild(b)}};
 const _sg=window.startGame;window.startGame=function(id){NB.legend=!!NB._nextLeg;NB._nextLeg=false;if(NB.legend)toast("Mode Légende : plus dur, score au classement Légende.");return _sg(id)};
-const _rd=window.renderDock;window.renderDock=function(){_rd();document.querySelectorAll("#dockList .pc-cart[data-id]").forEach(e=>{const c=cartOwned(+e.dataset.id);e.classList.toggle("nb-gold",!!(c&&c.gold))})};
+const _rd=window.renderDock;window.renderDock=function(){_rd();document.querySelectorAll("#dockList .pc-cart[data-id]").forEach(e=>{const c=cartOwned(+e.dataset.id);e.classList.toggle("nb-gold",!!(c&&c.gold));e.classList.toggle("nb-plat",!!(c&&c.plat))})};
 /* ---------- classement + vitrines ---------- */
 async function renderRank(){
  const el=$("nbRank");if(!el)return;
@@ -1178,7 +1185,7 @@ async function showVitrine(pseudo){
  const golds=v.carts.filter(c=>c.gold);
  box.innerHTML=`<div class="nb-panel nb-vit"><h2>${esc(v.pseudo)}</h2><span class="nb-titre">${titreDe(v.gold)}</span>${con3(v.skin,v.slots,v.back,"mini")}
   <div class="stats" style="margin-top:12px"><div class="stat"><b>${v.carts.length}/${NCART}</b><small>CARTOUCHES</small></div><div class="stat"><b>${v.collectibles}/${NCART*6}</b><small>OBJETS</small></div><div class="stat"><b>${v.gold}</b><small>OR</small></div></div>
-  <div class="nb-golds">${golds.length?golds.map(c=>`<div class="cartimg nb-gold"><img src="${cartSrc(c.game_id,true)}" alt="${esc(NEB20[c.game_id-1][0])}"><span class="nb-ribbon">OR</span></div>`).join(""):'<span class="smalltxt">Pas encore de cartouche Or.</span>'}</div>
+  <div class="nb-golds">${golds.length?golds.map(c=>`<div class="cartimg nb-gold"><img src="${cartSrc(c.game_id,lux(c)||true)}" alt="${esc(NEB20[c.game_id-1][0])}"></div>`).join(""):'<span class="smalltxt">Pas encore de cartouche Or.</span>'}</div>
   <div class="nb-golds">${v.carts.filter(c=>!c.gold).map(c=>`<div class="cartimg"><img src="${cartSrc(c.game_id)}" alt="" style="width:40px"></div>`).join("")}</div>
   ${NB.online&&v.pseudo!==NB.pseudo?'<button class="btn small" type="button" id="nbRep">Signaler</button>':""}</div>`;
 hydrate3D(box);box.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1209,7 +1216,7 @@ NB.renderAll=function(){renderAlbum();renderLite();renderHero();renderHomeCon();
 const _upd=window.updateUI;window.updateUI=function(){_upd();renderLite()};
 const _go=window.go;NB.cur="home";NB.hist=[];window.go=function(id){if(id!==NB.cur){if(!NB._back){NB.hist.push(NB.cur);if(NB.hist.length>30)NB.hist.shift()}NB.cur=id}NB._back=false;if(NB.deco&&id!=="home"){flushDeco();NB.deco=null}_go(id);if(id==="trades")renderSocial();if(id==="home")renderHomeCon();if(id==="boxes"||id==="shop"||id==="album"||id==="profile")NB.refresh();if(id==="console")setTimeout(stageSync,50)};
 window.selectBoxVisualOnly=function(){};window.selectBox=function(){};
-window.NBX={con3,hydrate3D,cartSrc,esc,NEB20,O,skinFilter,SKM,skO};
+window.nbTestDefi=defiSuite;window.NBX={con3,hydrate3D,cartSrc,esc,NEB20,O,skinFilter,SKM,skO};
 /* libellés */
 const tb=document.querySelector('.dock [data-go="trades"]');if(tb){const n=[...tb.childNodes].reverse().find(x=>x.nodeType===3);if(n)n.textContent="Échanges"}
 (async()=>{await NB.refresh();await loadSB();await NB.refresh();renderRank()})();

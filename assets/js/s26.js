@@ -25,8 +25,8 @@ const MJ={1:"Plonge dans le noir et trouve les perles.",2:"Deviens pirate et cou
 let vue="img",page="av";try{vue=localStorage.getItem("nbVue")==="cart"?"cart":"img"}catch(e){}
 const IC={img:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg>',cart:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>'};
 function liste(){
- if(page==="av")return AV.map(a=>({id:a.id,n:a.n,i:a.i,p:a.p,t:a.t.join(" · "),ok:P(a.id),e:P(a.id)?"✓ TU AS LA CARTOUCHE":a.debut,b:"JOUER"}));
- return games.filter(g=>MJ[g.id]).map(g=>{const ok=P(g.id),b=(window.NB_PREMIUM||{})[g.id];return{id:g.id,n:g.name,i:g.id+".jpg",p:MJ[g.id],t:g.genre,ok,non:!ok,e:ok?"":b?"BOUTIQUE · "+b.price+" ✦":"DANS LES BOÎTES",b:ok?"JOUER":b?"ESSAYER":"🎁 OUVRIR"}}).sort((a,b)=>b.ok-a.ok||a.id-b.id)}
+ if(page==="av")return AV.map(a=>({id:a.id,n:a.n,i:a.i,p:a.p,t:a.t.join(" · "),ok:P(a.id)&&!nbDefi(a.id),e:nbDefi(a.id)?"À GAGNER : ENCORE "+nbJ(nbDefi(a.id))+" · "+nbDefi(a.id).prog+"/"+nbDefi(a.id).but:P(a.id)?"✓ TU AS LA CARTOUCHE":a.debut,b:"JOUER"}));
+ return games.filter(g=>MJ[g.id]).map(g=>{const ok=P(g.id),b=(window.NB_PREMIUM||{})[g.id];return{id:g.id,n:g.name,i:g.id+".jpg",p:MJ[g.id],t:g.genre,ok,non:!ok,e:nbDefi(g.id)?"À GAGNER : ENCORE "+nbJ(nbDefi(g.id))+" · "+nbDefi(g.id).prog+"/"+nbDefi(g.id).but:ok?"":b?"BOUTIQUE · "+b.price+" ✦":"DANS LES BOÎTES",b:ok?"JOUER":b?"ESSAYER":"🎁 OUVRIR"}}).sort((a,b)=>b.ok-a.ok||a.id-b.id)}
 function dessine(){
  const L=liste(),n=L.filter(a=>a.ok).length,autre=vue==="img"?"cart":"img";
  p.setAttribute("aria-label",page==="av"?"Grandes aventures":"Mini-jeux");
