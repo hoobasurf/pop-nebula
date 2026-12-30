@@ -124,7 +124,7 @@ window.nbPage=function(p){page('<p style="text-align:center">Chargement…</p>')
 /* ---- le mur des Fondateurs ---- */
 window.nbMur=function(){page('<h2>Les 100 Fondateurs</h2><p style="text-align:center">Chargement…</p>');rpc("nebula_fondateurs_liste").then(function(d){window.nbFond=d;if(!$("nbPg"))return;
  page('<h2>Les 100 Fondateurs</h2><p style="text-align:center">'+(d.reste>0?"Encore <b>"+d.reste+" places</b>. Après, c’est fini pour toujours.":"Toutes les places sont prises.")+"</p>"+(!NB.online&&d.reste>0?'<button type="button" class="nbP-b" id="pgC">Je prends le n° '+(101-d.reste)+"</button>":"")
- +'<div class="m">'+d.liste.map(function(x){return x.p?'<button type="button" data-p="'+E(x.p)+'"><b>'+x.n+"</b>"+E(x.p)+"</button>":'<span class="o"><b>'+x.n+"</b>Joueur masqué</span>"}).join("")+(d.reste>0?'<span class="o"><b>'+(101-d.reste)+"</b>Toi ?</span>":"")+"</div>");
+ +'<div class="m">'+d.liste.map(function(x){return x.p?'<button type="button" data-p="'+E(x.p)+'"><b>'+x.n+"</b>"+E(x.p)+"</button>":'<span class="o"><b>'+x.n+"</b>Place prise</span>"}).join("")+(d.reste>0?'<span class="o"><b>'+(101-d.reste)+"</b>Toi ?</span>":"")+"</div>");
  $("nbPg").querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){nbPage(b.dataset.p)}});if($("pgC"))$("pgC").onclick=function(){ferme("nbPg");nbWantLogin()}}).catch(function(){page('<p style="text-align:center">Pas de connexion. Réessaie.</p>')})};
 
 /* ---- menu Plus ---- */
