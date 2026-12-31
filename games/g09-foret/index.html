@@ -30,4 +30,4 @@ onDraw(c,dt){const t=PN.t;c.drawImage(ground,0,0,W,H);
  seeds.forEach(s=>{const bob=Math.sin(t*3+s.x)*1.2,tw=.6+.4*Math.sin(t*6+s.y);ART.glow(c,s.x,s.y+bob,11,"rgba(255,240,140,A)",.55*tw);ART.ell(c,s.x,s.y+bob,1.7,1.7,"#fff7b8","#e8b030",.4);
   ART.ell(c,s.x-1.7,s.y+bob-.8,1.5,.9,"rgba(255,255,255,.8)",null,0,-.6);ART.ell(c,s.x+1.7,s.y+bob-.8,1.5,.9,"rgba(255,255,255,.8)",null,0,.6)});
  wolves.forEach(w=>{if(Math.hypot(w.x-p.x,w.y-p.y)>=34){ART.glow(c,w.x-1.2,w.y-4,3,"rgba(255,60,60,A)",.9);ART.glow(c,w.x+1.8,w.y-4,3,"rgba(255,60,60,A)",.9)}})}});
-</script><script src="../common/temps.js?v=1"></script></body></html>
+</script><script src="../common/temps.js?v=2"></script></body></html>

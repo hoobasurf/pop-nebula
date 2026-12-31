@@ -109,4 +109,4 @@ PN.init({map:{A:"A",B:"A",X:"A",Y:"B"},title:"Quatuor Élémentaire",help:"<b>�
 setTimeout(()=>{const cv=document.getElementById("cv");if(!cv)return;cv.style.pointerEvents="auto";cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),s=Math.min(r.width/PN.W,r.height/PN.H),ox=(r.width-PN.W*s)/2,oy=(r.height-PN.H*s)/2,x=(e.clientX-r.left-ox)/s,y=(e.clientY-r.top-oy)/s;for(let i=0;i<4;i++){const dx=x-(40+i*66),dy=y-44;if(dx*dx+dy*dy<34*34){sw(i);e.preventDefault();return}}})},300);
 </script>
 <script src="g3d.js"></script>
-<script src="../common/temps.js?v=1"></script></body></html>
+<script src="../common/temps.js?v=2"></script></body></html>

@@ -19,4 +19,4 @@ onDraw(c,dt){const t=PN.t;ART.sky(c,"#7cc4f4","#e4f6ff");ksp(c,"background_color
  foes.forEach(f=>{const y=LY[f.l]+21;ART.at(c,f.x,y,1,()=>{ART.shadow(c,0,.3,5,1,.25);if(f.og)tp(c,"robot",f.hit>0?"hurt":"run"+(Math.floor(t*5)%3),0,0,26,1);else tp(c,"zombie",f.hit>0?"hurt":"walk"+(Math.floor(t*6+f.x)%8),0,0,19,1)})});
  arrows.forEach(a=>{const y=LY[a.l]+13;c.strokeStyle="#7a4a1a";c.lineWidth=.9;c.lineCap="round";c.beginPath();c.moveTo(a.x-6,y);c.lineTo(a.x+4,y);c.stroke();ART.poly(c,[[a.x+3,y-1.5],[a.x+7,y],[a.x+3,y+1.5]],"#dfe6f8","#4a5a7a",.3);ART.poly(c,[[a.x-7,y],[a.x-4.5,y-1.7],[a.x-4.5,y+1.7]],"#e8374f")});
  ART.at(c,26,LY[lane]+21,1,()=>{H3.tp(c,"ranger",cd>.15?"attack0":"idle",0,0,22,0);c.strokeStyle="#7a4a1a";c.lineWidth=.8;c.beginPath();c.arc(4,-7,4,-1.2,1.2);c.stroke();c.strokeStyle="#fff";c.lineWidth=.3;c.beginPath();c.moveTo(4+Math.cos(-1.2)*4,-7+Math.sin(-1.2)*4);c.lineTo(4+Math.cos(1.2)*4,-7+Math.sin(1.2)*4);c.stroke()})}});
-</script><script src="../common/temps.js?v=1"></script></body></html>
+</script><script src="../common/temps.js?v=2"></script></body></html>

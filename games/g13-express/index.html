@@ -21,4 +21,4 @@ onDraw(c,dt){const k=PN.keys,t=PN.t;ART.sky(c,"#ff9a5a","#ffe4a8");ART.glow(c,14
  items.forEach(o=>{ART.at(c,o.x,0,1,()=>{if(o.t===0)ART.at(c,0,GY,1,()=>ksp(c,"block_empty",0,-o.h/2,o.w+2,o.h));else if(o.t===1)ART.at(c,0,o.fy-2,1,()=>ksp(c,Math.floor(t*8)%2?"bee_a":"bee_b",0,0,12,12));else{const yy=o.fy-6+Math.sin(t*4+o.x);ART.glow(c,0,yy,7,"rgba(255,150,220,A)",.5);ksp(c,"gem_red",0,yy,8,8)}})});
  if(!(inv>0&&Math.floor(inv*12)%2)){const duck=k.down&&y>=GY;ART.at(c,42,y,1,()=>{if(duck)c.scale(1,.62);H3.tp(c,"knight",y<GY?"jump":"run0",0,-.5,21,0)})}}});
 const TAU6=Math.PI/3;
-</script><script src="../common/temps.js?v=1"></script></body></html>
+</script><script src="../common/temps.js?v=2"></script></body></html>
