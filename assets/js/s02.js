@@ -1213,7 +1213,7 @@ function renderHero(){
 }
 function renderLite(){
  if(!NB.S)return;const p=NB.S.player,set=(i,v)=>{const e=$(i);if(e)e.textContent=v};
- set("homeBoxes",p.cart_stock+p.sticker_stock);document.querySelectorAll("#profilePops").forEach(e=>e.textContent=p.star_dust);document.querySelectorAll("#profileOwned").forEach(e=>e.textContent=(NB.S.carts||[]).length);document.querySelectorAll(".stat small").forEach(e=>{if(/PoP.S/i.test(e.textContent))e.textContent="POUSSIÈRE";if(e.textContent==="OBJETS"&&e.previousElementSibling&&e.previousElementSibling.id==="profileOwned")e.textContent="CARTOUCHES"});set("homeUnique",(NB.S.carts||[]).length);set("homeOwned",(NB.S.carts||[]).length);set("homeCoins",p.star_dust);
+ set("homeBoxes",p.cart_stock+p.sticker_stock);document.querySelectorAll("#profilePops").forEach(e=>e.textContent=p.star_dust);document.querySelectorAll("#profileOwned").forEach(e=>e.textContent=(NB.S.carts||[]).length);document.querySelectorAll(".stat small").forEach(e=>{if(/PoP.S/i.test(e.textContent))e.textContent="POUSSIÈRE";if((e.textContent==="OBJETS"||e.textContent==="ITEMS")&&e.previousElementSibling&&e.previousElementSibling.id==="profileOwned")e.textContent="CARTOUCHES"});set("homeUnique",(NB.S.carts||[]).length);set("homeOwned",(NB.S.carts||[]).length);set("homeCoins",p.star_dust);
  const hc=document.querySelector(".hm-coins");if(hc)hc.innerHTML='✦ <b id="homeCoins">'+p.star_dust+'</b> poussière';
  const lbl=document.querySelectorAll(".hm-stats div");if(lbl[0])lbl[0].lastChild.textContent="cartouches";if(lbl[2])lbl[2].lastChild.textContent="boîtes prêtes";
  stageSync();

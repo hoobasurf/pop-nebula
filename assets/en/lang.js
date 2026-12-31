@@ -1,0 +1,3 @@
+/* langue : celle de l'appareil, ou celle que le joueur a choisie */
+(function(){var L="";try{var m=/[?&]lang=(fr|en)\b/.exec(location.search);if(m)localStorage.setItem("nbLang",m[1]);L=localStorage.getItem("nbLang")||""}catch(e){}if(!L)L=/^fr/i.test(navigator.language||"fr")?"fr":"en";window.NBL=L;window.nbLang=function(l){try{localStorage.setItem("nbLang",l)}catch(e){}location.reload()};
+if(L==="en"){var s=document.currentScript,b=s.src.replace(/lang\.js.*$/,""),v=(/\?.*$/.exec(s.src)||[""])[0],d=s.getAttribute("data-d")||"pop";document.documentElement.lang="en";document.write('<script src="'+b+d+'.js'+v+'"><\/script><script src="'+b+'en.js'+v+'"><\/script>')}})();

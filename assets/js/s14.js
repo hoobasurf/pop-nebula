@@ -19,6 +19,7 @@ frame:'<svg class="hb-ic" viewBox="0 0 64 64"><g '+D+'><rect x="6" y="8" width="
 crown:'<svg class="hb-ic" viewBox="0 0 64 64"><g '+D+'><path d="M8 46L4 16l16 14 12-20 12 20 16-14-4 30z" fill="#ffd35a"/><rect x="8" y="46" width="48" height="10" rx="2" fill="#ff4f8b"/><circle cx="32" cy="22" r="3" fill="#fff"/></g></svg>',
 gear:'<svg class="hb-ic" viewBox="0 0 64 64"><g '+D+'><circle cx="32" cy="32" r="18" fill="#d9d0e8"/><circle cx="32" cy="32" r="30" fill="none" stroke-dasharray="9 8"/><circle cx="32" cy="32" r="9" fill="#120726"/></g></svg>',
 scroll:'<svg class="hb-ic" viewBox="0 0 64 64"><g '+D+'><path d="M14 8h34a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#fff"/><path d="M22 20h22M22 28h22M22 36h14" fill="none"/><path d="M14 8a6 6 0 0 0-6 6c0 3 2 4 6 4" fill="#ffd35a"/></g></svg>',
+globe:'<svg class="hb-ic" viewBox="0 0 64 64"><g '+D+'><circle cx="32" cy="32" r="25" fill="#7fd0ff"/><path d="M7 32h50M32 7c-16 14-16 36 0 50M32 7c16 14 16 36 0 50M12 18h40M12 46h40" fill="none"/></g></svg>',
 scales:'<svg class="hb-ic" viewBox="0 0 64 64"><g '+D+'><path d="M32 6v48M20 56h24M10 18h44" fill="none"/><path d="M10 18l-6 18h16zM54 18l-6 18h16z" fill="#ffd35a"/><path d="M4 36a8 6 0 0 0 16 0zM44 36a8 6 0 0 0 16 0z" fill="#fff"/></g></svg>'
 };
 window.NBIC=IC;
@@ -80,10 +81,10 @@ build("trades","h-trades","ÉCHANGES","Amis, serveurs, marché",[
  [].forEach.call(v.children,function(e){var k="";
   if(e.id==="nbHero"||e.id==="nbAccount"||e.id==="nbAdmin")k="acc";
   else if(e.id==="nbCustom")k="cus";
-  else if(/Ambassadeur/.test(e.textContent)&&e.classList.contains("panel")&&!e.id)k="amb";
+  else if(/Ambassad/.test(e.textContent)&&e.classList.contains("panel")&&!e.id)k="amb";
   else if(e.classList.contains("nb-set"))k="set";
   else if(e.querySelector&&e.querySelector("#rarityRules"))k="rul";
-  else if(e.classList&&e.classList.contains("panel")&&/À propos/.test(e.textContent))k="rul";
+  else if(e.classList&&e.classList.contains("panel")&&/À propos|About/.test(e.textContent))k="rul";
   if(k)e.setAttribute("data-k",k)});
  function w(k,l){return function(){openWin("profile","[data-k="+k+"]",l,"p-"+k)}}
  window.nbRegles=w("rul","MON COMPTE");
@@ -96,7 +97,8 @@ build("trades","h-trades","ÉCHANGES","Amis, serveurs, marché",[
   {n:"AMBASSADEUR",ic:"crown",a:"#ffd35a",b:"#b8791a",f:w("amb","MON COMPTE")},
   {n:"RÉGLAGES",ic:"gear",a:"#8e8aa6",b:"#3b3560",f:w("set","MON COMPTE")},
   {n:"RÈGLES",ic:"scroll",a:"#ff9a3c",b:"#d9442b",f:w("rul","MON COMPTE")},
-  {n:"MENTIONS LÉGALES",ic:"scales",a:"#56b36a",b:"#1f7a6a",f:function(){window.nbLegal&&nbLegal(true)}}
+  {n:"MENTIONS LÉGALES",ic:"scales",a:"#56b36a",b:"#1f7a6a",f:function(){window.nbLegal&&nbLegal(true)}},
+  {n:window.NBL==="en"?"FRANÇAIS":"ENGLISH",ic:"globe",a:"#4a8dff",b:"#1c3fa8",f:function(){window.nbLang&&nbLang(window.NBL==="en"?"fr":"en")}}
  ],"profile");
 })();
 /* BOUTIQUE : bannière */
