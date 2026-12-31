@@ -11,6 +11,7 @@ const AV=[
 const d=document.createElement("div");d.id="hrPortes";
 d.innerHTML='<button type="button" class="pt av" id="ptAv"><i style="background-image:url('+I+'ciel.jpg)"></i><b>GRANDES<br>AVENTURES</b></button><button type="button" class="pt mi" id="ptMi"><i><img src="assets/carts/cart-015.svg" alt=""><img src="assets/carts/cart-012.svg" alt=""><img src="assets/carts/cart-001.svg" alt=""></i><b>MINI-JEUX</b><small>parties rapides</small></button>';
 ur.after(d);
+/* LA SALLE : la porte qui pulse */const sa=document.createElement("button");sa.type="button";sa.id="hrSalle";sa.innerHTML='<i></i><b>LA SALLE</b><small>Discute et joue avec les autres</small>';sa.onclick=()=>openSalon();d.before(sa);
 const p=document.createElement("div");p.id="nbAv";p.hidden=true;p.setAttribute("role","dialog");p.setAttribute("aria-label","Grandes aventures");document.body.appendChild(p);
 /* en quittant le jeu, on retrouve cette page */
 const R=v=>{try{v?sessionStorage.setItem("nbAvR",v):sessionStorage.removeItem("nbAvR")}catch(e){}};
@@ -54,6 +55,10 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!p.hidden)ferme()});
 const st=document.createElement("style");st.textContent=`
 @media(max-width:899px) and (orientation:portrait) and (max-height:690px){#nbHome2#nbHome2 .hr-fan{visibility:hidden}}
 #nbHome2#nbHome2 #hrUr,#nbHome2#nbHome2 .hr-row{display:none!important}
+@media(orientation:portrait){#nbHome2#nbHome2{grid-template-rows:auto auto minmax(0,1fr) auto auto auto!important;grid-template-areas:"top top" "title title" "fan fan" "sa sa" "ur ur" "c1 c2"!important}}@media(orientation:landscape){#nbHome2#nbHome2 #hrSalle{position:absolute;left:calc(50% - 660*var(--u));bottom:calc(200*var(--u));width:calc(330*var(--u));height:calc(118*var(--u))}#nbHome2#nbHome2 #hrSalle b{font-size:calc(50*var(--u));margin-top:calc(8*var(--u))}#nbHome2#nbHome2 #hrSalle small{font-size:max(11px,calc(14*var(--u)))}}@media(orientation:landscape) and (max-height:559px){#nbHome2#nbHome2 #hrSalle{left:12px;bottom:74px;width:calc(300*var(--u));height:calc(110*var(--u))}#nbHome2#nbHome2 #hrSalle small{display:none}#nbHome2#nbHome2 #hrSalle b{margin-top:calc(14*var(--u))}}
+#hrSalle{grid-area:sa;position:relative;overflow:hidden;z-index:8;height:calc(70*var(--u));padding:0;border:calc(4*var(--u)) solid var(--k);border-radius:calc(11*var(--u));background:#2a0f66;color:#fff;cursor:pointer;transform:skewX(-6deg);animation:hrSa 1.5s ease-in-out infinite;text-align:left;touch-action:manipulation}
+@keyframes hrSa{0%,100%{scale:1;box-shadow:calc(5*var(--u)) calc(5*var(--u)) 0 var(--k),0 0 0 0 #ff2f7a}50%{scale:1.025;box-shadow:calc(5*var(--u)) calc(5*var(--u)) 0 var(--k),0 0 calc(20*var(--u)) calc(6*var(--u)) #ff2f7a}}
+#hrSalle i{position:absolute;inset:0 -4%;transform:skewX(6deg);background:linear-gradient(90deg,#1a0a3ae6 4%,#1a0a3a80 46%,#1a0a3a00 78%),url(assets/salle.webp) center/cover}#hrSalle b,#hrSalle small{position:relative;display:block;transform:skewX(6deg) skewX(-7deg);margin-left:calc(16*var(--u));white-space:nowrap}#hrSalle b{font:400 calc(36*var(--u))/1 PopTitre,Impact,sans-serif;text-shadow:calc(2.5*var(--u)) calc(2.5*var(--u)) 0 #ff2f7a}#hrSalle small{margin-top:calc(3*var(--u));font:800 calc(12.5*var(--u))/1.1 system-ui,sans-serif;color:#ffcf3f}@media(prefers-reduced-motion:reduce){#hrSalle{animation:none}}
 #hrPortes{grid-area:ur;display:grid;grid-template-columns:1fr 1fr;gap:calc(16*var(--u));height:calc(130*var(--u));z-index:7;align-self:end}
 @media(max-width:899px) and (orientation:portrait){#nbHome2#nbHome2 .hr-hero{margin-bottom:calc(14*var(--u))}
 #nbHome2#nbHome2 .hr-fan img{width:calc(78*var(--u))!important;bottom:calc(186*var(--u))!important}#nbHome2#nbHome2 .hr-fan img.c{width:calc(98*var(--u))!important;bottom:calc(188*var(--u))!important}
@@ -88,9 +93,10 @@ document.head.appendChild(st);
 window.nbAventures=ouvre;try{if(sessionStorage.getItem("nbAvR")){R(0);if(!/boite=1/.test(location.search))ouvre()}}catch(e){}
 addEventListener("pageshow",e=>{if(e.persisted)R(0)});
 /* les jeux lisent ici les cartouches de ce joueur ; ?boite=1 : on vient d'un jeu pour ouvrir une boîte */
-const note=()=>{try{localStorage.setItem("nbOwn",JSON.stringify(AV.map(a=>a.id).filter(id=>state.inventory[id]>0)))}catch(e){}};note();setInterval(note,2500);addEventListener("pagehide",note);
+const note=()=>{try{localStorage.setItem("nbTous",JSON.stringify(Object.keys(state.inventory).filter(k=>state.inventory[k]>0).map(Number)));localStorage.setItem("nbOwn",JSON.stringify(AV.map(a=>a.id).filter(id=>state.inventory[id]>0)))}catch(e){}};note();setInterval(note,2500);addEventListener("pagehide",note);
 /* début gratuit terminé dans un jeu : le serveur note l'aventure, 1 chance sur 4 de trouver sa cartouche */
 let env=0;const envie=async()=>{if(env||!(window.NB&&NB.online&&NB.sb))return;let e=[];try{e=JSON.parse(localStorage.getItem("nbEnvie"))||[]}catch(x){}if(!e.length)return;env=1;
  try{const reste=[];for(const id of e){const r=await NB.sb.rpc("nebula_envie",{g:id});if(r.error)reste.push(id)}localStorage.setItem("nbEnvie",JSON.stringify(reste))}catch(x){}setTimeout(()=>env=0,15000)};setInterval(envie,1500);
+/* ?jouer=N : on vient d'une borne de la Salle */{const j=/[?&]jouer=(\d+)/.exec(location.search);if(j){try{history.replaceState(null,"",location.pathname)}catch(e){}setTimeout(()=>nbJoue(+j[1]),1900)}}
 if(/[?&]boite=1/.test(location.search)){try{history.replaceState(null,"",location.pathname)}catch(e){}setTimeout(()=>document.getElementById("hrCta").click(),1600)}
 })();
