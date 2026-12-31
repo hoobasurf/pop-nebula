@@ -5,9 +5,9 @@ const I="assets/aventures/",Q=id=>{try{return qty(id)>0}catch(e){return false}};
 const P=id=>{try{return state.inventory[id]>0}catch(e){return false}};
 /* debut : ce que tout le monde peut jouer ; suite : ce que la cartouche ouvre */
 const AV=[
- {id:28,n:"Quatre Ciels",i:"a_ciel.webp?v=1",p:"Lance du feu, de la glace, et change tes amis en poules !",t:["1 à 5 joueurs","3D"],debut:"LE 1ER CIEL EST GRATUIT"},
- {id:27,n:"Donjon Oublié",i:"a_donjon.webp?v=1",p:"58 salles, 6 gardiens, des pouvoirs à gagner. Tu iras jusqu’en bas ?",t:["Solo","Rétro"],debut:"LE 1ER DONJON EST GRATUIT"},
- {id:25,n:"Ultimate Race",i:"a_race.webp?v=1",p:"Vole le coffre dans une ville folle, ou fais la course dans l’espace.",t:["1 ou 2 joueurs","3 minutes"],debut:"7 JOURS POUR LA GAGNER"}];
+ {id:28,n:"Quatre Ciels",i:"a_ciel.webp?v=2",p:"Lance du feu, de la glace, et change tes amis en poules !",t:["1 à 5 joueurs","3D"],debut:"LE 1ER CIEL EST GRATUIT"},
+ {id:27,n:"Donjon Oublié",i:"a_donjon.webp?v=2",p:"58 salles, 6 gardiens, des pouvoirs à gagner. Tu iras jusqu’en bas ?",t:["Solo","Rétro"],debut:"LE 1ER DONJON EST GRATUIT"},
+ {id:25,n:"Ultimate Race",i:"a_race.webp?v=2",p:"Vole le coffre dans une ville folle, ou fais la course dans l’espace.",t:["1 ou 2 joueurs","3 minutes"],debut:"7 JOURS POUR LA GAGNER"}];
 const d=document.createElement("div");d.id="hrPortes";
 d.innerHTML='<button type="button" class="pt av" id="ptAv"><i style="background-image:url('+I+'ciel.jpg)"></i><b>GRANDES<br>AVENTURES</b></button><button type="button" class="pt mi" id="ptMi"><i><img src="assets/carts/cart-015.svg" alt=""><img src="assets/carts/cart-012.svg" alt=""><img src="assets/carts/cart-001.svg" alt=""></i><b>MINI-JEUX</b><small>parties rapides</small></button>';
 ur.after(d);
@@ -26,17 +26,29 @@ let vue="img",page="av";try{vue=localStorage.getItem("nbVue")==="cart"?"cart":"i
 const IC={img:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg>',cart:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>'};
 function liste(){
  if(page==="av")return AV.map(a=>({id:a.id,n:a.n,i:a.i,p:a.p,t:a.t.join(" · "),ok:P(a.id)&&!nbDefi(a.id),e:nbDefi(a.id)?"À GAGNER : ENCORE "+nbJ(nbDefi(a.id))+" · "+nbDefi(a.id).prog+"/"+nbDefi(a.id).but:P(a.id)?"✓ TU AS LA CARTOUCHE":a.debut,b:"JOUER"}));
- return games.filter(g=>MJ[g.id]).map(g=>{const ok=P(g.id),b=(window.NB_PREMIUM||{})[g.id];return{id:g.id,n:g.name,i:"a"+g.id+".webp?v=1",p:MJ[g.id],t:g.genre,ok,non:!ok,e:nbDefi(g.id)?"À GAGNER : ENCORE "+nbJ(nbDefi(g.id))+" · "+nbDefi(g.id).prog+"/"+nbDefi(g.id).but:ok?"":b?"BOUTIQUE · "+b.price+" ✦":"DANS LES BOÎTES",b:ok?"JOUER":b?"ESSAYER":"🎁 OUVRIR"}}).sort((a,b)=>b.ok-a.ok||a.id-b.id)}
+ return games.filter(g=>MJ[g.id]).map(g=>{const ok=P(g.id),b=(window.NB_PREMIUM||{})[g.id];return{id:g.id,n:g.name,i:"a"+g.id+".webp?v=2",p:MJ[g.id],t:g.genre,ok,non:!ok,e:nbDefi(g.id)?"À GAGNER : ENCORE "+nbJ(nbDefi(g.id))+" · "+nbDefi(g.id).prog+"/"+nbDefi(g.id).but:ok?"":b?"BOUTIQUE · "+b.price+" ✦":"DANS LES BOÎTES",b:ok?"JOUER":b?"ESSAYER":"🎁 OUVRIR"}}).sort((a,b)=>b.ok-a.ok||a.id-b.id)}
+/* les affiches bougent quand on les voit ; iPhone en économie d'énergie : vidéo refusée -> image animée */
+let bloq=0,obs=null;const FI={},calme=matchMedia("(prefers-reduced-motion:reduce)").matches,nom=b=>({25:"_race",27:"_donjon",28:"_ciel"})[b.dataset.id]||b.dataset.id;
+const arrete=b=>{const v=b.querySelector(".af-v");if(v){if(v.pause)v.pause();v.remove()}};
+function anime(b){
+ if(b.querySelector(".af-v"))return;const n=nom(b),im=b.querySelector("img");
+ const gif=()=>{arrete(b);const g=new Image;g.alt="";g.className="af-v va";g.src=I+"m"+n+"-a.webp?v=1";im.after(g)};
+ if(bloq)return gif();
+ const v=document.createElement("video");v.className="af-v";v.muted=v.defaultMuted=v.loop=v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");v.disableRemotePlayback=true;
+ const non=()=>{if(v.isConnected&&!document.hidden){bloq=1;gif()}};
+ v.addEventListener("timeupdate",()=>{if(v.currentTime>.1)v.classList.add("va")});v.addEventListener("pause",non);im.after(v);
+ (FI[n]=FI[n]||fetch(I+"m"+n+".mp4?v=1").then(r=>r.ok?r.blob():Promise.reject()).then(x=>URL.createObjectURL(x.type==="video/mp4"?x:new Blob([x],{type:"video/mp4"})))).then(u=>{if(!v.isConnected)return;v.src=u;const q=v.play();if(q&&q.catch)q.catch(e=>{if(e&&e.name==="NotAllowedError")non()})}).catch(()=>{delete FI[n]})}
+function bouge(){if(obs)obs.disconnect();obs=null;if(calme||!window.IntersectionObserver)return;obs=new IntersectionObserver(E=>E.forEach(e=>e.isIntersecting?anime(e.target):arrete(e.target)),{root:p,threshold:.2});p.querySelectorAll(".af").forEach(b=>obs.observe(b))}
 function dessine(){
  const L=liste(),n=L.filter(a=>a.ok).length,autre=vue==="img"?"cart":"img";
  p.setAttribute("aria-label",page==="av"?"Grandes aventures":"Mini-jeux");
  p.innerHTML='<div class="av-h"><button type="button" class="av-x" aria-label="Retour">‹</button><h2'+(page==="av"?' class="lg"':"")+'>'+(page==="av"?"GRANDES AVENTURES":"MINI-JEUX")+'</h2>'+(page==="mi"?'<span class="av-n">'+n+' / '+L.length+'</span>':'')+'<button type="button" class="av-v" aria-label="'+(autre==="cart"?"Afficher les cartouches":"Afficher les images des jeux")+'" title="'+(autre==="cart"?"Voir les cartouches":"Voir les images")+'">'+IC[autre]+'</button></div>'+
  (vue==="img"?'<div class="av-l">'+L.map(a=>'<button type="button" class="af'+(a.non?" non":"")+'" data-id="'+a.id+'" aria-label="'+a.n+", "+a.b+'"><img src="'+I+a.i+'" alt="" loading="lazy"><span class="af-t"><b>'+a.n+'</b><small>'+a.p+'</small></span>'+(a.e?'<em class="'+(a.ok?"ok":"")+'">'+a.e+'</em>':'')+'<i class="'+(a.non?"gr":"")+'">'+a.b+'</i></button>').join("")+'</div>'
  :'<div class="av-c">'+L.map(a=>'<button type="button" data-id="'+a.id+'" class="'+(a.non?"non":"")+'"><img src="'+cartUrl(a.id,isGold(a.id))+'" alt="" loading="lazy"><b>'+a.n+'</b><small>'+(a.non?a.e:a.ok?"JOUER":"DÉBUT GRATUIT")+'</small></button>').join("")+'</div>');
- p.querySelector(".av-x").onclick=ferme;p.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>joue(+b.dataset.id));
+ bouge();p.querySelector(".av-x").onclick=ferme;p.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>joue(+b.dataset.id));
  p.querySelector(".av-v").onclick=()=>{vue=autre;try{localStorage.setItem("nbVue",vue)}catch(e){}dessine();p.scrollTop=0;p.querySelector(".av-v").focus({preventScroll:true})}}
 function ouvre(q){page=q==="mi"?"mi":"av";dessine();p.hidden=false;p.scrollTop=0}
-function ferme(){p.hidden=true;R(0)}
+function ferme(){if(obs)obs.disconnect();p.querySelectorAll(".af").forEach(arrete);p.hidden=true;R(0)}
 document.getElementById("ptAv").onclick=()=>ouvre("av");document.getElementById("ptMi").onclick=()=>ouvre("mi");
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!p.hidden)ferme()});
 const st=document.createElement("style");st.textContent=`
@@ -62,8 +74,8 @@ const st=document.createElement("style");st.textContent=`
 #nbAv .av-x{width:46px;height:44px;flex:none;border:0;background:#ffcf3f;color:#201000;font:900 27px/1 system-ui;cursor:pointer;transform:skewX(-10deg);box-shadow:3px 3px 0 #ff2f7a}
 #nbAv .av-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:0 2px;max-width:1500px;margin:auto}
 #nbAv .af{all:unset;box-sizing:border-box;position:relative;display:block;height:clamp(225px,63vw,280px);overflow:hidden;margin:-5px 0;clip-path:polygon(0 22px,100% 0,100% calc(100% - 22px),0 100%);cursor:pointer;background:#160a2c;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#nbAv .af img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;transition:transform .35s}#nbAv .af:hover img,#nbAv .af:focus-visible img{transform:scale(1.06)}#nbAv .af:active img{filter:brightness(1.25)}
-#nbAv .af[data-id="28"] img{object-position:50% 100%;transform:scale(1.14);transform-origin:50% 100%}#nbAv .af:after{content:"";position:absolute;inset:0;background:linear-gradient(#07020f00 38%,#07020fd9 92%)}
+#nbAv .af .af-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;opacity:0;pointer-events:none}#nbAv .af .af-v.va{opacity:1}#nbAv .af img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;transition:transform .35s}#nbAv .af:hover img,#nbAv .af:focus-visible img{transform:scale(1.06)}#nbAv .af:active img{filter:brightness(1.25)}
+#nbAv .af:after{content:"";position:absolute;inset:0;background:linear-gradient(#07020f00 38%,#07020fd9 92%)}
 #nbAv .af-t{position:absolute;z-index:2;left:14px;right:122px;bottom:27px;transform:skewX(-7deg);transform-origin:0 100%}
 #nbAv .af b{display:block;font:400 clamp(35px,10.4vw,50px)/.92 PopTitre,Impact,sans-serif;color:#fff;text-transform:uppercase;text-shadow:0 0 6px #000,3px 3px 0 #000}#nbAv .af small{display:inline-block;margin-top:7px;padding:4px 9px;background:#000c;font:800 14px/1.25 system-ui;color:#fff;text-wrap:balance}
 #nbAv .af i{position:absolute;z-index:3;right:14px;bottom:36px;padding:13px 15px;background:#ffcf3f;color:#201000;font:400 21px/1 PopTitre,Impact,sans-serif;font-style:normal;transform:skewX(-10deg);box-shadow:3px 3px 0 #ff2f7a;white-space:nowrap}#nbAv .af i.gr{background:#fff;font-size:17px;padding:13px 11px}
