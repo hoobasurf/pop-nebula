@@ -33,6 +33,7 @@
 <div id="fond">Ton appareil n’affiche pas la salle en 3D, mais tu peux discuter ici.</div>
 <div id="load">LA SALLE<br>OUVRE…</div>
 <script>
+window.addEventListener("error",function(e){var l=document.getElementById("load");if(l&&l.style.display!=="none"&&e.message)l.innerHTML="Impossible d’ouvrir la salle.<br><small style='font:700 14px system-ui;display:block;margin-top:14px'></small>",l.querySelector("small").textContent=String(e.message).slice(0,160)+" "+(e.lineno||"")+":"+(e.colno||"")});
 window.NB_CLE="sb_publishable_a25dHJnDL1KMOSbGMkUGwg_Av3WijQ3";
 /* libère l'image 3D quand on part (évite un plantage au retour sur Safari) */
 (function(){var c=[],g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t){var x=g.apply(this,arguments);if(x&&/webgl/i.test(t||"")&&c.indexOf(x)<0)c.push(x);return x};
