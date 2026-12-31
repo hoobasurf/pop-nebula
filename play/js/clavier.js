@@ -15,7 +15,7 @@ const fb=document.createElement("button");fb.type="button";fb.id="pcF";fb.textCo
 const full=()=>{try{const p=H.requestFullscreen&&H.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};let once=false;
 if(!H.requestFullscreen)fb.style.display="none";
 fb.onclick=()=>{fb.blur();if(document.fullscreenElement)document.exitFullscreen();else full()};
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#dK,#dC,#dJ,#dS");if(b){b.blur();if(!once){once=true;if(!document.fullscreenElement)full()}}},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#dK,#dC,#dJ,#dS,#mE,#pgV .pz button");if(b){b.blur();if(!once){once=true;if(!document.fullscreenElement)full()}}},true);
 /* rappel des touches dans le menu */
 const sm=window.showMenu,keys=()=>{const d=q("#dlOv #dK");if(!d||q("#pcK"))return;const k=document.createElement("div");k.id="pcK";k.innerHTML="<span><b>A</b><b>D</b>or<b style='margin-left:4px'>←</b><b>→</b>steer</span><span><b>S</b>brake</span><span><b>SPACE</b>nitro</span><span><b>F</b>power</span><span><b>C</b>vehicle</span><span><b>T</b>radio</span>";q("#dlOv .snR").appendChild(k)};window.showMenu=function(){sm.apply(this,arguments);keys()};keys();setInterval(()=>{if(menu())keys()},400);
 /* textes dessinés dans le jeu : noms des vraies touches */

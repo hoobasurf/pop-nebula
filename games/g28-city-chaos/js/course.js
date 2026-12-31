@@ -153,8 +153,9 @@ const lien=()=>{if(!sal)return;sal.lien=1;const u=location.origin+location.pathn
 const solo=()=>{carteOff();prepare(()=>lance([],1+Math.random()*50))};
 const appelle=()=>{const c=String(100000+Math.random()*899999|0);ecoute();salon(c,true).then(()=>{sal.t0=Date.now();const a=()=>{if(sal&&sal.c===c&&!sal.top&&!sal.l.length&&hall)hall.send({t:"appel",i:moi.id,n:moi.n,c})};setTimeout(a,500);const k=setInterval(()=>{if(!sal||sal.c!==c||sal.top)clearInterval(k);else a()},8000);etat()}).catch(()=>{sal=null;carte("PAS DE CONNEXION","Réessaie dans un moment.",[["OK",carteOff]])});mise()};
 const rejoint=c=>{carte("CONNEXION…","On rejoint la course.",[["QUITTER",quitter,1]]);salon(c,false).catch(()=>carte("PAS DE CONNEXION","Réessaie dans un moment.",[["OK",quitter]]));setTimeout(()=>{if(sal&&!sal.hote&&!sal.vu&&!R)carte("TROP TARD !","La course n’existe plus.",[["OK",quitter]])},14000);mise()};
+o.part=prepare;
 /* le choix : seul, ou appeler quelqu'un */
-const choix=o.choix=()=>PAGE.ouvre({t:"LA COURSE",s:"Route de verre, loopings, vrilles, missiles",c:[{i:"course",t:"SEUL",s:"Contre 5 pilotes",e:"1er : 60 ✦",f:solo},{i:"defi",t:"CONTRE UN JOUEUR",s:"Il reçoit ton appel, il accepte ou refuse",e:"1er : 60 ✦",f:appelle}]});
+const choix=o.choix=()=>PAGE.ouvre({t:"LA COURSE",s:"Route de verre, loopings, vrilles, missiles",c:[{v:"course",t:"SEUL",s:"Contre 5 pilotes",e:"1er : 60 ✦",f:solo},{v:"defi",t:"CONTRE UN JOUEUR",s:"Il reçoit ton appel, il accepte ou refuse",e:"1er : 60 ✦",f:appelle}]});
 setTimeout(ecoute,3500);
 const ap=(new URLSearchParams(location.search).get("appel")||"").replace(/\D/g,"").slice(0,6);if(ap)setTimeout(()=>carte("🏁 UN AMI T’ATTEND !","Il t’invite à une course dans l’espace.",[["ACCEPTER",()=>rejoint(ap)],["REFUSER",carteOff,1]]),1500);
 o.etat=()=>({rang,R,P,sal,moi,S,TR,PADS,rep,L:LONG});o.solo=solo;o.appelle=appelle;return o})();
