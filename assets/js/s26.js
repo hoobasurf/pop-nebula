@@ -36,7 +36,7 @@ function anime(b){
  if(bloq)return gif();
  const v=document.createElement("video");v.className="af-v";v.muted=v.defaultMuted=v.loop=v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");v.disableRemotePlayback=true;
  const non=()=>{if(v.isConnected&&!document.hidden){bloq=1;gif()}};
- v.addEventListener("timeupdate",()=>{if(v.currentTime>.1)v.classList.add("va")});v.addEventListener("pause",non);im.after(v);
+ v.addEventListener("timeupdate",()=>{if(v.currentTime>.1)v.classList.add("va")});let nP=0;v.addEventListener("pause",()=>{if(!v.isConnected||document.hidden||!v.src)return;if(nP++<2)v.play().catch(non);else gif()});im.after(v);
  (FI[n]=FI[n]||fetch(I+"m"+n+".mp4?v=1").then(r=>r.ok?r.blob():Promise.reject()).then(x=>URL.createObjectURL(x.type==="video/mp4"?x:new Blob([x],{type:"video/mp4"})))).then(u=>{if(!v.isConnected)return;v.src=u;const q=v.play();if(q&&q.catch)q.catch(e=>{if(e&&e.name==="NotAllowedError")non()})}).catch(()=>{delete FI[n]})}
 function bouge(){if(obs)obs.disconnect();obs=null;if(calme||!window.IntersectionObserver)return;obs=new IntersectionObserver(E=>E.forEach(e=>e.isIntersecting?anime(e.target):arrete(e.target)),{root:p,threshold:.2});p.querySelectorAll(".af").forEach(b=>obs.observe(b))}
 function dessine(){
