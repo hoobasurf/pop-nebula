@@ -24,7 +24,7 @@ function render(){
    h+='<button type="button" class="cp-t'+(a(i)?"":" off")+'" data-id="'+i+'" aria-label="'+nom+(a(i)?"":", pas encore trouvée")+'"><span><img src="assets/carts/cart-'+pad(i)+'.svg" alt="" loading="lazy">'+(i===25&&tr?'<b>'+tr.txt+'</b>':DF(i)?'<b class="df">À GAGNER</b><u>'+DF(i).prog+'/'+DF(i).but+' · '+DF(i).j+' J</u>':"")+'</span><small>'+nom+'</small></button>'});h+='</div></section>'});
  h+='<button type="button" class="cp-more" id="cpMore">DÉTAILS &amp; FORGE</button>';
  g.innerHTML=h;
- document.getElementById("cpCount").textContent=Object.keys(own).length+"/"+N;
+ document.getElementById("cpCount").textContent=Object.keys(own).length;
  g.querySelectorAll("[data-id]").forEach(function(b){b.onclick=function(){var id=+b.dataset.id;if(window.nbOpenItem)nbOpenItem("cart",id,own[id]?{view:1}:undefined)}});
  document.getElementById("cpMore").onclick=function(){document.body.classList.add("nb-det");window.scrollTo(0,0)};
 }

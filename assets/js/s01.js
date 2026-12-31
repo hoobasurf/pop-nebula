@@ -620,7 +620,7 @@ document.querySelectorAll(".art-hotspot[data-go]").forEach(b=>b.addEventListener
 const boxHotspot=document.querySelector(".art-box");
 if(boxHotspot) boxHotspot.addEventListener("click",ev=>{ev.preventDefault();openPack()});
 function updateUI(){
- if($("catalogCount"))$("catalogCount").textContent=games.length+" jeux";
+ if($("catalogCount"))$("catalogCount").textContent="Plus de 20 jeux";
  const remaining=TEST_UNLIMITED_BOXES?5:Math.max(0,Number(state.packs)||0);
  if($("boxesCount"))$("boxesCount").textContent=TEST_UNLIMITED_BOXES?"5 boîtes · TEST ∞":remaining+" boîtes restantes";
  if($("boxesRemaining"))$("boxesRemaining").textContent=TEST_UNLIMITED_BOXES?"5 boîtes affichées · ouvertures illimitées en mode test":remaining?`${remaining} boîtes disponibles · 1 cartouche par boîte`:"Plus aucune boîte disponible";
@@ -670,7 +670,7 @@ function renderShop(){
  const list=games.filter(g=>(!q||(g.name+" "+g.genre+" "+g.desc).toLowerCase().includes(q))&&(!family||g.family===family));
  const shown=list.slice(0,shopPage*40);
  if($("shopGrid"))$("shopGrid").innerHTML=shown.map(g=>cardHTML(g,false)).join("");
- if($("shopCount"))$("shopCount").textContent=`${shown.length} / ${list.length} jeux affichés · ${games.length} cartouches au catalogue`;
+ if($("shopCount"))$("shopCount").textContent=`${shown.length} / ${list.length} jeux affichés`;
  if($("shopMore"))$("shopMore").style.display=shown.length<list.length?"block":"none";
 }
 function renderTrades(){renderDock();$("tradeList").innerHTML=state.trades.length?state.trades.map(t=>`<div class="itemline"><div><b>${t.offer}</b><div class="smalltxt">contre ${t.want}</div></div><span class="tag">À PROPOSER</span></div>`).join(""):"Aucune proposition pour le moment."}

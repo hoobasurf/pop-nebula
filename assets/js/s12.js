@@ -7,7 +7,7 @@ function upd(){
  var S=stat(),p=S&&S.player;
  var total=window.NB_GAMES?Object.keys(window.NB_GAMES).length:23;
  var own=0;if(S&&S.carts){var u={};S.carts.forEach(function(c){u[c.game_id]=1});own=Object.keys(u).length}
- var st=$("hrStat");if(st)st.textContent="✦ "+(p?p.star_dust:0)+" · "+own+"/"+total;
+ var st=$("hrStat");if(st)st.textContent="✦ "+(p?p.star_dust:0)+" · "+own+(own>1?" jeux":" jeu");
  var cta=$("hrCta"),bd=$("hrBadge");if(!cta)return;
  var n=p?p.cart_stock:1;
  if(n>0){cta.classList.remove("wait");$("hrCtaT").textContent="OUVRIR";$("hrCtaS").textContent="BOÎTE CARTOUCHES";bd.style.display="";bd.textContent=n+(n>1?" PRÊTES":" PRÊTE")}
