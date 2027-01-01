@@ -2,7 +2,7 @@
 (function(){var o=null,f,idj=0;
 /* ces jeux ont déjà leurs propres commandes en plein écran */var SEUL={21:1,22:1,23:1,26:1};
 function envoie(m){if(!f||!f.contentWindow)return;try{var w=f.contentWindow;w.PNM&&w.PNM.ensure&&w.PNM.ensure()}catch(e){}try{f.contentWindow.postMessage(m,"*")}catch(e){}}
-function ferme(){if(!o)return;var x=o;o=null;try{activeGame=null}catch(e){}try{f.contentWindow.postMessage({t:"visible",v:false},"*")}catch(e){}f.src="about:blank";x.style.opacity=0;setTimeout(function(){x.remove()},220);var S=window.__salle;if(S&&S.reprend)S.reprend();else openSalon()}
+function ferme(){if(!o)return;var x=o;o=null;try{activeGame=null}catch(e){}try{f.contentWindow.postMessage({t:"visible",v:false},"*")}catch(e){}f.src="about:blank";x.style.opacity=0;setTimeout(function(){x.remove()},220);var S=window.__salle;if(S&&S.reprend)S.reprend();else openSalon(1)}
 /* l'image remplit toute la largeur : les jeux en 3D montrent plus de décor, les autres gardent leurs bords avec la couleur du jeu */
 function large(w){try{var d=w.document,s=d.createElement("script");s.textContent="("+function(){var D=document,cadre=D.querySelector(".wrap");if(!cadre)return;var st=D.createElement("style");st.textContent=".console-mode .wrap{background:#07020f}#nbAmb{position:absolute;inset:-8%;width:116%;height:116%;filter:blur(26px) saturate(1.3) brightness(.72);z-index:0;object-fit:fill!important}.console-mode .wrap>canvas:not(#nbAmb){z-index:1}#cv{position:relative;z-index:2!important}.hud,.ov{z-index:5}#pnhB{left:64px!important;top:66px!important;bottom:auto!important}";D.head.appendChild(st);
 var A=D.createElement("canvas");A.id="nbAmb";A.width=48;A.height=22;cadre.insertBefore(A,cadre.firstChild);var x=A.getContext("2d"),n=0,k=1;
