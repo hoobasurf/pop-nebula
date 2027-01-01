@@ -1,7 +1,7 @@
 /* outils de dessin : aplats façon affiche, trait noir, fusion des modèles */
 import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 export const NOIR=0x0a0316;
-const L=new GLTFLoader(),mem={};export const charge=p=>mem[p]||(mem[p]=L.loadAsync(p));
+const L=new GLTFLoader(),mem={};export const charge=p=>mem[p]||(mem[p]=(window.__pre&&window.__pre[p]?window.__pre[p].then(b=>b?L.parseAsync(b,p.slice(0,p.lastIndexOf('/')+1)):L.loadAsync(p)):L.loadAsync(p)));
 const g=new T.DataTexture(new Uint8Array([88,150,214,255]),4,1,T.RedFormat);g.minFilter=g.magFilter=T.NearestFilter;g.needsUpdate=true;
 export const toon=(o)=>new T.MeshToonMaterial({gradientMap:g,...o});
 export const plat=(c,o)=>new T.MeshBasicMaterial({color:c,toneMapped:false,...o});

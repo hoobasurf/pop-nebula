@@ -1,2 +1,11 @@
 /games/common/cityx/*
   Cache-Control: public, max-age=604800
+
+/games/common/kk/*
+  Cache-Control: public, max-age=604800
+/salon/m/*
+  Cache-Control: public, max-age=604800
+/salon/salle.js
+  Cache-Control: public, max-age=604800
+/salon/ouvre-*
+  Cache-Control: public, max-age=604800

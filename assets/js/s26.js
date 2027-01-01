@@ -5,13 +5,14 @@ const I="assets/aventures/",Q=id=>{try{return qty(id)>0}catch(e){return false}};
 const P=id=>{try{return state.inventory[id]>0}catch(e){return false}};
 /* debut : ce que tout le monde peut jouer ; suite : ce que la cartouche ouvre */
 const AV=[
+ {id:29,n:"Le Dernier Trône",i:"a_trone.webp?v=1",p:"5 mondes, 5 rois à battre et 20 aventures pour réunir le trône.",t:["Avec les autres joueurs","3D"],debut:"LE 1ER MONDE EST GRATUIT"},
  {id:28,n:"Quatre Ciels",i:"a_ciel.webp?v=2",p:"Lance du feu, de la glace, et change tes amis en poules !",t:["1 à 5 joueurs","3D"],debut:"LE 1ER CIEL EST GRATUIT"},
  {id:27,n:"Donjon Oublié",i:"a_donjon.webp?v=2",p:"58 salles, 6 gardiens, des pouvoirs à gagner. Tu iras jusqu’en bas ?",t:["Solo","Rétro"],debut:"LE 1ER DONJON EST GRATUIT"},
  {id:25,n:"Ultimate Race",i:"a_race.webp?v=2",p:"Vole le coffre dans une ville folle, ou fais la course dans l’espace.",t:["1 ou 2 joueurs","3 minutes"],debut:"7 JOURS POUR LA GAGNER"}];
 const d=document.createElement("div");d.id="hrPortes";
 d.innerHTML='<button type="button" class="pt av" id="ptAv"><i style="background-image:url('+I+'ciel.jpg)"></i><b>GRANDES<br>AVENTURES</b></button><button type="button" class="pt mi" id="ptMi"><i><img src="assets/carts/cart-015.svg" alt=""><img src="assets/carts/cart-012.svg" alt=""><img src="assets/carts/cart-001.svg" alt=""></i><b>MINI-JEUX</b><small>parties rapides</small></button>';
 ur.after(d);
-/* LA SALLE : la porte qui pulse */const sa=document.createElement("button");sa.type="button";sa.id="hrSalle";sa.innerHTML='<i></i><b>LA SALLE</b><small>Discute et joue avec les autres</small>';sa.onclick=()=>openSalon();d.before(sa);
+/* LA SALLE : la porte qui pulse */const sa=document.createElement("button");sa.type="button";sa.id="hrSalle";sa.innerHTML='<i></i><b>LA SALLE</b><small>Discute et joue avec les autres</small>';sa.onclick=()=>openSalon();/* la Salle se prépare avant qu'on la touche */setTimeout(()=>{if(document.hidden||navigator.connection&&navigator.connection.saveData)return;const b='salon/';['salle.js?v=6','ouvre-fond.webp','ouvre-heros.webp','m/affiches.webp?v=2','m/borne.glb','m/g_General.glb','m/g_MovementBasic.glb','m/g_Simulation.glb','m/basket.glb','m/capsules.glb','m/gerant.glb','m/palmier.glb'].reduce((p,f)=>p.then(()=>document.hidden?0:fetch(b+f,{priority:'low'}).then(r=>r.blob()).catch(()=>{})),Promise.resolve())},7000);d.before(sa);
 const p=document.createElement("div");p.id="nbAv";p.hidden=true;p.setAttribute("role","dialog");p.setAttribute("aria-label","Grandes aventures");document.body.appendChild(p);
 /* en quittant le jeu, on retrouve cette page */
 const R=v=>{try{v?sessionStorage.setItem("nbAvR",v):sessionStorage.removeItem("nbAvR")}catch(e){}};
@@ -29,7 +30,7 @@ function liste(){
  if(page==="av")return AV.map(a=>({id:a.id,n:a.n,i:a.i,p:a.p,t:a.t.join(" · "),ok:P(a.id)&&!nbDefi(a.id),e:nbDefi(a.id)?"À GAGNER : ENCORE "+nbJ(nbDefi(a.id))+" · "+nbDefi(a.id).prog+"/"+nbDefi(a.id).but:P(a.id)?"✓ TU AS LA CARTOUCHE":a.debut,b:"JOUER"}));
  return games.filter(g=>MJ[g.id]).map(g=>{const ok=P(g.id),b=(window.NB_PREMIUM||{})[g.id];return{id:g.id,n:g.name,i:"a"+g.id+".webp?v=2",p:MJ[g.id],t:g.genre,ok,non:!ok,e:nbDefi(g.id)?"À GAGNER : ENCORE "+nbJ(nbDefi(g.id))+" · "+nbDefi(g.id).prog+"/"+nbDefi(g.id).but:ok?"":b?"BOUTIQUE · "+b.price+" ✦":"DANS LES BOÎTES",b:ok?"JOUER":b?"ESSAYER":"🎁 OUVRIR"}}).sort((a,b)=>b.ok-a.ok||a.id-b.id)}
 /* les affiches bougent quand on les voit ; iPhone en économie d'énergie : vidéo refusée -> image animée */
-let bloq=0,obs=null;const FI={},calme=matchMedia("(prefers-reduced-motion:reduce)").matches,nom=b=>({25:"_race",27:"_donjon",28:"_ciel"})[b.dataset.id]||b.dataset.id;
+let bloq=0,obs=null;const FI={},calme=matchMedia("(prefers-reduced-motion:reduce)").matches,nom=b=>({25:"_race",27:"_donjon",28:"_ciel",29:"_trone"})[b.dataset.id]||b.dataset.id;
 const arrete=b=>{const v=b.querySelector(".af-v");if(v){if(v.pause)v.pause();v.remove()}};
 function anime(b){
  if(b.querySelector(".af-v"))return;const n=nom(b),im=b.querySelector("img");
@@ -97,6 +98,6 @@ const note=()=>{try{localStorage.setItem("nbTous",JSON.stringify(Object.keys(sta
 /* début gratuit terminé dans un jeu : le serveur note l'aventure, 1 chance sur 4 de trouver sa cartouche */
 let env=0;const envie=async()=>{if(env||!(window.NB&&NB.online&&NB.sb))return;let e=[];try{e=JSON.parse(localStorage.getItem("nbEnvie"))||[]}catch(x){}if(!e.length)return;env=1;
  try{const reste=[];for(const id of e){const r=await NB.sb.rpc("nebula_envie",{g:id});if(r.error)reste.push(id)}localStorage.setItem("nbEnvie",JSON.stringify(reste))}catch(x){}setTimeout(()=>env=0,15000)};setInterval(envie,1500);
-/* ?jouer=N : on vient d'une borne de la Salle */{const j=/[?&]jouer=(\d+)/.exec(location.search);if(j){try{history.replaceState(null,"",location.pathname)}catch(e){}setTimeout(()=>nbJoue(+j[1]),1900)}}
+/* ?jouer=N : on vient d'une borne de la Salle */{const j=/[?&]jouer=(\d+)/.exec(location.search);if(j){try{history.replaceState(null,"",location.pathname)}catch(e){}const t0=Date.now(),go=()=>{if(Date.now()-t0<4500&&!(window.NB&&NB.loadedAt)||!window.nbJoue){setTimeout(go,80);return}setTimeout(()=>{nbJoue(+j[1]);setTimeout(()=>window.Voile&&Voile.fin(),350)},120)};go()}}
 if(/[?&]boite=1/.test(location.search)){try{history.replaceState(null,"",location.pathname)}catch(e){}setTimeout(()=>document.getElementById("hrCta").click(),1600)}
 })();

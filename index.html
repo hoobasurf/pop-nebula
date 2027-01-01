@@ -3,7 +3,7 @@
 <head><style id="bg0">html,body{background:#120833}</style><meta name="color-scheme" content="only light"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style id="cslight">:root{color-scheme:only light}</style><meta name="google" content="notranslate"><style id="nosel">*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}canvas,img{-webkit-user-drag:none}</style><script>(function(){var ok=function(t){return t&&t.closest&&t.closest("input,textarea,[contenteditable]")};["selectstart","contextmenu","dragstart","copy","cut"].forEach(function(e){document.addEventListener(e,function(ev){if(!ok(ev.target))ev.preventDefault()},true)});document.addEventListener("gesturestart",function(e){e.preventDefault()},true)})()</script>
 <meta charset="utf-8"><script src="assets/en/lang.js?v=6"></script><meta name="foundplay-verify" content="foundplay-verify-1a438482685b3ec1"><script src="games/common/silence.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest"><meta name="nb-build" content="1798804978">
+<link rel="manifest" href="manifest.webmanifest"><meta name="nb-build" content="1798808173">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -514,8 +514,8 @@ body:not(.home-active) .view{overflow:visible}
 #nbHome2#nbHome2 .hr-cta .hr-tx small{white-space:nowrap}
 </style>
 </head>
-<body class="home-active">
-<div id="nbSplash"><img src="assets/icons/apple-touch-icon.png" alt=""><b>POP NEBULA</b><i></i></div><script id="splash-js">(function(){var t=Date.now(),s=document.getElementById("nbSplash");function off(){var w=Math.max(0,2400-(Date.now()-t));setTimeout(function(){s.classList.add("off");setTimeout(function(){s.remove()},600)},w)}if(document.readyState==="complete")off();else addEventListener("load",off);setTimeout(off,4000)})();</script>
+<body class="home-active"><script>(function(){var j=/[?&]jouer=(\d+)/.exec(location.search);if(!j)return;var n="";try{n=sessionStorage.getItem("voile")||""}catch(e){}document.write('<script src="assets/js/voile.js?v=1"><\/script>');document.write("<script>Voile("+ +j[1]+","+JSON.stringify(n).replace(/</g,"")+")<\/script>")})()</script>
+<div id="nbSplash"><img src="assets/icons/apple-touch-icon.png" alt=""><b>POP NEBULA</b><i></i></div><script id="splash-js">(function(){var t=Date.now(),s=document.getElementById("nbSplash");if(document.getElementById("voile")){s.remove();return}function off(){var w=Math.max(0,800-(Date.now()-t));setTimeout(function(){s.classList.add("off");setTimeout(function(){s.remove()},600)},w)}if(document.readyState==="complete")off();else addEventListener("load",off);setTimeout(off,4000)})();</script>
 
 <div id="app">
 <header>
@@ -709,9 +709,9 @@ body:not(.home-active) .view{overflow:visible}
  <div id="featured"></div><span id="profileOwned"></span><span id="profilePops"></span><input id="playerName">
 </div>
 
-<script defer src="assets/js/s01.js?v=s312"></script>
+<script defer src="assets/js/s01.js?v=s320"></script>
 <div id="nbReveal" class="nb-reveal" role="dialog" aria-label="Ouverture de boîte stickers"></div>
-<script defer src="assets/js/s02.js?v=s317"></script>
+<script defer src="assets/js/s02.js?v=s320"></script>
 
 <script defer src="assets/js/s03.js?v=s304"></script>
 <button id="nbBackX" type="button" aria-label="Retour" onclick="nbBack()">‹ RETOUR</button>
@@ -918,7 +918,7 @@ body.nb-det #nbDetBack{display:block}
 @media(min-width:561px){#nbColP{left:50%;right:auto;width:min(560px,100%);transform:translateX(-50%)}}
 </style>
 <button id="nbDetBack" type="button">← COLLECTION</button>
-<script defer src="assets/js/s13.js?v=s311"></script>
+<script defer src="assets/js/s13.js?v=s320"></script>
 <style id="nbHubCss">
 .view[data-hub]:not(.nb-w)>*:not(.hub){display:none!important}
 .hub{position:fixed;inset:0;z-index:60;overflow:hidden;font-family:Impact,"Arial Black",system-ui,sans-serif;color:#fff;background:var(--s1)}
@@ -1199,7 +1199,7 @@ html body #console .pc-close{background:#ffd35a!important;color:#120726!importan
 }
 </style>
 <script defer src="assets/js/s20.js?v=av1"></script>
-<script defer src="assets/js/s26.js?v=s317"></script>
+<script defer src="assets/js/s26.js?v=s320"></script>
 <style id="nbC3Thin">
 .nb3m.c3m .nb3-s{backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
 </style>
@@ -1450,11 +1450,11 @@ addEventListener("blur",function(){for(var c in on)if(on[c]){on[c]=0;post({t:"di
 #console #pcStage.pc-big.d25 .pc-hot,#console #pcStage.pc-big.d25 .pc-stick,#console #pcStage.pc-big.d25 #pcStick,#console #pcStage.pc-big.d25 .pc-mode{display:none!important}
 #console #pcGame.demi.d25{width:75.3%;height:94.8%;transform:scale(.62)}
 #console .pc-stage.pc-big #pcGame.demi{transform:none!important}
-#pcChoix{position:fixed;inset:0;z-index:100000;background:rgba(10,4,30,.82);display:flex;align-items:center;justify-content:center;padding:12px}
-#pcChoix .cx{width:min(380px,100%);max-height:100%;overflow:auto;background:#1a0e34;border:3px solid #ffd978;border-radius:22px;padding:16px;color:#fff;text-align:center;font-family:system-ui,sans-serif;display:grid;gap:9px}
-#pcChoix h2{margin:0;color:#ffd978;font-size:21px}#pcChoix p{margin:0 0 2px;font-size:15px}
-#pcChoix button{border:0;border-radius:15px;min-height:52px;padding:9px 12px;font:900 17px/1.2 system-ui,sans-serif;cursor:pointer;color:#2a1458;background:#ffd978}
-#pcChoix button small{display:block;font:600 13px system-ui;margin-top:2px}#pcChoix .cx-p{background:#7a3ff0;color:#fff}#pcChoix .cx-x{background:none;color:#d7c1ff;min-height:44px;font-size:15px}
+#pcChoix{position:fixed;inset:0;z-index:100000;background:rgba(7,2,15,.86);display:flex;align-items:center;justify-content:center;padding:16px}
+#pcChoix .cx{width:min(390px,100%);max-height:100%;overflow:auto;background:#1a0a3a linear-gradient(102deg,#ff2f7a26 0 22%,#0000 22% 30%,#ff2f7a1a 30% 38%,#0000 38%);border:4px solid #0a0316;box-shadow:7px 7px 0 #ff2f7a;padding:20px 18px;color:#fff;text-align:center;font-family:system-ui,sans-serif;display:grid;gap:13px}
+#pcChoix h2{margin:0;font:400 42px/.95 PopTitre,Impact,sans-serif;text-transform:uppercase;transform:rotate(-2deg) skewX(-7deg);text-shadow:4px 4px 0 #ff2f7a}#pcChoix p{margin:0;font:700 16px system-ui;color:#ffcf3f}
+#pcChoix button{border:0;border-radius:0;min-height:66px;padding:10px 12px;font:400 27px/1 PopTitre,Impact,sans-serif;cursor:pointer;color:#201000;background:#ffcf3f;transform:skewX(-6deg);box-shadow:4px 4px 0 #ff2f7a}
+#pcChoix button:active{translate:2px 2px;box-shadow:1px 1px 0 #ff2f7a}#pcChoix button small{display:block;font:700 13px system-ui;margin-top:5px}#pcChoix .cx-p{background:#fff}#pcChoix .cx-x{background:#3a1a86;color:#fff;min-height:46px;font-size:19px;box-shadow:none}
 @media (max-height:420px){#pcChoix .cx{width:min(620px,100%);grid-template-columns:1fr 1fr;padding:12px}#pcChoix h2,#pcChoix p,#pcChoix .cx-x{grid-column:1/-1}}</style>
 <style id="helpcss">#nbHelpB{margin-left:6px;min-width:34px;height:34px;border-radius:17px;border:2px solid #ffd978;background:#2a1458;color:#ffd978;font:900 18px system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:0 9px;cursor:pointer}
 #nbHelp{position:fixed;inset:0;z-index:100000;background:rgba(10,4,30,.86);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -2469,5 +2469,5 @@ html{min-height:100%;background-color:#2a1456!important;background-image:linear-
 </style>
 <script defer src="assets/js/s22.js?v=78"></script>
 <script defer src="assets/js/s23.js?v=c1"></script>
-<script defer src="assets/js/s24.js?v=87"></script><script defer src="assets/js/s27.js?v=s313"></script><script defer src="assets/js/s28.js?v=s311"></script>
+<script defer src="assets/js/s24.js?v=87"></script><script defer src="assets/js/s27.js?v=s320"></script><script defer src="assets/js/s28.js?v=s311"></script>
 <script defer src="assets/js/s25.js?v=79"></script>

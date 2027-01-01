@@ -224,7 +224,7 @@ function ownedUnique(){return Object.keys(state.inventory).filter(k=>state.inven
 function cartUrl(id,gold){return "assets/carts/cart-"+String(id).padStart(3,"0")+(gold==="plat"?"-plat":gold?"-or":"")+".svg"+(gold?"?v=3":"")}
 /* cartouche à gagner : on y joue 7 jours, elle est à soi quand le défi est réussi */
 function nbDefi(id){try{return ((window.NB&&NB.S&&NB.S.defis)||[]).find(d=>d.id===id)||null}catch(e){return null}}
-function nbDefiTxt(d){const n=d.but;return d.id===27?"Bats "+n+" gardiens":d.id===28?"Finis "+n+" ciels":"Trouve "+n+" "+NEB20[d.id-1][1].toLowerCase()}
+function nbDefiTxt(d){const n=d.but;return d.id===27?"Bats "+n+" gardiens":d.id===28?"Finis "+n+" ciels":d.id===29?"Bats "+n+" rois":"Trouve "+n+" "+NEB20[d.id-1][1].toLowerCase()}
 const nbJ=d=>d.j+" JOUR"+(d.j>1?"S":"");window.nbDefi=nbDefi;window.nbDefiTxt=nbDefiTxt;window.nbJ=nbJ;
 function svgArt(g){const n=Number(g.id);if(Number.isInteger(n)&&n>=1&&n<=80){const src=cartUrl(n,isGold(n));return `<img class="real-cartridge-art" src="${src}" loading="lazy" alt="Cartouche PoP Nebula ${g.name}">`}return `<canvas class="handdraw card-sketch" data-art="gamecart" data-symbol="${g.symbol||"star"}" data-name="${g.name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" data-gameid="${g.id}" width="240" height="190" aria-label="Cartouche : ${g.name}"></canvas>`}
 function cardHTML(g,owned=false){let r=rarity[g.rarity];const art=`assets/carts/cart-${String(g.id).padStart(3,"0")}.svg`;return `<article class="cart real-cart" style="--rar:${r.color}"><div class="cart-top"><span>NEBULA / ${String(g.id).padStart(3,"0")}</span><span>${owned?"× "+qty(g.id):"CARTRIDGE"}</span></div><div class="cart-art real-cart-art"><img src="${art}" alt="${g.name}" loading="lazy" onerror="this.src='assets/carts/cart-${String(g.id).padStart(3,"0")}.svg'"></div><h3>${g.name}</h3><div class="rarity">${r.name}</div><p>${g.genre}</p>${owned?`<button class="btn small" style="width:100%" onclick="launchGame(${g.id})">Insérer dans la console</button>`:`<div class="row between"><span class="count">${r.value} PoP’s</span><button class="btn small" onclick="buyGame(${g.id})">Acheter</button></div>`}</article>`}
@@ -520,11 +520,11 @@ function launchGame(id){ // appelé depuis l’album : ouvre la console et insè
  if(!g||!qty(id))return toast("Cette cartouche n’est pas dans ton album.");
  go("console");insertCartridge(id);
 }
-window.NB_GAMES={1:"002-ocean-mysteria",2:"003-corsaires",3:"004-turbo-circuit",4:"005-atelier-robot",5:"006-soucoupes",10:"010-pyramide-perdue",6:"g06-gravite",9:"g21-nova3d",12:"g12-neige",15:"g15-tresor",19:"g19-verger",7:"g07-gemmes",8:"g24-rembobine",11:"g11-citadelle",13:"g13-express",14:"g14-manoir",16:"g16-neon",18:"g18-duel",20:"g20-quatuor",21:"aventure",22:"course",23:"g23-coop-obby",24:"g25-neon-drive",25:"g28-city-chaos",26:"g27-licornia",27:"g29-donjon",28:"g30-quatre-ciels"};
+window.NB_GAMES={1:"002-ocean-mysteria",2:"003-corsaires",3:"004-turbo-circuit",4:"005-atelier-robot",5:"006-soucoupes",10:"010-pyramide-perdue",6:"g06-gravite",9:"g21-nova3d",12:"g12-neige",15:"g15-tresor",19:"g19-verger",7:"g07-gemmes",8:"g24-rembobine",11:"g11-citadelle",13:"g13-express",14:"g14-manoir",16:"g16-neon",18:"g18-duel",20:"g20-quatuor",21:"aventure",22:"course",23:"g23-coop-obby",24:"g25-neon-drive",25:"g28-city-chaos",26:"g27-licornia",27:"g29-donjon",28:"g30-quatre-ciels",29:"g32-brindille"};
 function realGame(id){return !!(window.NB_GAMES&&window.NB_GAMES[id])}
 function pcGamePost(msg){const f=$("pcGame");if(f&&f.contentWindow){try{const w=f.contentWindow;if(w.PNM&&w.PNM.ensure)w.PNM.ensure()}catch(e){}try{f.contentWindow.postMessage(msg,"*")}catch(e){}}}
 /* ---------- jeux jouables dans la console ou en plein écran (leur propre page) ---------- */
-const PC_DEUX={25:"◀ ▶ tourner · A nitro · B pouvoir · X véhicule",27:"A épée · B pouvoir · X changer · Y carte",28:"A sauter · B pouvoir · Y vue du ciel"};
+const PC_DEUX={25:"◀ ▶ tourner · A nitro · B pouvoir · X véhicule",27:"A épée · B pouvoir · X changer · Y carte",28:"A sauter · B pouvoir · Y vue du ciel",29:"A sauter · B frapper · X parler, ouvrir · Y carnet"};
 let pcMode="",pcAttend=0;
 function pcPlein(id){try{stopMiniGame()}catch(e){}if(window.nbTrack)nbTrack("play");location.href="games/"+NB_GAMES[id]+"/index.html?pop=1"+(id===25&&state.inventory[25]?"&own=1":"")}
 function pcDansConsole(id){
@@ -563,7 +563,7 @@ function startGame(id){
  if(realGame(id)){ // le jeu s’affiche DANS l’écran de la console : croix = déplacement, A = remonter / démarrer
   $("nowPlaying").textContent=g.name+" en cours.";
   const f=$("pcGame");f.src="games/"+NB_GAMES[id]+(id===25?"/index.html?dc=1"+(state.inventory[25]?"&own=1":""):"/index.html?console=1"+(window.NB&&NB.legend?"&legend=1":""));f.style.display="block";
-  f.onload=()=>{setTimeout(pcPose,60);setTimeout(pcPose,1500)};f.classList.remove("demi");f.classList.toggle("demi",(id===28||id===25)&&f.offsetWidth<620);f.classList.toggle("d25",id===25);$("pcStage").classList.toggle("d25",id===25);
+  f.onload=()=>{setTimeout(pcPose,60);setTimeout(pcPose,1500)};f.classList.remove("demi");f.classList.toggle("demi",(id===28||id===25||id===29)&&f.offsetWidth<620);f.classList.toggle("d25",id===25);$("pcStage").classList.toggle("d25",id===25);
   if(PC_DEUX[id]){pcLourd(id);if(id!==25)toast(PC_DEUX[id])}
  }else{
   $("nowPlaying").textContent=g.name+" — mini-jeu de démonstration.";
@@ -643,7 +643,7 @@ function selectBoxVisualOnly(){
   el.classList.toggle("selected",selected);el.setAttribute("aria-pressed",selected?"true":"false");
  });
 }
-const SHELF=[["Aventure","#ffb347",[1,2,9,10,15,26]],["Course & Vol","#ff6f91",[3,12,13,24,25]],["Espace","#7c8cff",[5,6,20]],["Puzzle & Réflexion","#38d6a8",[4,7,8]],["Combat & Défense","#e8374f",[11,18]],["Arcade & Mystère","#c47bff",[14,16,19]],["Quêtes & Coop","#ffd24d",[21,22,23,27,28]]];
+const SHELF=[["Aventure","#ffb347",[1,2,9,10,15,26]],["Course & Vol","#ff6f91",[3,12,13,24,25]],["Espace","#7c8cff",[5,6,20]],["Puzzle & Réflexion","#38d6a8",[4,7,8]],["Combat & Défense","#e8374f",[11,18]],["Arcade & Mystère","#c47bff",[14,16,19]],["Quêtes & Coop","#ffd24d",[21,22,23,27,28,29]]];
 let shelfF="all";
 function isPlat(id){try{return !!((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id&&c.plat)}catch(e){return false}}
 function isGold(id){try{const c=((window.NB&&NB.S&&NB.S.carts)||[]).find(c=>c.game_id===id);return c?c.plat?"plat":!!(c.is_gold||c.gold):false}catch(e){return false}}

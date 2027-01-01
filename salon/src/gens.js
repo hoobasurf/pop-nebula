@@ -1,5 +1,5 @@
 /* Les personnages : modèles, animations, chemins */
-import * as T from 'three';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {charge,toon,trait,contour,NOIR} from './outils.js';import {mur,haut,hauteur,NX,NZ,PAS,W,D,surPiste} from './salle.js';
+import * as T from 'three';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {charge,toon,trait,contour,NOIR} from './outils.js';import {mur,haut,hauteur,NX,NZ,PAS,W,D,surPiste,plateau} from './salle.js';
 export const HEROS={knight:{f:'Knight',n:'Chevalier'},mage:{f:'Mage',n:'Mage'},ranger:{f:'Ranger',n:'Rôdeur'},rogue:{f:'Rogue_Hooded',n:'Voleuse'},barbarian:{f:'Barbarian',n:'Barbare'},sk_warrior:{f:'Skeleton_Warrior',n:'Squelette guerrier'},sk_mage:{f:'Skeleton_Mage',n:'Squelette mage'},sk_rogue:{f:'Skeleton_Rogue',n:'Squelette voleur'},sk_minion:{f:'Skeleton_Minion',n:'Petit squelette'}};
 export const P={};const $=i=>document.getElementById(i),A={};
 const CL={idle:'Idle_A',walk:'Running_A',wave:'Waving',jump:'Jump_Full_Short',throw:'Throw',danse:'Cheering',sit:'Sit_Chair_Idle',use:'Interact'};
@@ -21,8 +21,10 @@ export function proche(x,z){let i=cel(x),j=cel(z);if(libre(i,j))return[i,j];cons
 export function chemin(x,z,tx,tz){const s=proche(x,z),b=proche(tx,tz);if(!s||!b)return[];const K=(i,j)=>j*NX+i,G=new Float32Array(NX*NZ).fill(1e9),V=new Int32Array(NX*NZ).fill(-1),F=new Uint8Array(NX*NZ),O=[];const pousse=(f,k)=>{let i=O.length;O.push([f,k]);while(i){const p=i-1>>1;if(O[p][0]<=O[i][0])break;[O[p],O[i]]=[O[i],O[p]];i=p}},tire=()=>{const r=O[0],l=O.pop();if(O.length){O[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=O.length)break;if(c+1<O.length&&O[c+1][0]<O[c][0])c++;if(O[i][0]<=O[c][0])break;[O[c],O[i]]=[O[i],O[c]];i=c}}return r};
  G[K(...s)]=0;pousse(0,K(...s));const but=K(...b);while(O.length){const[,k]=tire();if(k===but)break;if(F[k])continue;F[k]=1;const i=k%NX,j=(k-i)/NX;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(!libre(i+a,j+c)||a&&c&&(!libre(i+a,j)||!libre(i,j+c)))continue;const q=K(i+a,j+c);if(Math.abs(haut[q]-haut[k])>.7)continue;const g0=0;const g=G[k]+(a&&c?1.414:1);if(g<G[q]){G[q]=g;V[q]=k;pousse(g+Math.hypot(b[0]-i-a,b[1]-j-c),q)}}}
  if(V[but]<0)return[];const R=[];for(let k=but;k>=0&&k!==K(...s);k=V[k]){const i=k%NX;R.push([(i+.5)*PAS,((k-i)/NX+.5)*PAS])}return R.reverse()}
+/* le chemin, puis les derniers pas jusqu'à l'endroit exact */
+export function rejoint(x,z,tx,tz){const c=chemin(x,z,tx,tz),f=c.length?c[c.length-1]:[x,z];if(Math.hypot(f[0]-tx,f[1]-tz)<2.6)c.push([tx,tz]);return c}
 const vers=(n,a,k)=>{let d=a-n.grp.rotation.y;d-=Math.round(d/6.2832)*6.2832;n.grp.rotation.y+=d*Math.min(1,k)};
-export function avance(n,dt){if(!n.mx)return;if(n.act){joue(n,'sit');vers(n,n.act.r,dt*10);n.grp.position.set(n.x,n.act.y-.55,n.z);n.mx.update(dt);return}
+export function avance(n,dt){if(!n.mx)return;if(n.act){const q=n.act;if(q.tour)q.r=plateau.r;joue(n,q.deb?'danse':'sit');vers(n,q.r,dt*10);n.grp.position.set(n.x,q.y-(q.deb?0:.55),n.z);n.mx.update(dt);return}
  if(n.path.length&&!n.busy){let r=9.4*dt;while(n.path.length&&r>0){const[a,b]=n.path[0],dx=a-n.x,dz=b-n.z,d=Math.hypot(dx,dz);if(d>1e-3)n.cap=Math.atan2(dx,dz);if(d<=r){n.x=a;n.z=b;n.path.shift();r-=d}else{n.x+=dx/d*r;n.z+=dz/d*r;r=0}}vers(n,n.cap||0,dt*12);joue(n,'walk')}
  else if(!n.busy){if(n.vise!=null)vers(n,n.vise,dt*10);joue(n,surPiste(n.x,n.z)?'danse':'idle')}
  n.grp.position.set(n.x,hauteur(n.x,n.z),n.z);n.mx.update(dt);if(!n.path.length&&n.arrive&&!n.busy){const f=n.arrive;n.arrive=null;f()}}

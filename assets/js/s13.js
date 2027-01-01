@@ -11,7 +11,7 @@ function render(){
  var g=document.getElementById("cpGrid"),h="";
  /* rangée par famille : les grandes aventures en grand tout en haut, puis les mini-jeux ; dans chaque famille, celles qu'on a passent devant */
  var ids=window.NB_GAMES?Object.keys(window.NB_GAMES).map(Number):[],mis={};
- var FAM=[["GRANDES AVENTURES","#ffc62e",[25,28,27],"gr"],["EXPLORATION","#ffb347",[1,2,9,10,14,15,21,26]],["COURSE","#ff6f91",[3,12,13,16,22,24]],["ACTION","#ff5a4a",[5,6,11,18,23]],["RÉFLEXION","#38d6a8",[4,7,8,19,20]]];
+ var FAM=[["GRANDES AVENTURES","#ffc62e",[25,29,28,27],"gr"],["EXPLORATION","#ffb347",[1,2,9,10,14,15,21,26]],["COURSE","#ff6f91",[3,12,13,16,22,24]],["ACTION","#ff5a4a",[5,6,11,18,23]],["RÉFLEXION","#38d6a8",[4,7,8,19,20]]];
  FAM.forEach(function(f){f[2].forEach(function(i){mis[i]=1})});var reste=ids.filter(function(i){return !mis[i]});if(reste.length)FAM.push(["AUTRES","#b48cff",reste]);
  var DF=function(i){return own[i]?null:window.nbDefi&&nbDefi(i)},a=function(i){return !!own[i]||(i===25&&tr)||!!DF(i)};
  var nm=function(i){var g0=typeof games!=="undefined"&&games.find(function(x){return x.id===i});return (g0&&g0.name)||(names[i-1]&&names[i-1][0])||("Cartouche "+i)};
