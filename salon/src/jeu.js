@@ -53,7 +53,10 @@ function fiche(id){jeuOuvert=id;const f={25:'_race',27:'_donjon',28:'_ciel',29:'
 const GRANDS={25:'g28-city-chaos',27:'g29-donjon',28:'g30-quatre-ciels',29:'g32-brindille'};
 const lance=id=>{jeuOuvert=id;const H=parent!==window&&parent.__salle;$('borne').style.display='none';if(GRANDS[id]){const n=P[moi.id];try{sessionStorage.setItem('nbRetourSalle','1');n&&sessionStorage.setItem('nbPlace',JSON.stringify([+n.x.toFixed(2),+n.z.toFixed(2),n.vise??n.grp.rotation.y,zoom]));(H?parent:window).nbTrack&&(H?parent:window).nbTrack('play')}catch(e){}part('../games/'+GRANDS[id]+'/index.html?pop=1'+(id===25&&aMoi(25)?'&own=1':''),id)}else if(!aMoi(id))part('../index.html?jouer='+id,id);else if(H&&H.jeu)H.jeu(id,NOMS[id]);else{const n=P[moi.id];try{n&&sessionStorage.setItem('nbPlace',JSON.stringify([+n.x.toFixed(2),+n.z.toFixed(2),n.vise??n.grp.rotation.y,zoom]))}catch(e){}part('../index.html?borne='+id,id)}};
 /* toucher une machine suffit : le jeu part tout de suite. Sans la cartouche, on dit où la gagner */
-const ouvreJeu=id=>{if(GRANDS[id]||aMoi(id))lance(id);else fiche(id)};$('bJ').onclick=()=>lance(jeuOuvert);$('bA').onclick=()=>{$('borne').style.display='none';liste()};$('bX').onclick=()=>{$('borne').style.display='none'};
+const ouvreJeu=id=>{if(GRANDS[id]||aMoi(id))lance(id);else fiche(id)};
+/* une boîte, sans quitter la Salle */
+const obtenir=()=>{$('borne').style.display='none';$('boite').style.display='none';const H=parent!==window&&parent.__salle;if(H&&H.boite){H.boite();return}const n=P[moi.id];try{sessionStorage.setItem('nbBoiteSalle','1');n&&sessionStorage.setItem('nbPlace',JSON.stringify([+n.x.toFixed(2),+n.z.toFixed(2),n.vise??n.grp.rotation.y,zoom]))}catch(e){}part('../index.html?boite=1')};window.__joue=id=>lance(id);
+$('bJ').onclick=()=>GRANDS[jeuOuvert]||aMoi(jeuOuvert)?lance(jeuOuvert):obtenir();$('bA').onclick=()=>{$('borne').style.display='none';liste()};$('bX').onclick=()=>{$('borne').style.display='none'};
 /* tous les jeux : la salle garde peu de machines, la liste peut grandir */
 function liste(){const l=$('jeux');if(!l.children.length)for(const id of[25,29,28,27,...JEUX.filter(i=>i<25||i===26)]){const f={25:'_race',27:'_donjon',28:'_ciel',29:'_trone'}[id]||id,b=document.createElement('button');b.type='button';b.innerHTML='<img loading="lazy" alt="" src="../assets/aventures/a'+f+'.webp?v=2"><b>'+NOMS[id]+'</b>';b.onclick=()=>{$('tous').style.display='none';ouvreJeu(id)};l.appendChild(b)}$('tous').style.display='flex'}$('tX').onclick=()=>{$('tous').style.display='none'};
 /* ce que fait chaque chose */
@@ -74,7 +77,7 @@ function fait(n,c){const env=(e,b)=>{bulle(n,e,2500);net.send('fx',{id:moi.id,e,
  else if(c.k==='coco'){geste(n,'use');env('🥥🍹')}
  else if(c.k==='feu'){geste(n,'use');env('🍡🔥');n.cuit=performance.now();const k=n.cuit;setTimeout(()=>{if(n.cuit===k&&!n.path.length)env(['🍡 Doré à point !','🖤 Cramé !','🌽 Miam, du maïs !','🌭 Grillé comme il faut !','🍫 Avec du chocolat !'][Math.floor(Math.random()*5)])},2600)}
  else if(c.k==='assis'){n.x=c.sx;n.z=c.sz;n.act={y:c.sy+.02,r:c.a,suit:c.suit||null,plaid:c.plaid||0};if(c.eau){bulle(n,'💦',2000)}etat(false)}}
-$('oJ').onclick=()=>part('../index.html?boite=1');$('oX').onclick=()=>{$('boite').style.display='none'};
+$('oJ').onclick=()=>obtenir();$('oX').onclick=()=>{$('boite').style.display='none'};
 function va(x,z,puis,a){const n=P[moi.id];if(!n||!n.mx||n.saut)return;n.act=null;n.busy=0;n.vise=a??null;n.path=rejoint(n.x,n.z,x,z,!!puis);n.arrive=puis||null;etat(true)}
 /* toucher */
 const ray=new T.Raycaster,xy=new T.Vector2,sol=new T.Plane(new T.Vector3(0,1,0),0),pt=new T.Vector3,doigts=new Map;let deb=null,ecart=0;
