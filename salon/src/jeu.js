@@ -49,7 +49,9 @@ const BA=[];function ballon(n,ok){const b=bloc(.26,.26,.26,0xff7a1a,0,0,0,{sans:
 /* fiche d'une borne */
 let jeuOuvert=0;const aMoi=id=>{try{return(JSON.parse(LS.g('nbTous')||'[]')).includes(id)}catch(e){return false}};
 function fiche(id){jeuOuvert=id;const f={25:'_race',27:'_donjon',28:'_ciel',29:'_trone'}[id]||id;$('bImg').src='../assets/aventures/a'+f+'.webp?v=2';$('bNom').textContent=NOMS[id];const b=id>=25&&id!==26||aMoi(id);$('bJ').textContent=b?'▶ JOUER':'🎁 L’OBTENIR';$('bTx').textContent=b?'':'Cette cartouche est dans les boîtes ou la boutique.';$('borne').style.display='flex'}
-$('bJ').onclick=()=>{part('../index.html?jouer='+jeuOuvert,jeuOuvert)};$('bA').onclick=()=>{$('borne').style.display='none';liste()};$('bX').onclick=()=>{$('borne').style.display='none'};
+/* la borne lance le jeu tout de suite en plein écran ; en le fermant, on revient ici */
+const GRANDS={25:'g28-city-chaos',27:'g29-donjon',28:'g30-quatre-ciels',29:'g32-brindille'};
+$('bJ').onclick=()=>{const id=jeuOuvert,H=parent!==window&&parent.__salle;$('borne').style.display='none';if(GRANDS[id]){try{sessionStorage.setItem('nbRetourSalle','1');(H?parent:window).nbTrack&&(H?parent:window).nbTrack('play')}catch(e){}part('../games/'+GRANDS[id]+'/index.html?pop=1'+(id===25&&aMoi(25)?'&own=1':''),id)}else if(!aMoi(id))part('../index.html?jouer='+id,id);else if(H&&H.jeu)H.jeu(id,NOMS[id]);else part('../index.html?borne='+id,id)};$('bA').onclick=()=>{$('borne').style.display='none';liste()};$('bX').onclick=()=>{$('borne').style.display='none'};
 /* tous les jeux : la salle garde peu de machines, la liste peut grandir */
 function liste(){const l=$('jeux');if(!l.children.length)for(const id of[25,29,28,27,...JEUX.filter(i=>i<25||i===26)]){const f={25:'_race',27:'_donjon',28:'_ciel',29:'_trone'}[id]||id,b=document.createElement('button');b.type='button';b.innerHTML='<img loading="lazy" alt="" src="../assets/aventures/a'+f+'.webp?v=2"><b>'+NOMS[id]+'</b>';b.onclick=()=>{$('tous').style.display='none';fiche(id)};l.appendChild(b)}$('tous').style.display='flex'}$('tX').onclick=()=>{$('tous').style.display='none'};
 /* ce que fait chaque chose */
