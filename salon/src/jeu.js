@@ -15,7 +15,7 @@ async function compte(){const s=session();if(!s)return null;try{const r=await fe
 const GROS=/(?:\b|^)(?:con+(?:ne|ard|nard)?s?|connasse|putain|pute|salop\w*|encul\w*|merde|nique\w*|ntm|fdp|pd|tg|bite|couille\w*|batard|bâtard|chienne|negr\w*|nègre|nazi|suicide|viol\w*)(?:\b|$)/gi;
 const filtre=n=>String(n).replace(/https?:\/\/\S+|www\.\S+|\S+\.(?:com|fr|net|org|io|gg|tv)\b\S*/gi,'***').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'***').replace(/(?:\+?\d[\s.\-]?){8,}/g,'***').replace(GROS,'***').slice(0,80);
 function ligne(n,t,c){const d=document.createElement('div');d.innerHTML='<b></b> <span></span>';d.firstChild.textContent=n;d.lastChild.textContent=t;if(c)d.className='i';else d.setAttribute('data-nt','');const l=$('log');l.appendChild(d);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight;clearTimeout(d.t);setTimeout(()=>d.classList.add('vieux'),14000)}
-const dit=(n,t)=>{if(t){bulle(n,t);ligne(n.name+' :',t)}};
+const dit=(n,t)=>{if(t){bulle(n,t);ligne(n.name+' :',t);if(n.ordi)$('log').lastChild.classList.add('o')}};
 /* message privé */
 let cible=null,dernier=null;function prive(id){const e=id&&P[id];cible=e?id:null;$('cm').textContent=e?'🔒':'🌍';$('ci').placeholder=e?'Privé à '+e.name+'…':'Écris un message…'}
 $('cm').onclick=()=>{cible?prive(null):dernier&&P[dernier]?prive(dernier):ligne('ℹ️','Touche un joueur puis « Message privé ».',1)};
