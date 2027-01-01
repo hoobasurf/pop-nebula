@@ -9,3 +9,17 @@
   Cache-Control: public, max-age=604800
 /salon/ouvre-*
   Cache-Control: public, max-age=604800
+/assets/js/*
+  Cache-Control: public, max-age=2592000
+/assets/carts/*
+  Cache-Control: public, max-age=86400
+/assets/stk/*
+  Cache-Control: public, max-age=86400
+/assets/store/*
+  Cache-Control: public, max-age=86400
+/assets/supabase.js
+  Cache-Control: public, max-age=604800
+/assets/titre.woff2
+  Cache-Control: public, max-age=2592000
+/assets/fond-ville.svg
+  Cache-Control: public, max-age=86400
