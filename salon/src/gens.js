@@ -1,7 +1,7 @@
 /* Les personnages : modèles, animations, chemins */
 import * as T from 'three';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {charge,toon,trait,contour,NOIR} from './outils.js';import {mur,haut,hauteur,NX,NZ,PAS,W,D,surPiste,plateau,OZ,M,dansEau,suivis,eclats} from './salle.js';
 export const HEROS={knight:{f:'Knight',n:'Chevalier'},mage:{f:'Mage',n:'Mage'},ranger:{f:'Ranger',n:'Rôdeur'},rogue:{f:'Rogue_Hooded',n:'Voleuse'},barbarian:{f:'Barbarian',n:'Barbare'},sk_warrior:{f:'Skeleton_Warrior',n:'Squelette guerrier'},sk_mage:{f:'Skeleton_Mage',n:'Squelette mage'},sk_rogue:{f:'Skeleton_Rogue',n:'Squelette voleur'},sk_minion:{f:'Skeleton_Minion',n:'Petit squelette'}};
-export const P={};const $=i=>document.getElementById(i),A={};
+export const P={};const $=i=>document.getElementById(i),A={};export{A as anim};
 const CL={idle:'Idle_A',walk:'Running_A',wave:'Waving',jump:'Jump_Full_Short',throw:'Throw',danse:'Cheering',sit:'Sit_Chair_Idle',use:'Interact',hit:'Hit_A',lie:'Lie_Idle'};
 export const pret=()=>Promise.all(['General','MovementBasic','Simulation'].map(f=>charge('m/g_'+f+'.glb').then(g=>g.animations.forEach(c=>A[c.name]=c))));
 export const pret2=()=>charge('m/g_Jardin.glb').then(g=>g.animations.forEach(c=>A[c.name]=c));
@@ -16,14 +16,14 @@ export async function ajoute(S,n,moi){if(P[n.id])return P[n.id];const q=P[n.id]=
 export function retire(S,id){const n=P[id];if(!n)return;n.mort=1;S.remove(n.grp);n.el.remove();n.bb.remove();delete P[id]}
 export function bulle(n,t,ms=6500){n.bb.textContent=t;n.bb.style.display='block';clearTimeout(n.bt);n.bt=setTimeout(()=>n.bb.style.display='none',ms)}
 export function geste(n,e){const k={wave:'wave',jump:'jump',use:'use',danse:'danse',throw:'throw',hit:'hit'}[e]||'danse';n.busy=1;joue(n,k,1)}
-const EAU=Math.fround(M-.95);const libre=(i,j)=>i>=0&&j>=0&&i<NX&&j<NZ&&!mur[j*NX+i],cel=v=>Math.floor(v/PAS);
+const EAU=Math.fround(M-.95);/* les bords des objets coûtent plus cher : on les contourne au large */const bord=new Uint8Array(NX*NZ);export function aere(){bord.fill(0);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)if(mur[j*NX+i])for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<NX&&y<NZ)bord[y*NX+x]=1}}const libre=(i,j)=>i>=0&&j>=0&&i<NX&&j<NZ&&!mur[j*NX+i],cel=v=>Math.floor(v/PAS);
 export function depart(){for(let t=0;t<200;t++){const x=14.5+Math.random()*4,z=30+Math.random()*3;if(libre(cel(x),cel(z+OZ)))return{x,z}}return{x:16,z:31}}
 export function proche(x,z){let i=cel(x),j=cel(z+OZ);if(libre(i,j))return[i,j];const h=hauteur(x,z);for(let r=1;r<14;r++){let m=null,d=1e9;for(let b=j-r;b<=j+r;b++)for(let a=i-r;a<=i+r;a++)if(libre(a,b)&&Math.abs(haut[b*NX+a]-h)<1){const q=(a-i)**2+(b-j)**2;if(q<d){d=q;m=[a,b]}}if(m)return m}return null}
 export function chemin(x,z,tx,tz){const s=proche(x,z),b=proche(tx,tz);if(!s||!b)return[];const K=(i,j)=>j*NX+i,G=new Float32Array(NX*NZ).fill(1e9),V=new Int32Array(NX*NZ).fill(-1),F=new Uint8Array(NX*NZ),O=[];const pousse=(f,k)=>{let i=O.length;O.push([f,k]);while(i){const p=i-1>>1;if(O[p][0]<=O[i][0])break;[O[p],O[i]]=[O[i],O[p]];i=p}},tire=()=>{const r=O[0],l=O.pop();if(O.length){O[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=O.length)break;if(c+1<O.length&&O[c+1][0]<O[c][0])c++;if(O[i][0]<=O[c][0])break;[O[c],O[i]]=[O[i],O[c]];i=c}}return r};
- G[K(...s)]=0;pousse(0,K(...s));const but=K(...b);while(O.length){const[,k]=tire();if(k===but)break;if(F[k])continue;F[k]=1;const i=k%NX,j=(k-i)/NX;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(!libre(i+a,j+c)||a&&c&&(!libre(i+a,j)||!libre(i,j+c)))continue;const q=K(i+a,j+c);const e1=haut[k]===EAU,e2=haut[q]===EAU;if(Math.abs(haut[q]-haut[k])>.7&&e1===e2)continue;const g=G[k]+(a&&c?1.414:1)*(e2?1.7:1);if(g<G[q]){G[q]=g;V[q]=k;pousse(g+Math.hypot(b[0]-i-a,b[1]-j-c),q)}}}
+ G[K(...s)]=0;pousse(0,K(...s));const but=K(...b);while(O.length){const[,k]=tire();if(k===but)break;if(F[k])continue;F[k]=1;const i=k%NX,j=(k-i)/NX;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(!libre(i+a,j+c)||a&&c&&(!libre(i+a,j)||!libre(i,j+c)))continue;const q=K(i+a,j+c);const e1=haut[k]===EAU,e2=haut[q]===EAU;if(Math.abs(haut[q]-haut[k])>.7&&e1===e2)continue;const g=G[k]+(a&&c?1.414:1)*(e2?1.7:1)+(bord[q]?1.1:0);if(g<G[q]){G[q]=g;V[q]=k;pousse(g+Math.hypot(b[0]-i-a,b[1]-j-c),q)}}}
  if(V[but]<0)return[];const R=[];for(let k=but;k>=0&&k!==K(...s);k=V[k]){const i=k%NX;R.push([(i+.5)*PAS,((k-i)/NX+.5)*PAS-OZ])}return R.reverse()}
 /* le chemin, puis les derniers pas jusqu'à l'endroit exact */
-export function rejoint(x,z,tx,tz){const c=chemin(x,z,tx,tz),f=c.length?c[c.length-1]:[x,z];if(Math.hypot(f[0]-tx,f[1]-tz)<2.6)c.push([tx,tz]);return c}
+export function rejoint(x,z,tx,tz,ex){const c=chemin(x,z,tx,tz),f=c.length?c[c.length-1]:[x,z];/* dernier pas exact, mais jamais dans un objet */const pl=(a,b)=>!libre(cel(a),cel(b+OZ));if(Math.hypot(f[0]-tx,f[1]-tz)<1.5){let ok=true;for(let k=1;k<=6&&ok;k++)if(pl(f[0]+(tx-f[0])*k/6,f[1]+(tz-f[1])*k/6)&&!(ex&&Math.hypot(f[0]-tx,f[1]-tz)<.95))ok=false;if(ok)c.push([tx,tz])}return c}
 const vers=(n,a,k)=>{let d=a-n.grp.rotation.y;d-=Math.round(d/6.2832)*6.2832;n.grp.rotation.y+=d*Math.min(1,k)};
 const wp=new T.Vector3;
 /* nager : le corps s'allonge sur l'eau */
